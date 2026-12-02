@@ -4,7 +4,9 @@ An interactive frontier map of **impossibility results** in quantum computing, q
 generalised probabilistic theories (GPTs). For each result it shows what is proved, what is only partly settled,
 what is conjectured or open, and which statements have been refuted.
 
-Open `index.html` in a browser, or serve the folder with GitHub Pages. No build tools or dependencies are needed to view it.
+Live site: https://quantum-research-center.github.io/impossibilities/
+
+Or open `index.html` locally in a browser. No build tools or dependencies are needed to view it.
 
 ## Branches
 
@@ -42,7 +44,7 @@ python3 build.py
 ```
 
 The script validates the data (unknown parents, sources or relations fail the build), computes the layout and regenerates
-`index.html` and `nodes/*.html`.
+`index.html` and `nodes/*.html`. On every push to `main`, the workflow in `.github/workflows/pages.yml` rebuilds the map and deploys it to GitHub Pages.
 
 Statuses summarise the cited literature. They are not re-derivations of the proofs, and each no-go theorem holds only
 under its stated assumptions.
