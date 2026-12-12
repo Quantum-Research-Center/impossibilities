@@ -249,9 +249,19 @@ def node_page(d, n, *, page_dir="", collection_name=None):
         f'<li>{esc(word)}: <a href="{("../nodes/" if collection_name and by_id[to].get("kind") == "topic" else page_dir)}{to}.html">'
         f'{esc(by_id[to]["title"])}</a></li>'
                     for word, to in connections(d, n["id"]))
+    trajectory = ""
+    if n.get("trajectory"):
+        milestones = sorted((d["papers"][s] for s in n.get("sources", [])), key=lambda p: p["year"])
+        timeline = "".join(
+            f'<li><time>{paper["year"]}</time> — <a href="{esc(paper["url"])}">{esc(paper["title"])}</a>. '
+            f'{esc(paper["authors"].rstrip("."))}.</li>' for paper in milestones)
+        trajectory = (f'<h2>Research trajectory</h2><p>{esc(n["trajectory"])}</p>'
+                      f'<p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p>'
+                      f'<ol class="trajectory">{timeline}</ol>')
     srcs = "".join(
         f'<li><a href="{esc(d["papers"][s]["url"])}">{esc(d["papers"][s]["title"])}</a>. '
         f'{esc(d["papers"][s]["authors"])}, {d["papers"][s]["year"]}.</li>' for s in n.get("sources", []))
+    sources = f'<h2>Sources</h2><ul>{srcs}</ul>' if not n.get("trajectory") else ""
     crumb = f' · <a href="../no-go-theorems/index.html">{esc(collection_name)}</a>' if collection_name else ""
     head = HEAD.format(title=f'{esc(n["title"])} — {esc(d["title"])}', desc=esc(n["statement"][:160]),
                        base="../", extra="")
@@ -260,7 +270,7 @@ def node_page(d, n, *, page_dir="", collection_name=None):
 <h1>{esc(n["title"])}</h1>{status_note}
 <p>{esc(n["statement"])}</p>{unknown}
 <h2>Connections</h2><ul>{conns}</ul>
-<h2>Sources</h2><ul>{srcs}</ul>
+{trajectory}{sources}
 <p class="note">Compiled {esc(d["checked"])}.</p></main>
 {THEME_JS}
 </body></html>

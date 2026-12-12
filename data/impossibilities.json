@@ -4,358 +4,1819 @@
   "subtitle": "No-go theorems in quantum computing, quantum information and generalised probabilistic theories: what is proved impossible, what is only partly ruled out, and where the questions still stand open.",
   "checked": "2026-12-02",
   "statuses": {
-    "established": ["Established", "Proved, with a source."],
-    "partial": ["Partial", "Settled in some cases only."],
-    "conjectured": ["Conjectured", "Widely expected, not proved in general."],
-    "open": ["Open", "Unresolved."],
-    "claimed": ["Claimed", "A recent result, not yet independently confirmed."],
-    "refuted": ["Refuted", "The statement shown is false."]
+    "established": [
+      "Established",
+      "Proved, with a source."
+    ],
+    "partial": [
+      "Partial",
+      "Settled in some cases only."
+    ],
+    "conjectured": [
+      "Conjectured",
+      "Widely expected, not proved in general."
+    ],
+    "open": [
+      "Open",
+      "Unresolved."
+    ],
+    "claimed": [
+      "Claimed",
+      "A recent result, not yet independently confirmed."
+    ],
+    "refuted": [
+      "Refuted",
+      "The statement shown is false."
+    ]
   },
-  "frontier": ["partial", "conjectured", "open", "claimed"],
+  "frontier": [
+    "partial",
+    "conjectured",
+    "open",
+    "claimed"
+  ],
   "relations": {
-    "depends": ["Relies on", "Needed by"],
-    "narrows": ["Sharpens", "Sharpened by"],
-    "generalises": ["Generalises", "Generalised by"],
-    "evades": ["Evades", "Evaded by"],
-    "related": ["See also", "See also"]
+    "depends": [
+      "Relies on",
+      "Needed by"
+    ],
+    "narrows": [
+      "Sharpens",
+      "Sharpened by"
+    ],
+    "generalises": [
+      "Generalises",
+      "Generalised by"
+    ],
+    "evades": [
+      "Evades",
+      "Evaded by"
+    ],
+    "related": [
+      "See also",
+      "See also"
+    ]
   },
   "layout": {
-    "right": ["operations", "crypto", "computation"],
-    "left": ["realism", "gpt", "information", "physics"]
+    "right": [
+      "operations",
+      "crypto",
+      "computation"
+    ],
+    "left": [
+      "realism",
+      "gpt",
+      "information",
+      "physics"
+    ]
   },
   "nodes": [
-    {"id": "impossibilities", "kind": "topic", "label": "Impossibility results", "title": "Impossibility results",
-     "statement": "A no-go theorem says that no device, protocol or model can do a certain thing, given stated assumptions. Each branch of this map collects one family: operations quantum theory forbids, classical pictures it rules out, cryptographic tasks it cannot secure, limits on computation and error correction, limits on communication, costs imposed by thermodynamics, and what survives when quantum theory is replaced by a general probabilistic theory.",
-     "sources": ["nielsen-chuang", "barrett2007"]},
-
-    {"id": "operations", "kind": "topic", "parent": "impossibilities", "label": "Forbidden operations", "title": "Forbidden operations",
-     "statement": "Linearity and unitarity forbid a family of tasks on unknown quantum states: copying, deleting, hiding, flipping and more. Most of these 'no-' theorems follow from the fact that a physical map cannot distinguish non-orthogonal states perfectly.",
-     "sources": ["wootters1982"]},
-    {"id": "no-cloning", "parent": "operations", "status": "established", "label": "No-cloning", "title": "An unknown quantum state cannot be copied",
-     "statement": "No unitary or measurement-based process maps |ψ⟩|0⟩ to |ψ⟩|ψ⟩ for every state ψ. Two states can be cloned by the same device only if they are identical or orthogonal.",
-     "sources": ["wootters1982", "dieks1982"]},
-    {"id": "optimal-cloning", "parent": "operations", "status": "established", "label": "Optimal approximate cloning", "title": "Universal approximate cloning of a qubit reaches fidelity 5/6 and no more",
-     "statement": "No-cloning forbids perfect copies, but an imperfect universal cloner exists. For one qubit to two copies, the optimal state-independent fidelity is 5/6.",
-     "sources": ["buzek1996"], "links": [{"to": "no-cloning", "rel": "narrows"}]},
-    {"id": "no-broadcasting", "parent": "operations", "status": "established", "label": "No-broadcasting", "title": "Non-commuting mixed states cannot be broadcast",
-     "statement": "Broadcasting relaxes cloning: each output only needs the right marginal, and correlations between copies are allowed. A set of mixed states can be broadcast exactly when its density matrices commute pairwise.",
-     "sources": ["barnum1996"], "links": [{"to": "no-cloning", "rel": "generalises"}]},
-    {"id": "no-deleting", "parent": "operations", "status": "established", "label": "No-deleting", "title": "One of two copies of an unknown state cannot be deleted",
-     "statement": "Given two copies of an unknown state, no linear process can reset one copy to a standard blank state while leaving the other untouched. It is the time-reversed partner of no-cloning.",
-     "sources": ["pati2000"], "links": [{"to": "no-cloning", "rel": "related"}]},
-    {"id": "no-signalling", "parent": "operations", "status": "established", "label": "No-signalling", "title": "Entanglement alone cannot transmit information",
-     "statement": "Local operations on one half of an entangled state leave the reduced state of the other half unchanged. Measurement statistics at a distance therefore carry no message, whatever the correlations.",
-     "sources": ["ghirardi1980"], "links": [{"to": "no-cloning", "rel": "related"}]},
-    {"id": "no-hiding", "parent": "operations", "status": "established", "label": "No-hiding", "title": "Quantum information cannot be hidden in correlations alone",
-     "statement": "If information about a state disappears from a system, it must reappear intact in the environment, not only in system-environment correlations.",
-     "sources": ["braunstein2007"]},
-    {"id": "no-masking", "parent": "operations", "status": "established", "label": "No-masking", "title": "Not every qubit state can be masked in a bipartite system",
-     "statement": "Masking stores a state in correlations so that neither party alone holds any information about it. Some sets of states can be masked, but no process masks all qubit states.",
-     "sources": ["modi2018"], "links": [{"to": "no-hiding", "rel": "related"}]},
-    {"id": "no-programming", "parent": "operations", "status": "established", "label": "No universal programmable gate array", "title": "No finite quantum processor can be programmed to run every unitary",
-     "statement": "A deterministic gate array whose program register selects the unitary needs orthogonal program states for distinct unitaries. Infinitely many unitaries would need an infinite-dimensional program register.",
-     "sources": ["nielsen1997"]},
-    {"id": "universal-not", "parent": "operations", "status": "established", "label": "No universal NOT", "title": "No physical operation flips every unknown qubit",
-     "statement": "Mapping every qubit state to its orthogonal complement is anti-unitary, so it is not a physical operation. The best universal approximation has fidelity 2/3.",
-     "sources": ["buzek1999"]},
-    {"id": "no-superposing", "parent": "operations", "status": "established", "label": "No superposing unknown states", "title": "Two unknown states cannot be coherently superposed",
-     "statement": "No protocol takes two unknown pure states and outputs a fixed superposition of them. Probabilistic protocols exist only once extra information, such as overlap with a reference state, is supplied.",
-     "sources": ["oszmaniec2016"]},
-    {"id": "info-disturbance", "parent": "operations", "status": "established", "label": "No information without disturbance", "title": "Gaining information about non-orthogonal states disturbs them",
-     "statement": "Any measurement that learns something about which of several non-orthogonal states was prepared must change at least one of them. This trade-off underlies the security of quantum key distribution.",
-     "sources": ["fuchs1996"], "links": [{"to": "no-cloning", "rel": "related"}]},
-
-    {"id": "realism", "kind": "topic", "parent": "impossibilities", "label": "Hidden variables & realism", "title": "Hidden variables and realism",
-     "statement": "Can quantum predictions be explained by underlying classical variables? These theorems rule out whole classes of such models: local ones, noncontextual ones, ψ-epistemic ones, and models in which observed facts are absolute for every observer.",
-     "sources": ["bell1964"]},
-    {"id": "bell", "parent": "realism", "status": "established", "label": "Bell's theorem", "title": "No local hidden-variable model reproduces quantum correlations",
-     "statement": "Local hidden-variable models obey Bell inequalities such as CHSH (|S| ≤ 2); entangled quantum states violate them. Loophole-free experiments since 2015 confirm the violation.",
-     "sources": ["bell1964", "chsh1969", "hensen2015"]},
-    {"id": "tsirelson-bound", "parent": "realism", "status": "established", "label": "Tsirelson's bound", "title": "Quantum correlations cannot exceed 2√2 in the CHSH game",
-     "statement": "Quantum theory violates CHSH but only up to 2√2, short of the algebraic maximum of 4. The gap between the two is where generalised theories live.",
-     "sources": ["tsirelson1980"], "links": [{"to": "bell", "rel": "narrows"}]},
-    {"id": "kochen-specker", "parent": "realism", "status": "established", "label": "Kochen–Specker", "title": "No noncontextual value assignment exists in dimension three or more",
-     "statement": "There is no way to assign definite outcomes to all projective measurements in dimension at least 3 so that each value is independent of which compatible measurements accompany it.",
-     "sources": ["kochen1967"], "links": [{"to": "gleason", "rel": "related"}]},
-    {"id": "gleason", "parent": "realism", "status": "established", "label": "Gleason's theorem", "title": "Noncontextual probabilities on projectors must follow the Born rule",
-     "statement": "In dimension at least 3, every probability assignment on projectors that is additive on orthogonal sets comes from a density matrix via the trace rule. Dispersion-free assignments are therefore impossible.",
-     "sources": ["gleason1957"]},
-    {"id": "spekkens-contextuality", "parent": "realism", "status": "established", "label": "Generalised contextuality", "title": "Quantum theory admits no preparation-noncontextual model",
-     "statement": "Spekkens extended noncontextuality to preparations, transformations and unsharp measurements. Any model in which operationally equivalent preparations get the same representation fails to reproduce quantum theory.",
-     "sources": ["spekkens2005"], "links": [{"to": "kochen-specker", "rel": "generalises"}]},
-    {"id": "contextuality-speedup", "parent": "realism", "status": "partial", "label": "Contextuality as a resource", "title": "Contextuality is necessary for quantum computational advantage",
-     "statement": "For magic-state distillation with qudits of odd prime dimension, contextuality with respect to stabilizer measurements is necessary for universal quantum computation.",
-     "unknown": "The qubit case is subtler, because the stabilizer subtheory of qubits is itself contextual. There is no general theorem that contextuality is necessary for every form of quantum speedup.",
-     "sources": ["howard2014"], "links": [{"to": "kochen-specker", "rel": "depends"}]},
-    {"id": "pbr", "parent": "realism", "status": "established", "label": "PBR theorem", "title": "The quantum state is not merely knowledge about an underlying reality",
-     "statement": "Under preparation independence, any model reproducing quantum predictions must assign distinct pure states disjoint distributions over ontic states. ψ-epistemic models of this kind are ruled out.",
-     "sources": ["pbr2012"]},
-    {"id": "colbeck-renner", "parent": "realism", "status": "established", "label": "No better predictions", "title": "No extension of quantum theory can have improved predictive power",
-     "statement": "Assuming measurement settings can be chosen freely, no extension of quantum theory gives more information about measurement outcomes than quantum theory already does.",
-     "sources": ["colbeck2011"], "links": [{"to": "bell", "rel": "depends"}]},
-    {"id": "frauchiger-renner", "parent": "realism", "status": "established", "label": "Frauchiger–Renner", "title": "Agents using quantum theory about each other reach contradictions",
-     "statement": "In an extended Wigner's friend scenario, three natural assumptions about universal applicability, consistency between agents and single outcomes cannot all hold.",
-     "sources": ["frauchiger2018"]},
-    {"id": "local-friendliness", "parent": "realism", "status": "established", "label": "Local friendliness", "title": "Observed events cannot be absolute and local together",
-     "statement": "Local friendliness inequalities are implied by locality, free choice and absoluteness of observed events. Quantum theory violates them, and the violation is stronger than Bell's theorem because it does not assume hidden variables.",
-     "sources": ["bong2020"], "links": [{"to": "frauchiger-renner", "rel": "related"}, {"to": "bell", "rel": "narrows"}]},
-    {"id": "real-qm", "parent": "realism", "status": "refuted", "label": "Real-number QM suffices", "title": "Quantum theory with real numbers reproduces every quantum prediction",
-     "statement": "With the standard tensor-product rule for independent sources, real-number quantum theory cannot reproduce correlations in some network scenarios. Complex numbers are needed.",
-     "sources": ["renou2021"], "links": [{"to": "bell", "rel": "related"}]},
-
-    {"id": "crypto", "kind": "topic", "parent": "impossibilities", "label": "Cryptography", "title": "Cryptography",
-     "statement": "Quantum key distribution is secure in principle, but many other two-party tasks are not. The pattern: whenever two mistrustful parties share a purification of the protocol, one can cheat by an Uhlmann rotation.",
-     "sources": ["mayers1997"]},
-    {"id": "bit-commitment", "parent": "crypto", "status": "established", "label": "No bit commitment", "title": "Unconditionally secure quantum bit commitment is impossible",
-     "statement": "If a commitment hides the bit perfectly from the receiver, the committer can switch between the two commitments by a local unitary. Concealment and binding cannot both be perfect.",
-     "sources": ["mayers1997", "lochau1997"]},
-    {"id": "two-party-computation", "parent": "crypto", "status": "established", "label": "No secure two-party computation", "title": "One-sided secure two-party computation is impossible",
-     "statement": "When only one party receives the output, any protocol secure against the receiver lets the receiver learn the function at every input of the other party.",
-     "sources": ["lo1997"], "links": [{"to": "bit-commitment", "rel": "related"}]},
-    {"id": "strong-coin-flipping", "parent": "crypto", "status": "established", "label": "Strong coin flipping bound", "title": "Strong coin flipping cannot have bias below 1/√2 − 1/2",
-     "statement": "Kitaev showed that in any quantum strong coin flipping protocol some party can bias the outcome by at least 1/√2 − 1/2 ≈ 0.207. Protocols reaching this bound exist.",
-     "sources": ["chailloux2009"], "links": [{"to": "bit-commitment", "rel": "related"}]},
-    {"id": "weak-coin-flipping", "parent": "crypto", "status": "established", "label": "Weak coin flipping is possible", "title": "Weak coin flipping with arbitrarily small bias is possible",
-     "statement": "When each party prefers a different outcome, protocols exist with bias as small as desired, at the cost of many rounds.",
-     "sources": ["mochon2007"], "links": [{"to": "strong-coin-flipping", "rel": "evades"}]},
-    {"id": "position-verification", "parent": "crypto", "status": "established", "label": "No position-based cryptography", "title": "Unconditionally secure position verification is impossible",
-     "statement": "Colluding adversaries who share enough entanglement can simulate an honest prover at any position. Security is only possible under bounds on adversarial entanglement.",
-     "sources": ["buhrman2014"]},
-    {"id": "obfuscation", "parent": "crypto", "status": "established", "label": "No black-box obfuscation", "title": "Ideal quantum black-box obfuscation is impossible",
-     "statement": "The classical impossibility of virtual black-box obfuscation carries over: there is no general way to obfuscate quantum circuits so that they reveal nothing beyond black-box access.",
-     "sources": ["alagic2016"]},
-    {"id": "copy-protection", "parent": "crypto", "status": "established", "label": "No universal copy-protection", "title": "Not every program can be quantum copy-protected",
-     "statement": "Aaronson proposed encoding programs in quantum states that can be run but not copied. Under standard assumptions, some unlearnable functions cannot be copy-protected at all.",
-     "sources": ["aaronson2009", "ananth2021"], "links": [{"to": "no-cloning", "rel": "depends"}, {"to": "obfuscation", "rel": "related"}]},
-    {"id": "quantum-money", "parent": "crypto", "status": "established", "label": "Private-key quantum money", "title": "Unforgeable quantum money exists if the bank verifies",
-     "statement": "Wiesner's banknotes store random conjugate-basis states. Without knowing the bases, a forger cannot copy them, so no-cloning becomes a security guarantee.",
-     "sources": ["wiesner1983"], "links": [{"to": "no-cloning", "rel": "depends"}]},
-    {"id": "public-key-money", "parent": "crypto", "status": "open", "label": "Public-key quantum money", "title": "Can public-key quantum money be built from standard assumptions?",
-     "statement": "Anyone should be able to verify a banknote, yet nobody but the bank should be able to mint one. Schemes exist relative to oracles and from new, less tested assumptions.",
-     "unknown": "No construction is known from well-studied cryptographic assumptions, and several proposed schemes have been broken.",
-     "sources": ["aaronson2012", "zhandry2019"], "links": [{"to": "quantum-money", "rel": "generalises"}]},
-
-    {"id": "computation", "kind": "topic", "parent": "impossibilities", "label": "Computation & codes", "title": "Computation, complexity and error correction",
-     "statement": "Limits on what quantum computers can do fast, which logical gates error-correcting codes can implement cheaply, and which questions about quantum systems no algorithm can answer.",
-     "sources": ["bbbv1997", "eastin2009"]},
-    {"id": "bbbv", "parent": "computation", "status": "established", "label": "Grover is optimal", "title": "Unstructured search needs Ω(√N) quantum queries",
-     "statement": "Any quantum algorithm that finds a marked item among N with only black-box access needs order √N queries, so Grover's algorithm is optimal and black-box search admits only a quadratic speedup.",
-     "sources": ["bbbv1997"]},
-    {"id": "np-bqp", "parent": "computation", "status": "conjectured", "label": "NP ⊄ BQP", "title": "Quantum computers cannot solve NP-complete problems efficiently",
-     "statement": "Relative to an oracle, NP is not contained in BQP. Most researchers expect the same without oracles.",
-     "unknown": "Proving it would separate P from NP, so it is far out of reach of current techniques.",
-     "sources": ["bbbv1997"], "links": [{"to": "bbbv", "rel": "depends"}]},
-    {"id": "eastin-knill", "parent": "computation", "status": "established", "label": "Eastin–Knill", "title": "No error-detecting code has a universal set of transversal gates",
-     "statement": "For any code that detects errors on single subsystems, the transversal logical gates form a finite group, so they cannot be universal. Fault-tolerant universality needs another ingredient such as magic states.",
-     "sources": ["eastin2009"]},
-    {"id": "approx-eastin-knill", "parent": "computation", "status": "established", "label": "Approximate Eastin–Knill", "title": "Codes covariant under continuous symmetries can only approximately correct errors",
-     "statement": "A code whose logical operators transform covariantly under a continuous group cannot correct erasures exactly. The error is bounded below by a quantity that shrinks as the physical subsystems grow.",
-     "sources": ["faist2020"], "links": [{"to": "eastin-knill", "rel": "narrows"}]},
-    {"id": "bravyi-konig", "parent": "computation", "status": "established", "label": "Bravyi–König", "title": "Local constant-depth circuits on D-dimensional topological codes are limited",
-     "statement": "On a D-dimensional topological stabilizer code, logical gates implementable by constant-depth local circuits lie in the D-th level of the Clifford hierarchy. In 2D this excludes non-Clifford gates.",
-     "sources": ["bravyi2013"], "links": [{"to": "eastin-knill", "rel": "related"}]},
-    {"id": "self-correcting-2d", "parent": "computation", "status": "established", "label": "No 2D self-correcting memory", "title": "2D local stabilizer codes cannot be self-correcting memories",
-     "statement": "Every two-dimensional local stabilizer code has string-like logical operators, so thermal noise destroys stored information in a time independent of system size.",
-     "sources": ["bravyi2009"]},
-    {"id": "self-correcting-3d", "parent": "computation", "status": "open", "label": "Self-correction in 3D", "title": "Does a self-correcting quantum memory exist in three dimensions?",
-     "statement": "Haah's cubic code has no string-like logical operators, and its memory time grows with system size up to a critical size.",
-     "unknown": "No local three-dimensional Hamiltonian is known whose memory time grows without bound at fixed positive temperature.",
-     "sources": ["haah2011", "brown2016"], "links": [{"to": "self-correcting-2d", "rel": "related"}]},
-    {"id": "noisy-reversible", "parent": "computation", "status": "established", "label": "Noise without fresh qubits", "title": "Noisy computation without fresh ancillas forgets in logarithmic depth",
-     "statement": "If a noisy circuit cannot discard entropy by bringing in fresh qubits, its output becomes essentially independent of its input after logarithmic depth. Fault tolerance needs a supply of clean qubits.",
-     "sources": ["aharonov1996"]},
-    {"id": "spectral-gap", "parent": "computation", "status": "established", "label": "Spectral gap is undecidable", "title": "Whether a 2D translation-invariant Hamiltonian is gapped is undecidable",
-     "statement": "There is a family of nearest-neighbour translation-invariant Hamiltonians on a 2D lattice for which no algorithm decides, in the thermodynamic limit, whether the spectrum is gapped or gapless.",
-     "sources": ["cubitt2015"]},
-    {"id": "tsirelson-problem", "parent": "computation", "status": "refuted", "label": "Tsirelson's problem", "title": "Commuting-operator and tensor-product correlations always coincide",
-     "statement": "MIP* = RE shows that the set of quantum correlations from tensor-product strategies and the set from commuting-operator strategies differ. This also refutes Connes' embedding conjecture.",
-     "sources": ["ji2020"], "links": [{"to": "tsirelson-bound", "rel": "related"}]},
-    {"id": "qpcp", "parent": "computation", "status": "conjectured", "label": "Quantum PCP", "title": "Approximating local Hamiltonian ground energies to constant relative accuracy is QMA-hard",
-     "statement": "The quantum PCP conjecture is a quantum analogue of the PCP theorem: estimating the ground energy of a local Hamiltonian is hard even up to a constant fraction of the number of terms.",
-     "unknown": "Unproved. NLTS removed one necessary condition, but the full conjecture is open.",
-     "sources": ["aharonov2013"]},
-    {"id": "nlts", "parent": "computation", "status": "established", "label": "NLTS", "title": "Local Hamiltonians exist with no low-energy trivial states",
-     "statement": "Families of local Hamiltonians exist whose low-energy states all need circuits of growing depth to prepare. This was a necessary consequence of quantum PCP.",
-     "sources": ["anshu2023"], "links": [{"to": "qpcp", "rel": "narrows"}]},
-
-    {"id": "information", "kind": "topic", "parent": "impossibilities", "label": "Communication & channels", "title": "Communication and channels",
-     "statement": "How much information quantum systems can carry, and which simple formulas for channel capacities fail. Several famous additivity questions have been answered in the negative.",
-     "sources": ["holevo1973"]},
-    {"id": "holevo", "parent": "information", "status": "established", "label": "Holevo bound", "title": "n qubits carry at most n bits of accessible classical information",
-     "statement": "The mutual information between a classical message encoded in a quantum ensemble and any measurement outcome is at most the Holevo quantity, which is at most log of the dimension.",
-     "sources": ["holevo1973"]},
-    {"id": "nayak", "parent": "information", "status": "established", "label": "Nayak's bound", "title": "Quantum random access codes cannot compress much",
-     "statement": "Encoding m bits into n qubits so that any single bit can be recovered with probability p needs n ≥ (1 − H(p)) m.",
-     "sources": ["nayak1999"], "links": [{"to": "holevo", "rel": "narrows"}]},
-    {"id": "moe-additivity", "parent": "information", "status": "refuted", "label": "Additivity of min. output entropy", "title": "Minimum output entropy is additive for all channels",
-     "statement": "Hastings found channels whose minimum output entropy is strictly smaller for entangled inputs than for products. Equivalently, the Holevo capacity is not additive.",
-     "sources": ["hastings2009"], "links": [{"to": "holevo", "rel": "related"}]},
-    {"id": "coherent-info", "parent": "information", "status": "established", "label": "Coherent information is not additive", "title": "Single-letter coherent information does not give the quantum capacity",
-     "statement": "Some channels transmit qubits at a higher rate with entangled codes across many uses than the one-shot coherent information predicts, so the capacity needs a regularised formula.",
-     "sources": ["divincenzo1998"]},
-    {"id": "superactivation", "parent": "information", "status": "established", "label": "Superactivation", "title": "Two zero-capacity channels can together have positive capacity",
-     "statement": "A PPT channel and a symmetric channel each have zero quantum capacity, but used together they transmit qubits at a positive rate.",
-     "sources": ["smith2008"], "links": [{"to": "coherent-info", "rel": "related"}]},
-    {"id": "capacity-computable", "parent": "information", "status": "open", "label": "Computing quantum capacity", "title": "Is the quantum capacity of a channel computable?",
-     "statement": "The unbounded number of channel uses in the capacity formula is necessary: for some channels, detecting positive capacity requires arbitrarily many uses.",
-     "unknown": "No algorithm is known that computes, or even decides positivity of, the quantum capacity of a general channel.",
-     "sources": ["cubitt2015b"], "links": [{"to": "coherent-info", "rel": "depends"}, {"to": "superactivation", "rel": "related"}]},
-
-    {"id": "physics", "kind": "topic", "parent": "impossibilities", "label": "Measurement & thermodynamics", "title": "Measurement and thermodynamics",
-     "statement": "Constraints from conservation laws, finite resources and noise: ideal measurements, perfect cooling and Heisenberg-limited sensing all run into walls.",
-     "sources": ["masanes2017"]},
-    {"id": "third-law", "parent": "physics", "status": "established", "label": "Unattainability", "title": "No finite process cools a system to absolute zero",
-     "statement": "Cooling a system to zero temperature takes infinite time or infinite resources, with quantitative bounds on how temperature falls with resources.",
-     "sources": ["masanes2017"]},
-    {"id": "ideal-measurement", "parent": "physics", "status": "established", "label": "Ideal measurements cost infinity", "title": "Ideal projective measurements have infinite resource costs",
-     "statement": "A measurement that is unbiased, faithful and non-invasive requires infinite energy, time or complexity. Ideal projective measurements are limits.",
-     "sources": ["guryanova2020"], "links": [{"to": "third-law", "rel": "depends"}]},
-    {"id": "way", "parent": "physics", "status": "established", "label": "Wigner–Araki–Yanase", "title": "Conservation laws forbid exact measurement of non-commuting observables",
-     "statement": "If an additive quantity is conserved, observables that do not commute with it cannot be measured exactly and repeatably. Approximate measurement needs a large apparatus.",
-     "sources": ["araki1960"]},
-    {"id": "error-disturbance", "parent": "physics", "status": "established", "label": "Error–disturbance", "title": "Position cannot be measured accurately without disturbing momentum",
-     "statement": "For position and momentum, the measurement error and the induced disturbance satisfy a Heisenberg-type product bound.",
-     "sources": ["busch2013"], "links": [{"to": "info-disturbance", "rel": "related"}]},
-    {"id": "noisy-metrology", "parent": "physics", "status": "established", "label": "Noise limits metrology", "title": "Generic noise limits quantum metrology to a constant-factor gain",
-     "statement": "Noiseless entangled probes reach the Heisenberg scaling 1/N. Under generic uncorrelated noise, precision returns to the standard 1/√N scaling, and entanglement improves only the constant.",
-     "sources": ["escher2011", "demkowicz2012"]},
-
-    {"id": "gpt", "kind": "topic", "parent": "impossibilities", "label": "Generalised probabilistic theories", "title": "Generalised probabilistic theories",
-     "statement": "GPTs describe any theory of states, effects and transformations built from probabilities, including classical theory, quantum theory and box world, which has PR boxes. Some no-go theorems hold in every non-classical GPT. Others separate quantum theory from its alternatives, and the search for principles that single it out continues.",
-     "sources": ["barrett2007"]},
-    {"id": "gpt-no-broadcasting", "parent": "gpt", "status": "established", "label": "No-broadcasting in every GPT", "title": "A GPT allows universal broadcasting exactly when it is classical",
-     "statement": "A set of states can be broadcast exactly when it lies in a simplex whose vertices are jointly distinguishable. No-cloning and no-broadcasting are generic features of non-classical theories, not quantum peculiarities.",
-     "sources": ["barnum2007"], "links": [{"to": "no-broadcasting", "rel": "generalises"}]},
-    {"id": "pr-box", "parent": "gpt", "status": "established", "label": "PR boxes", "title": "No-signalling alone does not single out quantum correlations",
-     "statement": "The Popescu–Rohrlich box reaches the CHSH value 4 without allowing signalling. Relativistic causality alone does not explain Tsirelson's bound.",
-     "sources": ["popescu1994"], "links": [{"to": "tsirelson-bound", "rel": "related"}, {"to": "no-signalling", "rel": "related"}]},
-    {"id": "comm-complexity", "parent": "gpt", "status": "established", "label": "Trivial communication complexity", "title": "PR boxes make communication complexity trivial",
-     "statement": "With perfect PR boxes, any distributed Boolean function can be computed with one bit of communication. Noisy boxes with CHSH success probability above (3+√6)/6 ≈ 0.908 already do this probabilistically.",
-     "sources": ["vandam2005", "brassard2006"], "links": [{"to": "pr-box", "rel": "depends"}]},
-    {"id": "info-causality", "parent": "gpt", "status": "established", "label": "Information causality", "title": "Information causality rules out correlations beyond Tsirelson's bound",
-     "statement": "Sending m classical bits should give no more than m bits of information about the sender's data, even with pre-shared correlations. Quantum theory obeys this; any CHSH violation above 2√2 breaks it.",
-     "sources": ["pawlowski2009"], "links": [{"to": "pr-box", "rel": "narrows"}]},
-    {"id": "ic-boundary", "parent": "gpt", "status": "partial", "label": "IC and the quantum boundary", "title": "Information causality recovers the full quantum set",
-     "statement": "Information causality reproduces parts of the boundary of quantum correlations in the two-input, two-output scenario.",
-     "unknown": "Whether information causality, suitably applied, excludes every supra-quantum correlation is unknown.",
-     "sources": ["allcock2009"], "links": [{"to": "info-causality", "rel": "depends"}]},
-    {"id": "macroscopic-locality", "parent": "gpt", "status": "established", "label": "Macroscopic locality", "title": "Classical behaviour in the macroscopic limit excludes PR boxes",
-     "statement": "Requiring that coarse-grained statistics of many pairs admit a local model gives a set strictly between quantum and no-signalling, which excludes PR boxes.",
-     "sources": ["navascues2010"], "links": [{"to": "pr-box", "rel": "narrows"}]},
-    {"id": "local-orthogonality", "parent": "gpt", "status": "established", "label": "Local orthogonality", "title": "Mutually exclusive events have probabilities summing to at most one",
-     "statement": "Local orthogonality is a multipartite principle. It rules out some supra-quantum correlations that no bipartite principle detects.",
-     "sources": ["fritz2013"], "links": [{"to": "pr-box", "rel": "narrows"}]},
-    {"id": "almost-quantum", "parent": "gpt", "status": "established", "label": "Almost-quantum correlations", "title": "A supra-quantum set satisfies the known reasonable principles",
-     "statement": "The almost-quantum set, level 1+AB of the NPA hierarchy, is strictly larger than the quantum set but obeys no-signalling, macroscopic locality, local orthogonality and several other principles.",
-     "sources": ["navascues2015"], "links": [{"to": "macroscopic-locality", "rel": "related"}, {"to": "local-orthogonality", "rel": "related"}]},
-    {"id": "physical-principle", "parent": "gpt", "status": "open", "label": "A principle for the quantum set", "title": "Is there a physical principle that singles out exactly the quantum correlations?",
-     "statement": "Every principle proposed so far either is satisfied by the almost-quantum set or has not been shown to cut down to quantum correlations.",
-     "unknown": "Nobody knows whether information causality excludes almost-quantum correlations, or whether any device-independent principle recovers the quantum set exactly.",
-     "sources": ["navascues2015"], "links": [{"to": "almost-quantum", "rel": "depends"}, {"to": "ic-boundary", "rel": "related"}]},
-    {"id": "uncertainty-nonlocality", "parent": "gpt", "status": "established", "label": "Uncertainty fixes nonlocality", "title": "Uncertainty relations and steering determine the strength of nonlocality",
-     "statement": "In any theory, the maximal violation of a Bell inequality is set by the strength of its fine-grained uncertainty relations together with which states can be steered. For quantum theory this gives Tsirelson's bound.",
-     "sources": ["oppenheim2010"], "links": [{"to": "tsirelson-bound", "rel": "related"}]},
-    {"id": "boxworld-dynamics", "parent": "gpt", "status": "established", "label": "Box world is frozen", "title": "All reversible dynamics in box world are trivial",
-     "statement": "In maximally nonlocal theories, the only reversible transformations are local operations and permutations of systems. No reversible dynamics can create correlations, so box world has no reversible computation.",
-     "sources": ["gross2010"], "links": [{"to": "pr-box", "rel": "related"}]},
-    {"id": "gpt-swapping", "parent": "gpt", "status": "established", "label": "No swapping in box world", "title": "Box world cannot perform entanglement swapping",
-     "statement": "No joint measurement in box world swaps PR-box correlations. Stronger correlations come at the price of weaker measurements.",
-     "sources": ["short2006"], "links": [{"to": "boxworld-dynamics", "rel": "related"}]},
-    {"id": "gpt-bit-commitment", "parent": "gpt", "status": "established", "label": "Bit commitment beyond QM", "title": "Non-classical GPTs without entanglement allow secure bit commitment",
-     "statement": "The quantum no-go for bit commitment relies on entanglement. In a non-classical theory with no entangled states, a secure bit commitment protocol exists.",
-     "sources": ["barnum2008"], "links": [{"to": "bit-commitment", "rel": "evades"}]},
-    {"id": "higher-order", "parent": "gpt", "status": "established", "label": "No third-order interference", "title": "Quantum theory has interference only between pairs of paths",
-     "statement": "Sorkin's hierarchy measures interference among k paths. Quantum theory has second-order but no third- or higher-order interference. Together with other postulates, this property characterises quantum theory among GPTs.",
-     "sources": ["sorkin1994", "barnum2014"]},
-    {"id": "reconstructions", "parent": "gpt", "status": "established", "label": "Reconstructions", "title": "Quantum theory is the only GPT satisfying a few informational axioms",
-     "statement": "Hardy, Chiribella–D'Ariano–Perinotti and Masanes–Müller derived finite-dimensional quantum theory from operational postulates such as continuous reversibility, local tomography and purification. Every other GPT violates at least one.",
-     "sources": ["hardy2001", "chiribella2011", "masanes2011"], "links": [{"to": "higher-order", "rel": "related"}, {"to": "boxworld-dynamics", "rel": "related"}]},
-    {"id": "noncontextual-simplex", "parent": "gpt", "status": "established", "label": "Noncontextual = simplex-embeddable", "title": "A GPT has a noncontextual model exactly when it embeds in a simplex",
-     "statement": "An operational theory admits a generalised-noncontextual ontological model if and only if its GPT representation is simplex-embeddable. Quantum theory is not.",
-     "sources": ["schmid2021"], "links": [{"to": "spekkens-contextuality", "rel": "generalises"}]}
+    {
+      "id": "impossibilities",
+      "kind": "topic",
+      "label": "Impossibility results",
+      "title": "Impossibility results",
+      "statement": "A no-go theorem says that no device, protocol or model can do a certain thing, given stated assumptions. Each branch of this map collects one family: operations quantum theory forbids, classical pictures it rules out, cryptographic tasks it cannot secure, limits on computation and error correction, limits on communication, costs imposed by thermodynamics, and what survives when quantum theory is replaced by a general probabilistic theory.",
+      "sources": [
+        "nielsen-chuang",
+        "barrett2007"
+      ]
+    },
+    {
+      "id": "operations",
+      "kind": "topic",
+      "parent": "impossibilities",
+      "label": "Forbidden operations",
+      "title": "Forbidden operations",
+      "statement": "Linearity and unitarity forbid a family of tasks on unknown quantum states: copying, deleting, hiding, flipping and more. Most of these 'no-' theorems follow from the fact that a physical map cannot distinguish non-orthogonal states perfectly.",
+      "sources": [
+        "wootters1982"
+      ]
+    },
+    {
+      "id": "no-cloning",
+      "parent": "operations",
+      "status": "established",
+      "label": "No-cloning",
+      "title": "An unknown quantum state cannot be copied",
+      "statement": "No unitary or measurement-based process maps |ψ⟩|0⟩ to |ψ⟩|ψ⟩ for every state ψ. Two states can be cloned by the same device only if they are identical or orthogonal.",
+      "sources": [
+        "wootters1982",
+        "dieks1982"
+      ],
+      "trajectory": "The 1982 result was established independently through linearity and EPR-style arguments. Research then mapped the boundary around exact copying: approximate cloning optimizes the error, while no-broadcasting extends the question to mixed states. These developments distinguish what is forbidden from what can be done approximately or for restricted state sets."
+    },
+    {
+      "id": "optimal-cloning",
+      "parent": "operations",
+      "status": "established",
+      "label": "Optimal approximate cloning",
+      "title": "Universal approximate cloning of a qubit reaches fidelity 5/6 and no more",
+      "statement": "No-cloning forbids perfect copies, but an imperfect universal cloner exists. For one qubit to two copies, the optimal state-independent fidelity is 5/6.",
+      "sources": [
+        "buzek1996"
+      ],
+      "links": [
+        {
+          "to": "no-cloning",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "After exact cloning was ruled out, the 1996 work reframed the task as finding the best state-independent approximation. The qubit fidelity bound became a benchmark for later device-specific and asymmetric cloning schemes; the no-cloning theorem remains the exact limit."
+    },
+    {
+      "id": "no-broadcasting",
+      "parent": "operations",
+      "status": "established",
+      "label": "No-broadcasting",
+      "title": "Non-commuting mixed states cannot be broadcast",
+      "statement": "Broadcasting relaxes cloning: each output only needs the right marginal, and correlations between copies are allowed. A set of mixed states can be broadcast exactly when its density matrices commute pairwise.",
+      "sources": [
+        "barnum1996"
+      ],
+      "links": [
+        {
+          "to": "no-cloning",
+          "rel": "generalises"
+        }
+      ],
+      "trajectory": "The mixed-state extension followed the pure-state no-cloning result by asking whether correct local marginals could be produced while allowing correlations. The 1996 theorem identifies commutativity as the dividing line, and later GPT formulations express the same boundary as classical simplex structure."
+    },
+    {
+      "id": "no-deleting",
+      "parent": "operations",
+      "status": "established",
+      "label": "No-deleting",
+      "title": "One of two copies of an unknown state cannot be deleted",
+      "statement": "Given two copies of an unknown state, no linear process can reset one copy to a standard blank state while leaving the other untouched. It is the time-reversed partner of no-cloning.",
+      "sources": [
+        "pati2000"
+      ],
+      "links": [
+        {
+          "to": "no-cloning",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "This proposal turned the copying question around: could one of two identical unknown copies be erased while retaining the other? The 2000 result ruled out exact deletion under linear quantum dynamics, framing it as a companion to no-cloning; later discussions distinguish physical deletion from transfer of information to an environment."
+    },
+    {
+      "id": "no-signalling",
+      "parent": "operations",
+      "status": "established",
+      "label": "No-signalling",
+      "title": "Entanglement alone cannot transmit information",
+      "statement": "Local operations on one half of an entangled state leave the reduced state of the other half unchanged. Measurement statistics at a distance therefore carry no message, whatever the correlations.",
+      "sources": [
+        "ghirardi1980"
+      ],
+      "links": [
+        {
+          "to": "no-cloning",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The operational no-signalling argument predates the famous quantum-information no-go results: in 1980 it showed that measurement on one part of an entangled state cannot control remote statistics. The principle later became a baseline for comparing quantum correlations with stronger GPT and PR-box correlations."
+    },
+    {
+      "id": "no-hiding",
+      "parent": "operations",
+      "status": "established",
+      "label": "No-hiding",
+      "title": "Quantum information cannot be hidden in correlations alone",
+      "statement": "If information about a state disappears from a system, it must reappear intact in the environment, not only in system-environment correlations.",
+      "sources": [
+        "braunstein2007"
+      ],
+      "trajectory": "The 2007 theorem sharpened the question of where quantum information goes when it vanishes from a subsystem: it must be recoverable from the environment. Work connecting the result to black-hole information made this conservation-of-information perspective especially prominent; no-masking later examined whether the information could instead reside only in correlations."
+    },
+    {
+      "id": "no-masking",
+      "parent": "operations",
+      "status": "established",
+      "label": "No-masking",
+      "title": "Not every qubit state can be masked in a bipartite system",
+      "statement": "Masking stores a state in correlations so that neither party alone holds any information about it. Some sets of states can be masked, but no process masks all qubit states.",
+      "sources": [
+        "modi2018"
+      ],
+      "links": [
+        {
+          "to": "no-hiding",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 2018 result studied a more specific encoding task than no-hiding: hiding a state so that neither subsystem reveals it. It showed that arbitrary qubit states cannot all be masked in bipartite correlations, while restricted sets can; this maps a boundary between concealment and the no-hiding constraint."
+    },
+    {
+      "id": "no-programming",
+      "parent": "operations",
+      "status": "established",
+      "label": "No universal programmable gate array",
+      "title": "No finite quantum processor can be programmed to run every unitary",
+      "statement": "A deterministic gate array whose program register selects the unitary needs orthogonal program states for distinct unitaries. Infinitely many unitaries would need an infinite-dimensional program register.",
+      "sources": [
+        "nielsen1997"
+      ],
+      "trajectory": "The 1997 programmable-gate result made the processor’s program register part of the theorem: distinct exact unitaries require orthogonal programs. Subsequent research has treated approximate and probabilistic processors as relaxations, quantifying the resources needed when exact universal programming is abandoned."
+    },
+    {
+      "id": "universal-not",
+      "parent": "operations",
+      "status": "established",
+      "label": "No universal NOT",
+      "title": "No physical operation flips every unknown qubit",
+      "statement": "Mapping every qubit state to its orthogonal complement is anti-unitary, so it is not a physical operation. The best universal approximation has fidelity 2/3.",
+      "sources": [
+        "buzek1999"
+      ],
+      "trajectory": "The 1999 universal-NOT result cast the spin-flip operation as a state-transformation problem and showed that exact inversion is antiunitary. It also established the best universal approximate fidelity, giving a concrete example of how quantum theory replaces a forbidden exact operation with a bounded approximation."
+    },
+    {
+      "id": "no-superposing",
+      "parent": "operations",
+      "status": "established",
+      "label": "No superposing unknown states",
+      "title": "Two unknown states cannot be coherently superposed",
+      "statement": "No protocol takes two unknown pure states and outputs a fixed superposition of them. Probabilistic protocols exist only once extra information, such as overlap with a reference state, is supplied.",
+      "sources": [
+        "oszmaniec2016"
+      ],
+      "trajectory": "The 2016 work asked whether two independently supplied unknown states could be combined into a prescribed coherent superposition. It identified the information about their overlap and phase needed by a successful protocol, so later constructions are understood as conditional or probabilistic relaxations rather than universal devices."
+    },
+    {
+      "id": "info-disturbance",
+      "parent": "operations",
+      "status": "established",
+      "label": "No information without disturbance",
+      "title": "Gaining information about non-orthogonal states disturbs them",
+      "statement": "Any measurement that learns something about which of several non-orthogonal states was prepared must change at least one of them. This trade-off underlies the security of quantum key distribution.",
+      "sources": [
+        "fuchs1996"
+      ],
+      "links": [
+        {
+          "to": "no-cloning",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 1996 analysis quantified the trade-off between information gained from nonorthogonal states and the disturbance caused by measurement. This line became central to quantum cryptography and later error-disturbance formulations, which make explicit how the bound depends on the task and operational definitions of error."
+    },
+    {
+      "id": "realism",
+      "kind": "topic",
+      "parent": "impossibilities",
+      "label": "Hidden variables & realism",
+      "title": "Hidden variables and realism",
+      "statement": "Can quantum predictions be explained by underlying classical variables? These theorems rule out whole classes of such models: local ones, noncontextual ones, ψ-epistemic ones, and models in which observed facts are absolute for every observer.",
+      "sources": [
+        "bell1964"
+      ]
+    },
+    {
+      "id": "bell",
+      "parent": "realism",
+      "status": "established",
+      "label": "Bell's theorem",
+      "title": "No local hidden-variable model reproduces quantum correlations",
+      "statement": "Local hidden-variable models obey Bell inequalities such as CHSH (|S| ≤ 2); entangled quantum states violate them. Loophole-free experiments since 2015 confirm the violation.",
+      "sources": [
+        "bell1964",
+        "chsh1969",
+        "hensen2015"
+      ],
+      "trajectory": "Bell’s 1964 theorem converted the EPR debate into experimentally testable inequalities; CHSH supplied a practical version in 1969. Decades of experiments addressed detection and locality loopholes, culminating in a loophole-free demonstration in 2015. The trajectory runs from a conceptual incompatibility to a robust experimental fact."
+    },
+    {
+      "id": "tsirelson-bound",
+      "parent": "realism",
+      "status": "established",
+      "label": "Tsirelson's bound",
+      "title": "Quantum correlations cannot exceed 2√2 in the CHSH game",
+      "statement": "Quantum theory violates CHSH but only up to 2√2, short of the algebraic maximum of 4. The gap between the two is where generalised theories live.",
+      "sources": [
+        "tsirelson1980"
+      ],
+      "links": [
+        {
+          "to": "bell",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "After Bell inequalities established a classical limit, Tsirelson’s 1980 analysis identified the tighter quantum maximum for CHSH. The gap between the quantum and algebraic limits then motivated the search for physical principles that explain why quantum theory occupies this particular region."
+    },
+    {
+      "id": "kochen-specker",
+      "parent": "realism",
+      "status": "established",
+      "label": "Kochen–Specker",
+      "title": "No noncontextual value assignment exists in dimension three or more",
+      "statement": "There is no way to assign definite outcomes to all projective measurements in dimension at least 3 so that each value is independent of which compatible measurements accompany it.",
+      "sources": [
+        "kochen1967"
+      ],
+      "links": [
+        {
+          "to": "gleason",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 1967 Kochen–Specker construction moved beyond Bell’s spatial-separation setting: it showed that value assignments cannot be both context-independent and consistent with quantum predictions. Later operational and resource-theoretic work broadened contextuality beyond sharp measurements, including Spekkens’ generalized framework."
+    },
+    {
+      "id": "gleason",
+      "parent": "realism",
+      "status": "established",
+      "label": "Gleason's theorem",
+      "title": "Noncontextual probabilities on projectors must follow the Born rule",
+      "statement": "In dimension at least 3, every probability assignment on projectors that is additive on orthogonal sets comes from a density matrix via the trace rule. Dispersion-free assignments are therefore impossible.",
+      "sources": [
+        "gleason1957"
+      ],
+      "trajectory": "Gleason’s 1957 theorem derived the Born probability rule from additivity over orthogonal projectors, turning a probability representation into a structural result about quantum states. Later reconstructions use related operational assumptions to recover the full quantum formalism; the theorem’s original dimension and measurement assumptions remain important."
+    },
+    {
+      "id": "spekkens-contextuality",
+      "parent": "realism",
+      "status": "established",
+      "label": "Generalised contextuality",
+      "title": "Quantum theory admits no preparation-noncontextual model",
+      "statement": "Spekkens extended noncontextuality to preparations, transformations and unsharp measurements. Any model in which operationally equivalent preparations get the same representation fails to reproduce quantum theory.",
+      "sources": [
+        "spekkens2005"
+      ],
+      "links": [
+        {
+          "to": "kochen-specker",
+          "rel": "generalises"
+        }
+      ],
+      "trajectory": "The 2005 framework generalized Kochen–Specker contextuality from preassigned outcomes to operational equivalences among preparations, transformations, and measurements. It made contextuality applicable to unsharp measurements and laboratory tests, and later work connected it to generalized probabilistic theories and computational resources."
+    },
+    {
+      "id": "contextuality-speedup",
+      "parent": "realism",
+      "status": "partial",
+      "label": "Contextuality as a resource",
+      "title": "Contextuality is necessary for quantum computational advantage",
+      "statement": "For magic-state distillation with qudits of odd prime dimension, contextuality with respect to stabilizer measurements is necessary for universal quantum computation.",
+      "unknown": "The qubit case is subtler, because the stabilizer subtheory of qubits is itself contextual. There is no general theorem that contextuality is necessary for every form of quantum speedup.",
+      "sources": [
+        "howard2014"
+      ],
+      "links": [
+        {
+          "to": "kochen-specker",
+          "rel": "depends"
+        }
+      ],
+      "trajectory": "The 2014 result connected contextuality to a concrete computational setting: magic-state distillation with odd-prime-dimensional qudits. Subsequent work has refined which notions of contextuality are necessary or sufficient for different computational models, so the broad claim remains model-dependent rather than a universal theorem."
+    },
+    {
+      "id": "pbr",
+      "parent": "realism",
+      "status": "established",
+      "label": "PBR theorem",
+      "title": "The quantum state is not merely knowledge about an underlying reality",
+      "statement": "Under preparation independence, any model reproducing quantum predictions must assign distinct pure states disjoint distributions over ontic states. ψ-epistemic models of this kind are ruled out.",
+      "sources": [
+        "pbr2012"
+      ],
+      "trajectory": "The 2012 PBR theorem revived the question of whether the quantum state represents reality or knowledge by deriving a constraint under preparation independence. Follow-up debate focused on that assumption and on how ontological models encode correlations between preparations; the result is therefore read together with its explicit independence premise."
+    },
+    {
+      "id": "colbeck-renner",
+      "parent": "realism",
+      "status": "established",
+      "label": "No better predictions",
+      "title": "No extension of quantum theory can have improved predictive power",
+      "statement": "Assuming measurement settings can be chosen freely, no extension of quantum theory gives more information about measurement outcomes than quantum theory already does.",
+      "sources": [
+        "colbeck2011"
+      ],
+      "links": [
+        {
+          "to": "bell",
+          "rel": "depends"
+        }
+      ],
+      "trajectory": "The 2011 result addressed whether hidden extensions could improve quantum predictions, under a free-choice assumption. Later work scrutinized the formal meaning and scope of measurement independence and free choice, making the theorem’s assumptions central to how its no-improved-prediction conclusion is interpreted."
+    },
+    {
+      "id": "frauchiger-renner",
+      "parent": "realism",
+      "status": "established",
+      "label": "Frauchiger–Renner",
+      "title": "Agents using quantum theory about each other reach contradictions",
+      "statement": "In an extended Wigner's friend scenario, three natural assumptions about universal applicability, consistency between agents and single outcomes cannot all hold.",
+      "sources": [
+        "frauchiger2018"
+      ],
+      "trajectory": "The 2018 thought experiment scaled Wigner’s-friend reasoning to multiple agents who apply quantum theory to one another. It sharpened the tension among universal quantum descriptions, consistency of agents’ accounts, and single outcomes; later responses have focused on which assumptions or interpretations must be restricted."
+    },
+    {
+      "id": "local-friendliness",
+      "parent": "realism",
+      "status": "established",
+      "label": "Local friendliness",
+      "title": "Observed events cannot be absolute and local together",
+      "statement": "Local friendliness inequalities are implied by locality, free choice and absoluteness of observed events. Quantum theory violates them, and the violation is stronger than Bell's theorem because it does not assume hidden variables.",
+      "sources": [
+        "bong2020"
+      ],
+      "links": [
+        {
+          "to": "frauchiger-renner",
+          "rel": "related"
+        },
+        {
+          "to": "bell",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "The 2020 theorem combined Bell-style locality and freedom assumptions with the idea that observed events have observer-independent facts. Its experiments and later analyses turn Wigner’s-friend scenarios into inequalities, linking foundational debates to testable correlations while making the locality and absoluteness assumptions explicit."
+    },
+    {
+      "id": "real-qm",
+      "parent": "realism",
+      "status": "refuted",
+      "label": "Real-number QM suffices",
+      "title": "Quantum theory with real numbers reproduces every quantum prediction",
+      "statement": "With the standard tensor-product rule for independent sources, real-number quantum theory cannot reproduce correlations in some network scenarios. Complex numbers are needed.",
+      "sources": [
+        "renou2021"
+      ],
+      "links": [
+        {
+          "to": "bell",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "Real-amplitude quantum theory had long been considered a possible reformulation of standard quantum mechanics. The 2021 network result identified correlations it cannot reproduce under the standard composition rule, shifting the discussion from single-system equivalence to experimentally distinguishable multipartite networks."
+    },
+    {
+      "id": "crypto",
+      "kind": "topic",
+      "parent": "impossibilities",
+      "label": "Cryptography",
+      "title": "Cryptography",
+      "statement": "Quantum key distribution is secure in principle, but many other two-party tasks are not. The pattern: whenever two mistrustful parties share a purification of the protocol, one can cheat by an Uhlmann rotation.",
+      "sources": [
+        "mayers1997"
+      ]
+    },
+    {
+      "id": "bit-commitment",
+      "parent": "crypto",
+      "status": "established",
+      "label": "No bit commitment",
+      "title": "Unconditionally secure quantum bit commitment is impossible",
+      "statement": "If a commitment hides the bit perfectly from the receiver, the committer can switch between the two commitments by a local unitary. Concealment and binding cannot both be perfect.",
+      "sources": [
+        "mayers1997",
+        "lochau1997"
+      ],
+      "trajectory": "The 1997 impossibility was developed in parallel by Mayers and by Lo and Chau: perfect concealment gives the committer a transformation that defeats binding. Later protocols achieved security only by relaxing assumptions or using additional physical constraints, so the trajectory clarifies which idealized security claim fails."
+    },
+    {
+      "id": "two-party-computation",
+      "parent": "crypto",
+      "status": "established",
+      "label": "No secure two-party computation",
+      "title": "One-sided secure two-party computation is impossible",
+      "statement": "When only one party receives the output, any protocol secure against the receiver lets the receiver learn the function at every input of the other party.",
+      "sources": [
+        "lo1997"
+      ],
+      "links": [
+        {
+          "to": "bit-commitment",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 1997 result extended quantum cryptographic no-go reasoning from bit commitment to secure computation, showing that one-sided privacy goals can force leakage. Subsequent work has mapped which task variants, output rules, and assumptions permit partial or practical security."
+    },
+    {
+      "id": "strong-coin-flipping",
+      "parent": "crypto",
+      "status": "established",
+      "label": "Strong coin flipping bound",
+      "title": "Strong coin flipping cannot have bias below 1/√2 − 1/2",
+      "statement": "Kitaev showed that in any quantum strong coin flipping protocol some party can bias the outcome by at least 1/√2 − 1/2 ≈ 0.207. Protocols reaching this bound exist.",
+      "sources": [
+        "chailloux2009"
+      ],
+      "links": [
+        {
+          "to": "bit-commitment",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "Quantum protocols initially appeared to offer strong coin flipping with arbitrarily small bias, but Kitaev’s bound established a nonzero lower limit. The 2009 optimal construction met that limit, closing the gap between a general impossibility bound and an achievable protocol."
+    },
+    {
+      "id": "weak-coin-flipping",
+      "parent": "crypto",
+      "status": "established",
+      "label": "Weak coin flipping is possible",
+      "title": "Weak coin flipping with arbitrarily small bias is possible",
+      "statement": "When each party prefers a different outcome, protocols exist with bias as small as desired, at the cost of many rounds.",
+      "sources": [
+        "mochon2007"
+      ],
+      "links": [
+        {
+          "to": "strong-coin-flipping",
+          "rel": "evades"
+        }
+      ],
+      "trajectory": "Weak coin flipping evades the strong-task lower bound because the parties prefer opposite outcomes. Protocols culminating in arbitrarily small bias showed that the strong and weak variants have genuinely different limits, with the cost appearing in protocol complexity and round count."
+    },
+    {
+      "id": "position-verification",
+      "parent": "crypto",
+      "status": "established",
+      "label": "No position-based cryptography",
+      "title": "Unconditionally secure position verification is impossible",
+      "statement": "Colluding adversaries who share enough entanglement can simulate an honest prover at any position. Security is only possible under bounds on adversarial entanglement.",
+      "sources": [
+        "buhrman2014"
+      ],
+      "trajectory": "Position-based cryptography proposed using a prover’s location as an authentication credential. The 2014 impossibility and construction results showed that sufficiently entangled colluding attackers can simulate the honest prover; later security proposals therefore rely on bounded entanglement or additional physical assumptions."
+    },
+    {
+      "id": "obfuscation",
+      "parent": "crypto",
+      "status": "established",
+      "label": "No black-box obfuscation",
+      "title": "Ideal quantum black-box obfuscation is impossible",
+      "statement": "The classical impossibility of virtual black-box obfuscation carries over: there is no general way to obfuscate quantum circuits so that they reveal nothing beyond black-box access.",
+      "sources": [
+        "alagic2016"
+      ],
+      "trajectory": "The 2016 work carried classical virtual-black-box obfuscation impossibility ideas into quantum circuits. Subsequent research has separated broad virtual-black-box goals from weaker forms such as indistinguishability obfuscation, clarifying that the no-go applies to a strong general-purpose definition."
+    },
+    {
+      "id": "copy-protection",
+      "parent": "crypto",
+      "status": "established",
+      "label": "No universal copy-protection",
+      "title": "Not every program can be quantum copy-protected",
+      "statement": "Aaronson proposed encoding programs in quantum states that can be run but not copied. Under standard assumptions, some unlearnable functions cannot be copy-protected at all.",
+      "sources": [
+        "aaronson2009",
+        "ananth2021"
+      ],
+      "links": [
+        {
+          "to": "no-cloning",
+          "rel": "depends"
+        },
+        {
+          "to": "obfuscation",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "Quantum copy-protection was proposed as a way to distribute usable but uncopyable programs, drawing directly on no-cloning. Impossibility results for some function classes and later secure-software-leasing constructions refined the picture: feasibility depends on the program family, security definition, and cryptographic assumptions."
+    },
+    {
+      "id": "quantum-money",
+      "parent": "crypto",
+      "status": "established",
+      "label": "Private-key quantum money",
+      "title": "Unforgeable quantum money exists if the bank verifies",
+      "statement": "Wiesner's banknotes store random conjugate-basis states. Without knowing the bases, a forger cannot copy them, so no-cloning becomes a security guarantee.",
+      "sources": [
+        "wiesner1983"
+      ],
+      "links": [
+        {
+          "to": "no-cloning",
+          "rel": "depends"
+        }
+      ],
+      "trajectory": "Wiesner’s 1983 conjugate-coding proposal introduced quantum states as banknotes whose unknown bases obstruct counterfeiting. Later schemes explored verification models and stronger issuance settings; the trajectory highlights that no-cloning supplies a primitive, while practical security also depends on how the bank verifies notes."
+    },
+    {
+      "id": "public-key-money",
+      "parent": "crypto",
+      "status": "open",
+      "label": "Public-key quantum money",
+      "title": "Can public-key quantum money be built from standard assumptions?",
+      "statement": "Anyone should be able to verify a banknote, yet nobody but the bank should be able to mint one. Schemes exist relative to oracles and from new, less tested assumptions.",
+      "unknown": "No construction is known from well-studied cryptographic assumptions, and several proposed schemes have been broken.",
+      "sources": [
+        "aaronson2012",
+        "zhandry2019"
+      ],
+      "links": [
+        {
+          "to": "quantum-money",
+          "rel": "generalises"
+        }
+      ],
+      "trajectory": "Early public-key quantum-money proposals established constructions in oracle or specialized settings, including hidden-subspace schemes. Later work such as quantum lightning sought to remove the need for a secret minting key under new assumptions, leaving standard-assumption security an active question."
+    },
+    {
+      "id": "computation",
+      "kind": "topic",
+      "parent": "impossibilities",
+      "label": "Computation & codes",
+      "title": "Computation, complexity and error correction",
+      "statement": "Limits on what quantum computers can do fast, which logical gates error-correcting codes can implement cheaply, and which questions about quantum systems no algorithm can answer.",
+      "sources": [
+        "bbbv1997",
+        "eastin2009"
+      ]
+    },
+    {
+      "id": "bbbv",
+      "parent": "computation",
+      "status": "established",
+      "label": "Grover is optimal",
+      "title": "Unstructured search needs Ω(√N) quantum queries",
+      "statement": "Any quantum algorithm that finds a marked item among N with only black-box access needs order √N queries, so Grover's algorithm is optimal and black-box search admits only a quadratic speedup.",
+      "sources": [
+        "bbbv1997"
+      ],
+      "trajectory": "The 1997 Bennett–Bernstein–Brassard–Vazirani analysis established the quadratic query lower bound for unstructured search, matching Grover’s algorithm. The result became a template for quantum query complexity: later lower bounds use related hybrid and adversary methods to identify when quantum speedups are limited."
+    },
+    {
+      "id": "np-bqp",
+      "parent": "computation",
+      "status": "conjectured",
+      "label": "NP ⊄ BQP",
+      "title": "Quantum computers cannot solve NP-complete problems efficiently",
+      "statement": "Relative to an oracle, NP is not contained in BQP. Most researchers expect the same without oracles.",
+      "unknown": "Proving it would separate P from NP, so it is far out of reach of current techniques.",
+      "sources": [
+        "bbbv1997"
+      ],
+      "links": [
+        {
+          "to": "bbbv",
+          "rel": "depends"
+        }
+      ],
+      "trajectory": "The 1997 oracle separation showed that relativized worlds exist where NP is not contained in BQP, tempering claims that quantum computers efficiently solve all hard problems. It did not settle the unrelativized containment question, which remains conjectural and motivates work on quantum algorithms and complexity barriers."
+    },
+    {
+      "id": "eastin-knill",
+      "parent": "computation",
+      "status": "established",
+      "label": "Eastin–Knill",
+      "title": "No error-detecting code has a universal set of transversal gates",
+      "statement": "For any code that detects errors on single subsystems, the transversal logical gates form a finite group, so they cannot be universal. Fault-tolerant universality needs another ingredient such as magic states.",
+      "sources": [
+        "eastin2009"
+      ],
+      "trajectory": "The 2009 Eastin–Knill theorem formalized a key fault-tolerance trade-off: exact continuous symmetry and universal transversal computation cannot coexist with error correction. Later work developed approximate versions and code families that evade parts of the restriction by relaxing exact covariance or using non-transversal resources."
+    },
+    {
+      "id": "approx-eastin-knill",
+      "parent": "computation",
+      "status": "established",
+      "label": "Approximate Eastin–Knill",
+      "title": "Codes covariant under continuous symmetries can only approximately correct errors",
+      "statement": "A code whose logical operators transform covariantly under a continuous group cannot correct erasures exactly. The error is bounded below by a quantity that shrinks as the physical subsystems grow.",
+      "sources": [
+        "faist2020"
+      ],
+      "links": [
+        {
+          "to": "eastin-knill",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "Approximate Eastin–Knill work asks how much the exact restriction can be softened when codes have finite size and small errors. The 2020 bounds quantify a trade-off between symmetry, code size, and correction accuracy, guiding designs that approach—but do not erase—the exact theorem’s obstruction."
+    },
+    {
+      "id": "bravyi-konig",
+      "parent": "computation",
+      "status": "established",
+      "label": "Bravyi–König",
+      "title": "Local constant-depth circuits on D-dimensional topological codes are limited",
+      "statement": "On a D-dimensional topological stabilizer code, logical gates implementable by constant-depth local circuits lie in the D-th level of the Clifford hierarchy. In 2D this excludes non-Clifford gates.",
+      "sources": [
+        "bravyi2013"
+      ],
+      "links": [
+        {
+          "to": "eastin-knill",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 2013 Bravyi–König classification extended locality-based restrictions on fault-tolerant gates to D-dimensional topological stabilizer codes. It placed transversal-gate limits in a hierarchy whose level depends on spatial dimension, complementing Eastin–Knill with a geometric and circuit-depth perspective."
+    },
+    {
+      "id": "self-correcting-2d",
+      "parent": "computation",
+      "status": "established",
+      "label": "No 2D self-correcting memory",
+      "title": "2D local stabilizer codes cannot be self-correcting memories",
+      "statement": "Every two-dimensional local stabilizer code has string-like logical operators, so thermal noise destroys stored information in a time independent of system size.",
+      "sources": [
+        "bravyi2009"
+      ],
+      "trajectory": "The 2009 no-go result established that two-dimensional local stabilizer codes have string-like logical operators vulnerable to thermal errors. Later work continued to search for robust memories by changing dimensionality, interactions, or code structure; the three-dimensional question illustrates how the original assumptions delimit the theorem."
+    },
+    {
+      "id": "self-correcting-3d",
+      "parent": "computation",
+      "status": "open",
+      "label": "Self-correction in 3D",
+      "title": "Does a self-correcting quantum memory exist in three dimensions?",
+      "statement": "Haah's cubic code has no string-like logical operators, and its memory time grows with system size up to a critical size.",
+      "unknown": "No local three-dimensional Hamiltonian is known whose memory time grows without bound at fixed positive temperature.",
+      "sources": [
+        "haah2011",
+        "brown2016"
+      ],
+      "links": [
+        {
+          "to": "self-correcting-2d",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The discovery of three-dimensional stabilizer codes without string logical operators in 2011 challenged the simplest extension of the two-dimensional no-go result. Later memory-time analyses found substantial but size-dependent protection, leaving the existence of a fully self-correcting 3D quantum memory unresolved."
+    },
+    {
+      "id": "noisy-reversible",
+      "parent": "computation",
+      "status": "established",
+      "label": "Noise without fresh qubits",
+      "title": "Noisy computation without fresh ancillas forgets in logarithmic depth",
+      "statement": "If a noisy circuit cannot discard entropy by bringing in fresh qubits, its output becomes essentially independent of its input after logarithmic depth. Fault tolerance needs a supply of clean qubits.",
+      "sources": [
+        "aharonov1996"
+      ],
+      "trajectory": "The 1996 result studied computation when noise accumulates but fresh ancillas cannot be introduced to remove entropy. It showed that input information is eventually lost at logarithmic depth under the model’s conditions; later fault-tolerance theory emphasizes fresh, low-entropy resources as a way around this restriction."
+    },
+    {
+      "id": "spectral-gap",
+      "parent": "computation",
+      "status": "established",
+      "label": "Spectral gap is undecidable",
+      "title": "Whether a 2D translation-invariant Hamiltonian is gapped is undecidable",
+      "statement": "There is a family of nearest-neighbour translation-invariant Hamiltonians on a 2D lattice for which no algorithm decides, in the thermodynamic limit, whether the spectrum is gapped or gapless.",
+      "sources": [
+        "cubitt2015"
+      ],
+      "trajectory": "The 2015 undecidability construction showed that no algorithm can decide the spectral-gap question for all Hamiltonians in a specified two-dimensional, translation-invariant setting. It built on computability theory and encoded long computations into physical systems, shifting the issue from difficult calculation to fundamental algorithmic undecidability."
+    },
+    {
+      "id": "tsirelson-problem",
+      "parent": "computation",
+      "status": "refuted",
+      "label": "Tsirelson's problem",
+      "title": "Commuting-operator and tensor-product correlations always coincide",
+      "statement": "MIP* = RE shows that the set of quantum correlations from tensor-product strategies and the set from commuting-operator strategies differ. This also refutes Connes' embedding conjecture.",
+      "sources": [
+        "ji2020"
+      ],
+      "links": [
+        {
+          "to": "tsirelson-bound",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The Tsirelson problem asked whether tensor-product and commuting-operator models yield the same correlations. The 2020 MIP*=RE result answered no and also resolved the Connes embedding problem, transforming a long-standing operator-algebra question into a consequence of quantum complexity theory."
+    },
+    {
+      "id": "qpcp",
+      "parent": "computation",
+      "status": "conjectured",
+      "label": "Quantum PCP",
+      "title": "Approximating local Hamiltonian ground energies to constant relative accuracy is QMA-hard",
+      "statement": "The quantum PCP conjecture is a quantum analogue of the PCP theorem: estimating the ground energy of a local Hamiltonian is hard even up to a constant fraction of the number of terms.",
+      "unknown": "Unproved. NLTS removed one necessary condition, but the full conjecture is open.",
+      "sources": [
+        "aharonov2013"
+      ],
+      "trajectory": "The quantum PCP conjecture adapts classical probabilistically checkable proof ideas to local Hamiltonian ground energies. The 2013 work established the conjecture’s formulation and complexity landscape; later constructions of NLTS Hamiltonians achieved a major necessary milestone without resolving the full conjecture."
+    },
+    {
+      "id": "nlts",
+      "parent": "computation",
+      "status": "established",
+      "label": "NLTS",
+      "title": "Local Hamiltonians exist with no low-energy trivial states",
+      "statement": "Families of local Hamiltonians exist whose low-energy states all need circuits of growing depth to prepare. This was a necessary consequence of quantum PCP.",
+      "sources": [
+        "anshu2023"
+      ],
+      "links": [
+        {
+          "to": "qpcp",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "NLTS asks whether local Hamiltonians can force every low-energy state to have high circuit complexity. The 2023 construction using good quantum codes established this necessary step toward quantum PCP, advancing a program that began with the broader hardness conjecture while leaving the full constant-factor hardness question open."
+    },
+    {
+      "id": "information",
+      "kind": "topic",
+      "parent": "impossibilities",
+      "label": "Communication & channels",
+      "title": "Communication and channels",
+      "statement": "How much information quantum systems can carry, and which simple formulas for channel capacities fail. Several famous additivity questions have been answered in the negative.",
+      "sources": [
+        "holevo1973"
+      ]
+    },
+    {
+      "id": "holevo",
+      "parent": "information",
+      "status": "established",
+      "label": "Holevo bound",
+      "title": "n qubits carry at most n bits of accessible classical information",
+      "statement": "The mutual information between a classical message encoded in a quantum ensemble and any measurement outcome is at most the Holevo quantity, which is at most log of the dimension.",
+      "sources": [
+        "holevo1973"
+      ],
+      "trajectory": "Holevo’s 1973 bound quantified how much classical information can be extracted from quantum states, establishing that accessible information is limited by the ensemble’s quantum entropy. Later communication-complexity results, including random-access-code bounds, turned this into concrete limits on encoding and transmission."
+    },
+    {
+      "id": "nayak",
+      "parent": "information",
+      "status": "established",
+      "label": "Nayak's bound",
+      "title": "Quantum random access codes cannot compress much",
+      "statement": "Encoding m bits into n qubits so that any single bit can be recovered with probability p needs n ≥ (1 − H(p)) m.",
+      "sources": [
+        "nayak1999"
+      ],
+      "links": [
+        {
+          "to": "holevo",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "Nayak’s 1999 lower bound sharpened Holevo-style information limits for quantum random-access codes, relating encoding length to the probability of recovering any selected bit. It became a standard tool for quantum communication lower bounds and reductions in computational complexity."
+    },
+    {
+      "id": "moe-additivity",
+      "parent": "information",
+      "status": "refuted",
+      "label": "Additivity of min. output entropy",
+      "title": "Minimum output entropy is additive for all channels",
+      "statement": "Hastings found channels whose minimum output entropy is strictly smaller for entangled inputs than for products. Equivalently, the Holevo capacity is not additive.",
+      "sources": [
+        "hastings2009"
+      ],
+      "links": [
+        {
+          "to": "holevo",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "Additivity conjectures once suggested that entangled channel inputs could not improve minimum output entropy or communication capacity. Hastings’ 2009 counterexample overturned that expectation, after which the field developed random-channel techniques and reformulated capacities using regularized quantities."
+    },
+    {
+      "id": "coherent-info",
+      "parent": "information",
+      "status": "established",
+      "label": "Coherent information is not additive",
+      "title": "Single-letter coherent information does not give the quantum capacity",
+      "statement": "Some channels transmit qubits at a higher rate with entangled codes across many uses than the one-shot coherent information predicts, so the capacity needs a regularised formula.",
+      "sources": [
+        "divincenzo1998"
+      ],
+      "trajectory": "Coherent information emerged in the 1990s as a candidate single-letter measure for quantum communication through noisy channels. The mapped counterexample shows that multiple channel uses can outperform the one-shot value, driving the modern regularized capacity formula and the search for special channel classes where single-letter expressions suffice."
+    },
+    {
+      "id": "superactivation",
+      "parent": "information",
+      "status": "established",
+      "label": "Superactivation",
+      "title": "Two zero-capacity channels can together have positive capacity",
+      "statement": "A PPT channel and a symmetric channel each have zero quantum capacity, but used together they transmit qubits at a positive rate.",
+      "sources": [
+        "smith2008"
+      ],
+      "links": [
+        {
+          "to": "coherent-info",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 2008 superactivation result showed that zero-capacity channels can jointly transmit quantum information, exposing nonadditivity in a striking operational form. It followed a broader sequence of capacity additivity failures and motivated the search for combinations of channel properties that permit activation."
+    },
+    {
+      "id": "capacity-computable",
+      "parent": "information",
+      "status": "open",
+      "label": "Computing quantum capacity",
+      "title": "Is the quantum capacity of a channel computable?",
+      "statement": "The unbounded number of channel uses in the capacity formula is necessary: for some channels, detecting positive capacity requires arbitrarily many uses.",
+      "unknown": "No algorithm is known that computes, or even decides positivity of, the quantum capacity of a general channel.",
+      "sources": [
+        "cubitt2015b"
+      ],
+      "links": [
+        {
+          "to": "coherent-info",
+          "rel": "depends"
+        },
+        {
+          "to": "superactivation",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 2015 computability result connected the regularized definition of quantum capacity to algorithmic undecidability: arbitrarily many channel uses may be needed to detect positive capacity. This extends earlier nonadditivity phenomena from difficult optimization to a fundamental limit on general-purpose capacity algorithms."
+    },
+    {
+      "id": "physics",
+      "kind": "topic",
+      "parent": "impossibilities",
+      "label": "Measurement & thermodynamics",
+      "title": "Measurement and thermodynamics",
+      "statement": "Constraints from conservation laws, finite resources and noise: ideal measurements, perfect cooling and Heisenberg-limited sensing all run into walls.",
+      "sources": [
+        "masanes2017"
+      ]
+    },
+    {
+      "id": "third-law",
+      "parent": "physics",
+      "status": "established",
+      "label": "Unattainability",
+      "title": "No finite process cools a system to absolute zero",
+      "statement": "Cooling a system to zero temperature takes infinite time or infinite resources, with quantitative bounds on how temperature falls with resources.",
+      "sources": [
+        "masanes2017"
+      ],
+      "trajectory": "Modern resource-theoretic work recast the unattainability formulation of the third law as quantitative bounds on cooling time and resources. The 2017 derivation supplies a broad framework, while later analyses continue to test how the bound depends on dynamics, control, and the definition of finite resources."
+    },
+    {
+      "id": "ideal-measurement",
+      "parent": "physics",
+      "status": "established",
+      "label": "Ideal measurements cost infinity",
+      "title": "Ideal projective measurements have infinite resource costs",
+      "statement": "A measurement that is unbiased, faithful and non-invasive requires infinite energy, time or complexity. Ideal projective measurements are limits.",
+      "sources": [
+        "guryanova2020"
+      ],
+      "links": [
+        {
+          "to": "third-law",
+          "rel": "depends"
+        }
+      ],
+      "trajectory": "The 2020 resource-cost analysis challenged ideal projective measurement as a physically free primitive by deriving divergent costs under specified ideality conditions. It connects measurement theory to thermodynamic resource accounting, building on unattainability bounds such as the third law."
+    },
+    {
+      "id": "way",
+      "parent": "physics",
+      "status": "established",
+      "label": "Wigner–Araki–Yanase",
+      "title": "Conservation laws forbid exact measurement of non-commuting observables",
+      "statement": "If an additive quantity is conserved, observables that do not commute with it cannot be measured exactly and repeatably. Approximate measurement needs a large apparatus.",
+      "sources": [
+        "araki1960"
+      ],
+      "trajectory": "Wigner’s 1960 analysis linked exact measurement to conservation laws, showing that a measuring apparatus needs appropriate uncertainty in the conserved quantity. Later formulations sharpened quantitative bounds and related them to reference frames and asymmetry resources; the exact obstruction is the starting point for approximate measurement theory."
+    },
+    {
+      "id": "error-disturbance",
+      "parent": "physics",
+      "status": "established",
+      "label": "Error–disturbance",
+      "title": "Position cannot be measured accurately without disturbing momentum",
+      "statement": "For position and momentum, the measurement error and the induced disturbance satisfy a Heisenberg-type product bound.",
+      "sources": [
+        "busch2013"
+      ],
+      "links": [
+        {
+          "to": "info-disturbance",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "Heisenberg’s measurement-disturbance intuition was recast in operational terms as definitions of error and disturbance. The 2013 Busch–Lahti–Werner treatment proved a rigorous relation for position and momentum, part of a wider effort to replace ambiguous heuristic inequalities with task-specific bounds."
+    },
+    {
+      "id": "noisy-metrology",
+      "parent": "physics",
+      "status": "established",
+      "label": "Noise limits metrology",
+      "title": "Generic noise limits quantum metrology to a constant-factor gain",
+      "statement": "Noiseless entangled probes reach the Heisenberg scaling 1/N. Under generic uncorrelated noise, precision returns to the standard 1/√N scaling, and entanglement improves only the constant.",
+      "sources": [
+        "escher2011",
+        "demkowicz2012"
+      ],
+      "trajectory": "The 2011–2012 analyses established a general noisy-metrology framework and clarified why generic uncorrelated noise removes asymptotic Heisenberg scaling. Later work identified noise structures and error-correcting strategies that can preserve enhanced scaling, so the no-go is tied to the noise model rather than entanglement alone."
+    },
+    {
+      "id": "gpt",
+      "kind": "topic",
+      "parent": "impossibilities",
+      "label": "Generalised probabilistic theories",
+      "title": "Generalised probabilistic theories",
+      "statement": "GPTs describe any theory of states, effects and transformations built from probabilities, including classical theory, quantum theory and box world, which has PR boxes. Some no-go theorems hold in every non-classical GPT. Others separate quantum theory from its alternatives, and the search for principles that single it out continues.",
+      "sources": [
+        "barrett2007"
+      ]
+    },
+    {
+      "id": "gpt-no-broadcasting",
+      "parent": "gpt",
+      "status": "established",
+      "label": "No-broadcasting in every GPT",
+      "title": "A GPT allows universal broadcasting exactly when it is classical",
+      "statement": "A set of states can be broadcast exactly when it lies in a simplex whose vertices are jointly distinguishable. No-cloning and no-broadcasting are generic features of non-classical theories, not quantum peculiarities.",
+      "sources": [
+        "barnum2007"
+      ],
+      "links": [
+        {
+          "to": "no-broadcasting",
+          "rel": "generalises"
+        }
+      ],
+      "trajectory": "The 2007 GPT theorem generalized quantum no-broadcasting to operational theories and identified simplex-like classical state spaces as the setting where universal broadcasting is possible. It places the quantum restriction in a broader classification of classical versus nonclassical information structures."
+    },
+    {
+      "id": "pr-box",
+      "parent": "gpt",
+      "status": "established",
+      "label": "PR boxes",
+      "title": "No-signalling alone does not single out quantum correlations",
+      "statement": "The Popescu–Rohrlich box reaches the CHSH value 4 without allowing signalling. Relativistic causality alone does not explain Tsirelson's bound.",
+      "sources": [
+        "popescu1994"
+      ],
+      "links": [
+        {
+          "to": "tsirelson-bound",
+          "rel": "related"
+        },
+        {
+          "to": "no-signalling",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 1994 PR-box proposal asked whether nonlocality plus no-signalling could define quantum theory, exhibiting correlations stronger than quantum mechanics. This opened the post-quantum information program: later principles such as information causality, macroscopic locality, and local orthogonality test how much stronger-than-quantum correlation can be allowed."
+    },
+    {
+      "id": "comm-complexity",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Trivial communication complexity",
+      "title": "PR boxes make communication complexity trivial",
+      "statement": "With perfect PR boxes, any distributed Boolean function can be computed with one bit of communication. Noisy boxes with CHSH success probability above (3+√6)/6 ≈ 0.908 already do this probabilistically.",
+      "sources": [
+        "vandam2005",
+        "brassard2006"
+      ],
+      "links": [
+        {
+          "to": "pr-box",
+          "rel": "depends"
+        }
+      ],
+      "trajectory": "The 2005 result showed that ideal PR-box correlations collapse communication complexity; the 2006 follow-up quantified how much noise can be tolerated before that collapse disappears. This turned an abstract post-quantum correlation into an operational reason to seek principles beyond no-signalling."
+    },
+    {
+      "id": "info-causality",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Information causality",
+      "title": "Information causality rules out correlations beyond Tsirelson's bound",
+      "statement": "Sending m classical bits should give no more than m bits of information about the sender's data, even with pre-shared correlations. Quantum theory obeys this; any CHSH violation above 2√2 breaks it.",
+      "sources": [
+        "pawlowski2009"
+      ],
+      "links": [
+        {
+          "to": "pr-box",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "Information causality was proposed in 2009 as a communication-task principle extending the intuition behind the classical information limit. It excludes correlations beyond the Tsirelson bound in key scenarios, while follow-up work found that it does not by itself recover the entire quantum set."
+    },
+    {
+      "id": "ic-boundary",
+      "parent": "gpt",
+      "status": "partial",
+      "label": "IC and the quantum boundary",
+      "title": "Information causality recovers the full quantum set",
+      "statement": "Information causality reproduces parts of the boundary of quantum correlations in the two-input, two-output scenario.",
+      "unknown": "Whether information causality, suitably applied, excludes every supra-quantum correlation is unknown.",
+      "sources": [
+        "allcock2009"
+      ],
+      "links": [
+        {
+          "to": "info-causality",
+          "rel": "depends"
+        }
+      ],
+      "trajectory": "The 2009 analysis showed that information causality recovers portions of the quantum correlation boundary in the two-input, two-output setting. Later comparisons with the almost-quantum set and other principles established that this partial success does not amount to a complete characterization."
+    },
+    {
+      "id": "macroscopic-locality",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Macroscopic locality",
+      "title": "Classical behaviour in the macroscopic limit excludes PR boxes",
+      "statement": "Requiring that coarse-grained statistics of many pairs admit a local model gives a set strictly between quantum and no-signalling, which excludes PR boxes.",
+      "sources": [
+        "navascues2010"
+      ],
+      "links": [
+        {
+          "to": "pr-box",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "The 2010 proposal used the classical limit of many copies to constrain post-quantum correlations, producing a set that contains quantum theory but excludes PR boxes. Subsequent work positioned macroscopic locality within the hierarchy of semidefinite approximations and compared it with other candidate principles."
+    },
+    {
+      "id": "local-orthogonality",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Local orthogonality",
+      "title": "Mutually exclusive events have probabilities summing to at most one",
+      "statement": "Local orthogonality is a multipartite principle. It rules out some supra-quantum correlations that no bipartite principle detects.",
+      "sources": [
+        "fritz2013"
+      ],
+      "links": [
+        {
+          "to": "pr-box",
+          "rel": "narrows"
+        }
+      ],
+      "trajectory": "Local orthogonality was introduced in 2013 as a multipartite consistency principle based on exclusivity of events. Research since has tested its strength across scenarios, finding useful exclusions while also identifying supra-quantum correlations it does not rule out."
+    },
+    {
+      "id": "almost-quantum",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Almost-quantum correlations",
+      "title": "A supra-quantum set satisfies the known reasonable principles",
+      "statement": "The almost-quantum set, level 1+AB of the NPA hierarchy, is strictly larger than the quantum set but obeys no-signalling, macroscopic locality, local orthogonality and several other principles.",
+      "sources": [
+        "navascues2015"
+      ],
+      "links": [
+        {
+          "to": "macroscopic-locality",
+          "rel": "related"
+        },
+        {
+          "to": "local-orthogonality",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The almost-quantum set emerged from the NPA hierarchy as a tractable relaxation of quantum correlations. The 2015 analysis showed that it passes many proposed physical-principle tests while remaining strictly larger than the quantum set, making it a key benchmark for evaluating whether a principle truly characterizes quantum theory."
+    },
+    {
+      "id": "physical-principle",
+      "parent": "gpt",
+      "status": "open",
+      "label": "A principle for the quantum set",
+      "title": "Is there a physical principle that singles out exactly the quantum correlations?",
+      "statement": "Every principle proposed so far either is satisfied by the almost-quantum set or has not been shown to cut down to quantum correlations.",
+      "unknown": "Nobody knows whether information causality excludes almost-quantum correlations, or whether any device-independent principle recovers the quantum set exactly.",
+      "sources": [
+        "navascues2015"
+      ],
+      "links": [
+        {
+          "to": "almost-quantum",
+          "rel": "depends"
+        },
+        {
+          "to": "ic-boundary",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The search for an information-theoretic principle that singles out quantum correlations grew from PR-box thought experiments and the failure of no-signalling alone. The almost-quantum set, shown to satisfy many candidate principles, has become a stress test: proposed principles must exclude it as well as simpler post-quantum boxes."
+    },
+    {
+      "id": "uncertainty-nonlocality",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Uncertainty fixes nonlocality",
+      "title": "Uncertainty relations and steering determine the strength of nonlocality",
+      "statement": "In any theory, the maximal violation of a Bell inequality is set by the strength of its fine-grained uncertainty relations together with which states can be steered. For quantum theory this gives Tsirelson's bound.",
+      "sources": [
+        "oppenheim2010"
+      ],
+      "links": [
+        {
+          "to": "tsirelson-bound",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 2010 work linked Bell inequality strength to fine-grained uncertainty and steerability, offering an operational explanation for quantum limits on nonlocality. Later research has explored the relation across theories and tasks, clarifying that uncertainty relations constrain but do not alone determine every correlation set."
+    },
+    {
+      "id": "boxworld-dynamics",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Box world is frozen",
+      "title": "All reversible dynamics in box world are trivial",
+      "statement": "In maximally nonlocal theories, the only reversible transformations are local operations and permutations of systems. No reversible dynamics can create correlations, so box world has no reversible computation.",
+      "sources": [
+        "gross2010"
+      ],
+      "links": [
+        {
+          "to": "pr-box",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 2010 result examined what reversible transformations are possible in a maximally nonlocal GPT and found only trivial dynamics beyond local actions and system permutations. It complements PR-box correlation studies by showing that extreme static nonlocality comes with severe limits on state transformation."
+    },
+    {
+      "id": "gpt-swapping",
+      "parent": "gpt",
+      "status": "established",
+      "label": "No swapping in box world",
+      "title": "Box world cannot perform entanglement swapping",
+      "statement": "No joint measurement in box world swaps PR-box correlations. Stronger correlations come at the price of weaker measurements.",
+      "sources": [
+        "short2006"
+      ],
+      "links": [
+        {
+          "to": "boxworld-dynamics",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "The 2006 analysis studied whether PR-box correlations can be swapped through a joint measurement, a key test of whether entanglement-like nonlocality composes. The negative result exposed a dynamical limitation in box-world-style theories, later considered alongside the broader restrictions on reversible GPT dynamics."
+    },
+    {
+      "id": "gpt-bit-commitment",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Bit commitment beyond QM",
+      "title": "Non-classical GPTs without entanglement allow secure bit commitment",
+      "statement": "The quantum no-go for bit commitment relies on entanglement. In a non-classical theory with no entangled states, a secure bit commitment protocol exists.",
+      "sources": [
+        "barnum2008"
+      ],
+      "links": [
+        {
+          "to": "bit-commitment",
+          "rel": "evades"
+        }
+      ],
+      "trajectory": "The 2008 construction showed that quantum bit-commitment impossibility does not follow from nonclassicality alone: entanglement is central to the quantum cheating strategy. It motivated a finer GPT classification separating theories by available states and dynamics, rather than by classical versus nonclassical labels alone."
+    },
+    {
+      "id": "higher-order",
+      "parent": "gpt",
+      "status": "established",
+      "label": "No third-order interference",
+      "title": "Quantum theory has interference only between pairs of paths",
+      "statement": "Sorkin's hierarchy measures interference among k paths. Quantum theory has second-order but no third- or higher-order interference. Together with other postulates, this property characterises quantum theory among GPTs.",
+      "sources": [
+        "sorkin1994",
+        "barnum2014"
+      ],
+      "trajectory": "Sorkin’s 1994 hierarchy classified theories by interference order, and later operational work asked which postulates force quantum theory’s second-order limit. The 2014 characterization connected the absence of higher-order interference to broader single-system axioms, turning an empirical feature into a reconstruction tool."
+    },
+    {
+      "id": "reconstructions",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Reconstructions",
+      "title": "Quantum theory is the only GPT satisfying a few informational axioms",
+      "statement": "Hardy, Chiribella–D'Ariano–Perinotti and Masanes–Müller derived finite-dimensional quantum theory from operational postulates such as continuous reversibility, local tomography and purification. Every other GPT violates at least one.",
+      "sources": [
+        "hardy2001",
+        "chiribella2011",
+        "masanes2011"
+      ],
+      "links": [
+        {
+          "to": "higher-order",
+          "rel": "related"
+        },
+        {
+          "to": "boxworld-dynamics",
+          "rel": "related"
+        }
+      ],
+      "trajectory": "Hardy’s 2001 axiomatic derivation and the independent 2011 reconstructions by Chiribella–D’Ariano–Perinotti and Masanes–Müller exemplify a broader program: derive quantum theory from operational principles rather than assume its formalism. Later work has varied the postulates and clarified which assumptions are essential or alternatives."
+    },
+    {
+      "id": "noncontextual-simplex",
+      "parent": "gpt",
+      "status": "established",
+      "label": "Noncontextual = simplex-embeddable",
+      "title": "A GPT has a noncontextual model exactly when it embeds in a simplex",
+      "statement": "An operational theory admits a generalised-noncontextual ontological model if and only if its GPT representation is simplex-embeddable. Quantum theory is not.",
+      "sources": [
+        "schmid2021"
+      ],
+      "links": [
+        {
+          "to": "spekkens-contextuality",
+          "rel": "generalises"
+        }
+      ],
+      "trajectory": "The 2021 characterization generalized operational noncontextuality into GPT state-space geometry, identifying simplex embeddability as the exact criterion. It unifies earlier quantum contextuality results with a structural test that applies across general probabilistic theories."
+    }
   ],
   "papers": {
-    "nielsen-chuang": {"authors": "M. A. Nielsen, I. L. Chuang", "year": 2010, "title": "Quantum Computation and Quantum Information (10th anniversary edition)", "url": "https://doi.org/10.1017/CBO9780511976667"},
-    "wootters1982": {"authors": "W. K. Wootters, W. H. Zurek", "year": 1982, "title": "A single quantum cannot be cloned", "url": "https://doi.org/10.1038/299802a0"},
-    "dieks1982": {"authors": "D. Dieks", "year": 1982, "title": "Communication by EPR devices", "url": "https://doi.org/10.1016/0375-9601(82)90084-6"},
-    "buzek1996": {"authors": "V. Bužek, M. Hillery", "year": 1996, "title": "Quantum copying: Beyond the no-cloning theorem", "url": "https://arxiv.org/abs/quant-ph/9607018"},
-    "barnum1996": {"authors": "H. Barnum, C. M. Caves, C. A. Fuchs, R. Jozsa, B. Schumacher", "year": 1996, "title": "Noncommuting mixed states cannot be broadcast", "url": "https://arxiv.org/abs/quant-ph/9511010"},
-    "pati2000": {"authors": "A. K. Pati, S. L. Braunstein", "year": 2000, "title": "Impossibility of deleting an unknown quantum state", "url": "https://arxiv.org/abs/quant-ph/9911090"},
-    "ghirardi1980": {"authors": "G. C. Ghirardi, A. Rimini, T. Weber", "year": 1980, "title": "A general argument against superluminal transmission through the quantum mechanical measurement process", "url": "https://doi.org/10.1007/BF02817189"},
-    "braunstein2007": {"authors": "S. L. Braunstein, A. K. Pati", "year": 2007, "title": "Quantum information cannot be completely hidden in correlations: implications for the black-hole information paradox", "url": "https://arxiv.org/abs/gr-qc/0603046"},
-    "modi2018": {"authors": "K. Modi, A. K. Pati, A. Sen(De), U. Sen", "year": 2018, "title": "Masking quantum information is impossible", "url": "https://doi.org/10.1103/PhysRevLett.120.230501"},
-    "nielsen1997": {"authors": "M. A. Nielsen, I. L. Chuang", "year": 1997, "title": "Programmable quantum gate arrays", "url": "https://arxiv.org/abs/quant-ph/9703032"},
-    "buzek1999": {"authors": "V. Bužek, M. Hillery, R. F. Werner", "year": 1999, "title": "Optimal manipulations with qubits: Universal-NOT gate", "url": "https://arxiv.org/abs/quant-ph/9901053"},
-    "oszmaniec2016": {"authors": "M. Oszmaniec, A. Grudka, M. Horodecki, A. Wójcik", "year": 2016, "title": "Creating a superposition of unknown quantum states", "url": "https://doi.org/10.1103/PhysRevLett.116.110403"},
-    "fuchs1996": {"authors": "C. A. Fuchs, A. Peres", "year": 1996, "title": "Quantum-state disturbance versus information gain: Uncertainty relations for quantum information", "url": "https://arxiv.org/abs/quant-ph/9512023"},
-    "bell1964": {"authors": "J. S. Bell", "year": 1964, "title": "On the Einstein Podolsky Rosen paradox", "url": "https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195"},
-    "chsh1969": {"authors": "J. F. Clauser, M. A. Horne, A. Shimony, R. A. Holt", "year": 1969, "title": "Proposed experiment to test local hidden-variable theories", "url": "https://doi.org/10.1103/PhysRevLett.23.880"},
-    "hensen2015": {"authors": "B. Hensen et al.", "year": 2015, "title": "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres", "url": "https://arxiv.org/abs/1508.05949"},
-    "tsirelson1980": {"authors": "B. S. Cirel'son", "year": 1980, "title": "Quantum generalizations of Bell's inequality", "url": "https://doi.org/10.1007/BF00417500"},
-    "kochen1967": {"authors": "S. Kochen, E. P. Specker", "year": 1967, "title": "The problem of hidden variables in quantum mechanics", "url": "https://doi.org/10.1512/iumj.1968.17.17004"},
-    "gleason1957": {"authors": "A. M. Gleason", "year": 1957, "title": "Measures on the closed subspaces of a Hilbert space", "url": "https://doi.org/10.1512/iumj.1957.6.56050"},
-    "spekkens2005": {"authors": "R. W. Spekkens", "year": 2005, "title": "Contextuality for preparations, transformations, and unsharp measurements", "url": "https://arxiv.org/abs/quant-ph/0406166"},
-    "howard2014": {"authors": "M. Howard, J. Wallman, V. Veitch, J. Emerson", "year": 2014, "title": "Contextuality supplies the 'magic' for quantum computation", "url": "https://arxiv.org/abs/1401.4174"},
-    "pbr2012": {"authors": "M. F. Pusey, J. Barrett, T. Rudolph", "year": 2012, "title": "On the reality of the quantum state", "url": "https://arxiv.org/abs/1111.3328"},
-    "colbeck2011": {"authors": "R. Colbeck, R. Renner", "year": 2011, "title": "No extension of quantum theory can have improved predictive power", "url": "https://arxiv.org/abs/1005.5173"},
-    "frauchiger2018": {"authors": "D. Frauchiger, R. Renner", "year": 2018, "title": "Quantum theory cannot consistently describe the use of itself", "url": "https://arxiv.org/abs/1604.07422"},
-    "bong2020": {"authors": "K.-W. Bong et al.", "year": 2020, "title": "A strong no-go theorem on the Wigner's friend paradox", "url": "https://arxiv.org/abs/1907.05607"},
-    "renou2021": {"authors": "M.-O. Renou et al.", "year": 2021, "title": "Quantum theory based on real numbers can be experimentally falsified", "url": "https://arxiv.org/abs/2101.10873"},
-    "mayers1997": {"authors": "D. Mayers", "year": 1997, "title": "Unconditionally secure quantum bit commitment is impossible", "url": "https://arxiv.org/abs/quant-ph/9605044"},
-    "lochau1997": {"authors": "H.-K. Lo, H. F. Chau", "year": 1997, "title": "Is quantum bit commitment really possible?", "url": "https://arxiv.org/abs/quant-ph/9603004"},
-    "lo1997": {"authors": "H.-K. Lo", "year": 1997, "title": "Insecurity of quantum secure computations", "url": "https://arxiv.org/abs/quant-ph/9611031"},
-    "chailloux2009": {"authors": "A. Chailloux, I. Kerenidis", "year": 2009, "title": "Optimal quantum strong coin flipping", "url": "https://arxiv.org/abs/0904.1511"},
-    "mochon2007": {"authors": "C. Mochon", "year": 2007, "title": "Quantum weak coin flipping with arbitrarily small bias", "url": "https://arxiv.org/abs/0711.4114"},
-    "buhrman2014": {"authors": "H. Buhrman, N. Chandran, S. Fehr, R. Gelles, V. Goyal, R. Ostrovsky, C. Schaffner", "year": 2014, "title": "Position-based quantum cryptography: Impossibility and constructions", "url": "https://arxiv.org/abs/1009.2490"},
-    "alagic2016": {"authors": "G. Alagic, B. Fefferman", "year": 2016, "title": "On quantum obfuscation", "url": "https://arxiv.org/abs/1602.01771"},
-    "aaronson2009": {"authors": "S. Aaronson", "year": 2009, "title": "Quantum copy-protection and quantum money", "url": "https://arxiv.org/abs/1110.5353"},
-    "ananth2021": {"authors": "P. Ananth, R. L. La Placa", "year": 2021, "title": "Secure software leasing", "url": "https://arxiv.org/abs/2005.05289"},
-    "wiesner1983": {"authors": "S. Wiesner", "year": 1983, "title": "Conjugate coding", "url": "https://doi.org/10.1145/1008908.1008920"},
-    "aaronson2012": {"authors": "S. Aaronson, P. Christiano", "year": 2012, "title": "Quantum money from hidden subspaces", "url": "https://arxiv.org/abs/1203.4740"},
-    "zhandry2019": {"authors": "M. Zhandry", "year": 2019, "title": "Quantum lightning never forgets: Quantum money from knots and lattices", "url": "https://arxiv.org/abs/1711.02276"},
-    "bbbv1997": {"authors": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani", "year": 1997, "title": "Strengths and weaknesses of quantum computing", "url": "https://arxiv.org/abs/quant-ph/9701001"},
-    "eastin2009": {"authors": "B. Eastin, E. Knill", "year": 2009, "title": "Restrictions on transversal encoded quantum gate sets", "url": "https://arxiv.org/abs/0811.4262"},
-    "faist2020": {"authors": "P. Faist, S. Nezami, V. V. Albert, G. Salton, F. Pastawski, P. Hayden, J. Preskill", "year": 2020, "title": "Continuous symmetries and approximate quantum error correction", "url": "https://arxiv.org/abs/1902.07714"},
-    "bravyi2013": {"authors": "S. Bravyi, R. König", "year": 2013, "title": "Classification of topologically protected gates for local stabilizer codes", "url": "https://arxiv.org/abs/1206.1609"},
-    "bravyi2009": {"authors": "S. Bravyi, B. Terhal", "year": 2009, "title": "A no-go theorem for a two-dimensional self-correcting quantum memory based on stabilizer codes", "url": "https://arxiv.org/abs/0810.1983"},
-    "haah2011": {"authors": "J. Haah", "year": 2011, "title": "Local stabilizer codes in three dimensions without string logical operators", "url": "https://arxiv.org/abs/1101.1962"},
-    "brown2016": {"authors": "B. J. Brown, D. Loss, J. K. Pachos, C. N. Self, J. R. Wootton", "year": 2016, "title": "Quantum memories at finite temperature", "url": "https://arxiv.org/abs/1411.6643"},
-    "aharonov1996": {"authors": "D. Aharonov, M. Ben-Or, R. Impagliazzo, N. Nisan", "year": 1996, "title": "Limitations of noisy reversible computation", "url": "https://arxiv.org/abs/quant-ph/9611028"},
-    "cubitt2015": {"authors": "T. S. Cubitt, D. Perez-Garcia, M. M. Wolf", "year": 2015, "title": "Undecidability of the spectral gap", "url": "https://arxiv.org/abs/1502.04573"},
-    "ji2020": {"authors": "Z. Ji, A. Natarajan, T. Vidick, J. Wright, H. Yuen", "year": 2020, "title": "MIP* = RE", "url": "https://arxiv.org/abs/2001.04383"},
-    "aharonov2013": {"authors": "D. Aharonov, I. Arad, T. Vidick", "year": 2013, "title": "The quantum PCP conjecture", "url": "https://arxiv.org/abs/1309.7495"},
-    "anshu2023": {"authors": "A. Anshu, N. P. Breuckmann, C. Nirkhe", "year": 2023, "title": "NLTS Hamiltonians from good quantum codes", "url": "https://arxiv.org/abs/2206.13228"},
-    "holevo1973": {"authors": "A. S. Holevo", "year": 1973, "title": "Bounds for the quantity of information transmitted by a quantum communication channel", "url": "https://www.mathnet.ru/eng/ppi903"},
-    "nayak1999": {"authors": "A. Nayak", "year": 1999, "title": "Optimal lower bounds for quantum automata and random access codes", "url": "https://arxiv.org/abs/quant-ph/9904093"},
-    "hastings2009": {"authors": "M. B. Hastings", "year": 2009, "title": "Superadditivity of communication capacity using entangled inputs", "url": "https://arxiv.org/abs/0809.3972"},
-    "divincenzo1998": {"authors": "D. P. DiVincenzo, P. W. Shor, J. A. Smolin", "year": 1998, "title": "Quantum-channel capacities of very noisy channels", "url": "https://arxiv.org/abs/quant-ph/9706061"},
-    "smith2008": {"authors": "G. Smith, J. Yard", "year": 2008, "title": "Quantum communication with zero-capacity channels", "url": "https://arxiv.org/abs/0807.4935"},
-    "cubitt2015b": {"authors": "T. Cubitt, D. Elkouss, W. Matthews, M. Ozols, D. Pérez-García, S. Strelchuk", "year": 2015, "title": "Unbounded number of channel uses may be required to detect quantum capacity", "url": "https://arxiv.org/abs/1408.5115"},
-    "masanes2017": {"authors": "L. Masanes, J. Oppenheim", "year": 2017, "title": "A general derivation and quantification of the third law of thermodynamics", "url": "https://arxiv.org/abs/1412.3828"},
-    "guryanova2020": {"authors": "Y. Guryanova, N. Friis, M. Huber", "year": 2020, "title": "Ideal projective measurements have infinite resource costs", "url": "https://arxiv.org/abs/1805.11899"},
-    "araki1960": {"authors": "H. Araki, M. M. Yanase", "year": 1960, "title": "Measurement of quantum mechanical operators", "url": "https://doi.org/10.1103/PhysRev.120.622"},
-    "busch2013": {"authors": "P. Busch, P. Lahti, R. F. Werner", "year": 2013, "title": "Proof of Heisenberg's error-disturbance relation", "url": "https://arxiv.org/abs/1306.1565"},
-    "escher2011": {"authors": "B. M. Escher, R. L. de Matos Filho, L. Davidovich", "year": 2011, "title": "General framework for estimating the ultimate precision limit in noisy quantum-enhanced metrology", "url": "https://arxiv.org/abs/1201.1693"},
-    "demkowicz2012": {"authors": "R. Demkowicz-Dobrzański, J. Kołodyński, M. Guţă", "year": 2012, "title": "The elusive Heisenberg limit in quantum-enhanced metrology", "url": "https://arxiv.org/abs/1201.3940"},
-    "barrett2007": {"authors": "J. Barrett", "year": 2007, "title": "Information processing in generalized probabilistic theories", "url": "https://arxiv.org/abs/quant-ph/0508211"},
-    "barnum2007": {"authors": "H. Barnum, J. Barrett, M. Leifer, A. Wilce", "year": 2007, "title": "Generalized no-broadcasting theorem", "url": "https://arxiv.org/abs/0707.0620"},
-    "popescu1994": {"authors": "S. Popescu, D. Rohrlich", "year": 1994, "title": "Quantum nonlocality as an axiom", "url": "https://doi.org/10.1007/BF02058098"},
-    "vandam2005": {"authors": "W. van Dam", "year": 2005, "title": "Implausible consequences of superstrong nonlocality", "url": "https://arxiv.org/abs/quant-ph/0501159"},
-    "brassard2006": {"authors": "G. Brassard, H. Buhrman, N. Linden, A. A. Méthot, A. Tapp, F. Unger", "year": 2006, "title": "Limit on nonlocality in any world in which communication complexity is not trivial", "url": "https://arxiv.org/abs/quant-ph/0508042"},
-    "pawlowski2009": {"authors": "M. Pawłowski, T. Paterek, D. Kaszlikowski, V. Scarani, A. Winter, M. Żukowski", "year": 2009, "title": "Information causality as a physical principle", "url": "https://arxiv.org/abs/0905.2292"},
-    "allcock2009": {"authors": "J. Allcock, N. Brunner, M. Pawłowski, V. Scarani", "year": 2009, "title": "Recovering part of the quantum boundary from information causality", "url": "https://arxiv.org/abs/0906.3464"},
-    "navascues2010": {"authors": "M. Navascués, H. Wunderlich", "year": 2010, "title": "A glance beyond the quantum model", "url": "https://arxiv.org/abs/0907.0372"},
-    "fritz2013": {"authors": "T. Fritz, A. B. Sainz, R. Augusiak, J. Bohr Brask, R. Chaves, A. Leverrier, A. Acín", "year": 2013, "title": "Local orthogonality as a multipartite principle for quantum correlations", "url": "https://arxiv.org/abs/1210.3018"},
-    "navascues2015": {"authors": "M. Navascués, Y. Guryanova, M. J. Hoban, A. Acín", "year": 2015, "title": "Almost quantum correlations", "url": "https://arxiv.org/abs/1403.4621"},
-    "oppenheim2010": {"authors": "J. Oppenheim, S. Wehner", "year": 2010, "title": "The uncertainty principle determines the nonlocality of quantum mechanics", "url": "https://arxiv.org/abs/1004.2507"},
-    "gross2010": {"authors": "D. Gross, M. Müller, R. Colbeck, O. C. O. Dahlsten", "year": 2010, "title": "All reversible dynamics in maximally nonlocal theories are trivial", "url": "https://arxiv.org/abs/0910.1840"},
-    "short2006": {"authors": "A. J. Short, S. Popescu, N. Gisin", "year": 2006, "title": "Entanglement swapping for generalized nonlocal correlations", "url": "https://arxiv.org/abs/quant-ph/0508120"},
-    "barnum2008": {"authors": "H. Barnum, O. C. O. Dahlsten, M. Leifer, B. Toner", "year": 2008, "title": "Nonclassicality without entanglement enables bit commitment", "url": "https://arxiv.org/abs/0803.1264"},
-    "sorkin1994": {"authors": "R. D. Sorkin", "year": 1994, "title": "Quantum mechanics as quantum measure theory", "url": "https://arxiv.org/abs/gr-qc/9401003"},
-    "barnum2014": {"authors": "H. Barnum, M. P. Müller, C. Ududec", "year": 2014, "title": "Higher-order interference and single-system postulates characterizing quantum theory", "url": "https://arxiv.org/abs/1403.4147"},
-    "hardy2001": {"authors": "L. Hardy", "year": 2001, "title": "Quantum theory from five reasonable axioms", "url": "https://arxiv.org/abs/quant-ph/0101012"},
-    "chiribella2011": {"authors": "G. Chiribella, G. M. D'Ariano, P. Perinotti", "year": 2011, "title": "Informational derivation of quantum theory", "url": "https://arxiv.org/abs/1011.6451"},
-    "masanes2011": {"authors": "Ll. Masanes, M. P. Müller", "year": 2011, "title": "A derivation of quantum theory from physical requirements", "url": "https://arxiv.org/abs/1004.1483"},
-    "schmid2021": {"authors": "D. Schmid, J. H. Selby, E. Wolfe, R. Kunjwal, R. W. Spekkens", "year": 2021, "title": "Characterization of noncontextuality in the framework of generalized probabilistic theories", "url": "https://arxiv.org/abs/1911.10386"}
+    "nielsen-chuang": {
+      "authors": "M. A. Nielsen, I. L. Chuang",
+      "year": 2010,
+      "title": "Quantum Computation and Quantum Information (10th anniversary edition)",
+      "url": "https://doi.org/10.1017/CBO9780511976667"
+    },
+    "wootters1982": {
+      "authors": "W. K. Wootters, W. H. Zurek",
+      "year": 1982,
+      "title": "A single quantum cannot be cloned",
+      "url": "https://doi.org/10.1038/299802a0"
+    },
+    "dieks1982": {
+      "authors": "D. Dieks",
+      "year": 1982,
+      "title": "Communication by EPR devices",
+      "url": "https://doi.org/10.1016/0375-9601(82)90084-6"
+    },
+    "buzek1996": {
+      "authors": "V. Bužek, M. Hillery",
+      "year": 1996,
+      "title": "Quantum copying: Beyond the no-cloning theorem",
+      "url": "https://arxiv.org/abs/quant-ph/9607018"
+    },
+    "barnum1996": {
+      "authors": "H. Barnum, C. M. Caves, C. A. Fuchs, R. Jozsa, B. Schumacher",
+      "year": 1996,
+      "title": "Noncommuting mixed states cannot be broadcast",
+      "url": "https://arxiv.org/abs/quant-ph/9511010"
+    },
+    "pati2000": {
+      "authors": "A. K. Pati, S. L. Braunstein",
+      "year": 2000,
+      "title": "Impossibility of deleting an unknown quantum state",
+      "url": "https://arxiv.org/abs/quant-ph/9911090"
+    },
+    "ghirardi1980": {
+      "authors": "G. C. Ghirardi, A. Rimini, T. Weber",
+      "year": 1980,
+      "title": "A general argument against superluminal transmission through the quantum mechanical measurement process",
+      "url": "https://doi.org/10.1007/BF02817189"
+    },
+    "braunstein2007": {
+      "authors": "S. L. Braunstein, A. K. Pati",
+      "year": 2007,
+      "title": "Quantum information cannot be completely hidden in correlations: implications for the black-hole information paradox",
+      "url": "https://arxiv.org/abs/gr-qc/0603046"
+    },
+    "modi2018": {
+      "authors": "K. Modi, A. K. Pati, A. Sen(De), U. Sen",
+      "year": 2018,
+      "title": "Masking quantum information is impossible",
+      "url": "https://doi.org/10.1103/PhysRevLett.120.230501"
+    },
+    "nielsen1997": {
+      "authors": "M. A. Nielsen, I. L. Chuang",
+      "year": 1997,
+      "title": "Programmable quantum gate arrays",
+      "url": "https://arxiv.org/abs/quant-ph/9703032"
+    },
+    "buzek1999": {
+      "authors": "V. Bužek, M. Hillery, R. F. Werner",
+      "year": 1999,
+      "title": "Optimal manipulations with qubits: Universal-NOT gate",
+      "url": "https://arxiv.org/abs/quant-ph/9901053"
+    },
+    "oszmaniec2016": {
+      "authors": "M. Oszmaniec, A. Grudka, M. Horodecki, A. Wójcik",
+      "year": 2016,
+      "title": "Creating a superposition of unknown quantum states",
+      "url": "https://doi.org/10.1103/PhysRevLett.116.110403"
+    },
+    "fuchs1996": {
+      "authors": "C. A. Fuchs, A. Peres",
+      "year": 1996,
+      "title": "Quantum-state disturbance versus information gain: Uncertainty relations for quantum information",
+      "url": "https://arxiv.org/abs/quant-ph/9512023"
+    },
+    "bell1964": {
+      "authors": "J. S. Bell",
+      "year": 1964,
+      "title": "On the Einstein Podolsky Rosen paradox",
+      "url": "https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195"
+    },
+    "chsh1969": {
+      "authors": "J. F. Clauser, M. A. Horne, A. Shimony, R. A. Holt",
+      "year": 1969,
+      "title": "Proposed experiment to test local hidden-variable theories",
+      "url": "https://doi.org/10.1103/PhysRevLett.23.880"
+    },
+    "hensen2015": {
+      "authors": "B. Hensen et al.",
+      "year": 2015,
+      "title": "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres",
+      "url": "https://arxiv.org/abs/1508.05949"
+    },
+    "tsirelson1980": {
+      "authors": "B. S. Cirel'son",
+      "year": 1980,
+      "title": "Quantum generalizations of Bell's inequality",
+      "url": "https://doi.org/10.1007/BF00417500"
+    },
+    "kochen1967": {
+      "authors": "S. Kochen, E. P. Specker",
+      "year": 1967,
+      "title": "The problem of hidden variables in quantum mechanics",
+      "url": "https://doi.org/10.1512/iumj.1968.17.17004"
+    },
+    "gleason1957": {
+      "authors": "A. M. Gleason",
+      "year": 1957,
+      "title": "Measures on the closed subspaces of a Hilbert space",
+      "url": "https://doi.org/10.1512/iumj.1957.6.56050"
+    },
+    "spekkens2005": {
+      "authors": "R. W. Spekkens",
+      "year": 2005,
+      "title": "Contextuality for preparations, transformations, and unsharp measurements",
+      "url": "https://arxiv.org/abs/quant-ph/0406166"
+    },
+    "howard2014": {
+      "authors": "M. Howard, J. Wallman, V. Veitch, J. Emerson",
+      "year": 2014,
+      "title": "Contextuality supplies the 'magic' for quantum computation",
+      "url": "https://arxiv.org/abs/1401.4174"
+    },
+    "pbr2012": {
+      "authors": "M. F. Pusey, J. Barrett, T. Rudolph",
+      "year": 2012,
+      "title": "On the reality of the quantum state",
+      "url": "https://arxiv.org/abs/1111.3328"
+    },
+    "colbeck2011": {
+      "authors": "R. Colbeck, R. Renner",
+      "year": 2011,
+      "title": "No extension of quantum theory can have improved predictive power",
+      "url": "https://arxiv.org/abs/1005.5173"
+    },
+    "frauchiger2018": {
+      "authors": "D. Frauchiger, R. Renner",
+      "year": 2018,
+      "title": "Quantum theory cannot consistently describe the use of itself",
+      "url": "https://arxiv.org/abs/1604.07422"
+    },
+    "bong2020": {
+      "authors": "K.-W. Bong et al.",
+      "year": 2020,
+      "title": "A strong no-go theorem on the Wigner's friend paradox",
+      "url": "https://arxiv.org/abs/1907.05607"
+    },
+    "renou2021": {
+      "authors": "M.-O. Renou et al.",
+      "year": 2021,
+      "title": "Quantum theory based on real numbers can be experimentally falsified",
+      "url": "https://arxiv.org/abs/2101.10873"
+    },
+    "mayers1997": {
+      "authors": "D. Mayers",
+      "year": 1997,
+      "title": "Unconditionally secure quantum bit commitment is impossible",
+      "url": "https://arxiv.org/abs/quant-ph/9605044"
+    },
+    "lochau1997": {
+      "authors": "H.-K. Lo, H. F. Chau",
+      "year": 1997,
+      "title": "Is quantum bit commitment really possible?",
+      "url": "https://arxiv.org/abs/quant-ph/9603004"
+    },
+    "lo1997": {
+      "authors": "H.-K. Lo",
+      "year": 1997,
+      "title": "Insecurity of quantum secure computations",
+      "url": "https://arxiv.org/abs/quant-ph/9611031"
+    },
+    "chailloux2009": {
+      "authors": "A. Chailloux, I. Kerenidis",
+      "year": 2009,
+      "title": "Optimal quantum strong coin flipping",
+      "url": "https://arxiv.org/abs/0904.1511"
+    },
+    "mochon2007": {
+      "authors": "C. Mochon",
+      "year": 2007,
+      "title": "Quantum weak coin flipping with arbitrarily small bias",
+      "url": "https://arxiv.org/abs/0711.4114"
+    },
+    "buhrman2014": {
+      "authors": "H. Buhrman, N. Chandran, S. Fehr, R. Gelles, V. Goyal, R. Ostrovsky, C. Schaffner",
+      "year": 2014,
+      "title": "Position-based quantum cryptography: Impossibility and constructions",
+      "url": "https://arxiv.org/abs/1009.2490"
+    },
+    "alagic2016": {
+      "authors": "G. Alagic, B. Fefferman",
+      "year": 2016,
+      "title": "On quantum obfuscation",
+      "url": "https://arxiv.org/abs/1602.01771"
+    },
+    "aaronson2009": {
+      "authors": "S. Aaronson",
+      "year": 2009,
+      "title": "Quantum copy-protection and quantum money",
+      "url": "https://arxiv.org/abs/1110.5353"
+    },
+    "ananth2021": {
+      "authors": "P. Ananth, R. L. La Placa",
+      "year": 2021,
+      "title": "Secure software leasing",
+      "url": "https://arxiv.org/abs/2005.05289"
+    },
+    "wiesner1983": {
+      "authors": "S. Wiesner",
+      "year": 1983,
+      "title": "Conjugate coding",
+      "url": "https://doi.org/10.1145/1008908.1008920"
+    },
+    "aaronson2012": {
+      "authors": "S. Aaronson, P. Christiano",
+      "year": 2012,
+      "title": "Quantum money from hidden subspaces",
+      "url": "https://arxiv.org/abs/1203.4740"
+    },
+    "zhandry2019": {
+      "authors": "M. Zhandry",
+      "year": 2019,
+      "title": "Quantum lightning never forgets: Quantum money from knots and lattices",
+      "url": "https://arxiv.org/abs/1711.02276"
+    },
+    "bbbv1997": {
+      "authors": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani",
+      "year": 1997,
+      "title": "Strengths and weaknesses of quantum computing",
+      "url": "https://arxiv.org/abs/quant-ph/9701001"
+    },
+    "eastin2009": {
+      "authors": "B. Eastin, E. Knill",
+      "year": 2009,
+      "title": "Restrictions on transversal encoded quantum gate sets",
+      "url": "https://arxiv.org/abs/0811.4262"
+    },
+    "faist2020": {
+      "authors": "P. Faist, S. Nezami, V. V. Albert, G. Salton, F. Pastawski, P. Hayden, J. Preskill",
+      "year": 2020,
+      "title": "Continuous symmetries and approximate quantum error correction",
+      "url": "https://arxiv.org/abs/1902.07714"
+    },
+    "bravyi2013": {
+      "authors": "S. Bravyi, R. König",
+      "year": 2013,
+      "title": "Classification of topologically protected gates for local stabilizer codes",
+      "url": "https://arxiv.org/abs/1206.1609"
+    },
+    "bravyi2009": {
+      "authors": "S. Bravyi, B. Terhal",
+      "year": 2009,
+      "title": "A no-go theorem for a two-dimensional self-correcting quantum memory based on stabilizer codes",
+      "url": "https://arxiv.org/abs/0810.1983"
+    },
+    "haah2011": {
+      "authors": "J. Haah",
+      "year": 2011,
+      "title": "Local stabilizer codes in three dimensions without string logical operators",
+      "url": "https://arxiv.org/abs/1101.1962"
+    },
+    "brown2016": {
+      "authors": "B. J. Brown, D. Loss, J. K. Pachos, C. N. Self, J. R. Wootton",
+      "year": 2016,
+      "title": "Quantum memories at finite temperature",
+      "url": "https://arxiv.org/abs/1411.6643"
+    },
+    "aharonov1996": {
+      "authors": "D. Aharonov, M. Ben-Or, R. Impagliazzo, N. Nisan",
+      "year": 1996,
+      "title": "Limitations of noisy reversible computation",
+      "url": "https://arxiv.org/abs/quant-ph/9611028"
+    },
+    "cubitt2015": {
+      "authors": "T. S. Cubitt, D. Perez-Garcia, M. M. Wolf",
+      "year": 2015,
+      "title": "Undecidability of the spectral gap",
+      "url": "https://arxiv.org/abs/1502.04573"
+    },
+    "ji2020": {
+      "authors": "Z. Ji, A. Natarajan, T. Vidick, J. Wright, H. Yuen",
+      "year": 2020,
+      "title": "MIP* = RE",
+      "url": "https://arxiv.org/abs/2001.04383"
+    },
+    "aharonov2013": {
+      "authors": "D. Aharonov, I. Arad, T. Vidick",
+      "year": 2013,
+      "title": "The quantum PCP conjecture",
+      "url": "https://arxiv.org/abs/1309.7495"
+    },
+    "anshu2023": {
+      "authors": "A. Anshu, N. P. Breuckmann, C. Nirkhe",
+      "year": 2023,
+      "title": "NLTS Hamiltonians from good quantum codes",
+      "url": "https://arxiv.org/abs/2206.13228"
+    },
+    "holevo1973": {
+      "authors": "A. S. Holevo",
+      "year": 1973,
+      "title": "Bounds for the quantity of information transmitted by a quantum communication channel",
+      "url": "https://www.mathnet.ru/eng/ppi903"
+    },
+    "nayak1999": {
+      "authors": "A. Nayak",
+      "year": 1999,
+      "title": "Optimal lower bounds for quantum automata and random access codes",
+      "url": "https://arxiv.org/abs/quant-ph/9904093"
+    },
+    "hastings2009": {
+      "authors": "M. B. Hastings",
+      "year": 2009,
+      "title": "Superadditivity of communication capacity using entangled inputs",
+      "url": "https://arxiv.org/abs/0809.3972"
+    },
+    "divincenzo1998": {
+      "authors": "D. P. DiVincenzo, P. W. Shor, J. A. Smolin",
+      "year": 1998,
+      "title": "Quantum-channel capacities of very noisy channels",
+      "url": "https://arxiv.org/abs/quant-ph/9706061"
+    },
+    "smith2008": {
+      "authors": "G. Smith, J. Yard",
+      "year": 2008,
+      "title": "Quantum communication with zero-capacity channels",
+      "url": "https://arxiv.org/abs/0807.4935"
+    },
+    "cubitt2015b": {
+      "authors": "T. Cubitt, D. Elkouss, W. Matthews, M. Ozols, D. Pérez-García, S. Strelchuk",
+      "year": 2015,
+      "title": "Unbounded number of channel uses may be required to detect quantum capacity",
+      "url": "https://arxiv.org/abs/1408.5115"
+    },
+    "masanes2017": {
+      "authors": "L. Masanes, J. Oppenheim",
+      "year": 2017,
+      "title": "A general derivation and quantification of the third law of thermodynamics",
+      "url": "https://arxiv.org/abs/1412.3828"
+    },
+    "guryanova2020": {
+      "authors": "Y. Guryanova, N. Friis, M. Huber",
+      "year": 2020,
+      "title": "Ideal projective measurements have infinite resource costs",
+      "url": "https://arxiv.org/abs/1805.11899"
+    },
+    "araki1960": {
+      "authors": "H. Araki, M. M. Yanase",
+      "year": 1960,
+      "title": "Measurement of quantum mechanical operators",
+      "url": "https://doi.org/10.1103/PhysRev.120.622"
+    },
+    "busch2013": {
+      "authors": "P. Busch, P. Lahti, R. F. Werner",
+      "year": 2013,
+      "title": "Proof of Heisenberg's error-disturbance relation",
+      "url": "https://arxiv.org/abs/1306.1565"
+    },
+    "escher2011": {
+      "authors": "B. M. Escher, R. L. de Matos Filho, L. Davidovich",
+      "year": 2011,
+      "title": "General framework for estimating the ultimate precision limit in noisy quantum-enhanced metrology",
+      "url": "https://arxiv.org/abs/1201.1693"
+    },
+    "demkowicz2012": {
+      "authors": "R. Demkowicz-Dobrzański, J. Kołodyński, M. Guţă",
+      "year": 2012,
+      "title": "The elusive Heisenberg limit in quantum-enhanced metrology",
+      "url": "https://arxiv.org/abs/1201.3940"
+    },
+    "barrett2007": {
+      "authors": "J. Barrett",
+      "year": 2007,
+      "title": "Information processing in generalized probabilistic theories",
+      "url": "https://arxiv.org/abs/quant-ph/0508211"
+    },
+    "barnum2007": {
+      "authors": "H. Barnum, J. Barrett, M. Leifer, A. Wilce",
+      "year": 2007,
+      "title": "Generalized no-broadcasting theorem",
+      "url": "https://arxiv.org/abs/0707.0620"
+    },
+    "popescu1994": {
+      "authors": "S. Popescu, D. Rohrlich",
+      "year": 1994,
+      "title": "Quantum nonlocality as an axiom",
+      "url": "https://doi.org/10.1007/BF02058098"
+    },
+    "vandam2005": {
+      "authors": "W. van Dam",
+      "year": 2005,
+      "title": "Implausible consequences of superstrong nonlocality",
+      "url": "https://arxiv.org/abs/quant-ph/0501159"
+    },
+    "brassard2006": {
+      "authors": "G. Brassard, H. Buhrman, N. Linden, A. A. Méthot, A. Tapp, F. Unger",
+      "year": 2006,
+      "title": "Limit on nonlocality in any world in which communication complexity is not trivial",
+      "url": "https://arxiv.org/abs/quant-ph/0508042"
+    },
+    "pawlowski2009": {
+      "authors": "M. Pawłowski, T. Paterek, D. Kaszlikowski, V. Scarani, A. Winter, M. Żukowski",
+      "year": 2009,
+      "title": "Information causality as a physical principle",
+      "url": "https://arxiv.org/abs/0905.2292"
+    },
+    "allcock2009": {
+      "authors": "J. Allcock, N. Brunner, M. Pawłowski, V. Scarani",
+      "year": 2009,
+      "title": "Recovering part of the quantum boundary from information causality",
+      "url": "https://arxiv.org/abs/0906.3464"
+    },
+    "navascues2010": {
+      "authors": "M. Navascués, H. Wunderlich",
+      "year": 2010,
+      "title": "A glance beyond the quantum model",
+      "url": "https://arxiv.org/abs/0907.0372"
+    },
+    "fritz2013": {
+      "authors": "T. Fritz, A. B. Sainz, R. Augusiak, J. Bohr Brask, R. Chaves, A. Leverrier, A. Acín",
+      "year": 2013,
+      "title": "Local orthogonality as a multipartite principle for quantum correlations",
+      "url": "https://arxiv.org/abs/1210.3018"
+    },
+    "navascues2015": {
+      "authors": "M. Navascués, Y. Guryanova, M. J. Hoban, A. Acín",
+      "year": 2015,
+      "title": "Almost quantum correlations",
+      "url": "https://arxiv.org/abs/1403.4621"
+    },
+    "oppenheim2010": {
+      "authors": "J. Oppenheim, S. Wehner",
+      "year": 2010,
+      "title": "The uncertainty principle determines the nonlocality of quantum mechanics",
+      "url": "https://arxiv.org/abs/1004.2507"
+    },
+    "gross2010": {
+      "authors": "D. Gross, M. Müller, R. Colbeck, O. C. O. Dahlsten",
+      "year": 2010,
+      "title": "All reversible dynamics in maximally nonlocal theories are trivial",
+      "url": "https://arxiv.org/abs/0910.1840"
+    },
+    "short2006": {
+      "authors": "A. J. Short, S. Popescu, N. Gisin",
+      "year": 2006,
+      "title": "Entanglement swapping for generalized nonlocal correlations",
+      "url": "https://arxiv.org/abs/quant-ph/0508120"
+    },
+    "barnum2008": {
+      "authors": "H. Barnum, O. C. O. Dahlsten, M. Leifer, B. Toner",
+      "year": 2008,
+      "title": "Nonclassicality without entanglement enables bit commitment",
+      "url": "https://arxiv.org/abs/0803.1264"
+    },
+    "sorkin1994": {
+      "authors": "R. D. Sorkin",
+      "year": 1994,
+      "title": "Quantum mechanics as quantum measure theory",
+      "url": "https://arxiv.org/abs/gr-qc/9401003"
+    },
+    "barnum2014": {
+      "authors": "H. Barnum, M. P. Müller, C. Ududec",
+      "year": 2014,
+      "title": "Higher-order interference and single-system postulates characterizing quantum theory",
+      "url": "https://arxiv.org/abs/1403.4147"
+    },
+    "hardy2001": {
+      "authors": "L. Hardy",
+      "year": 2001,
+      "title": "Quantum theory from five reasonable axioms",
+      "url": "https://arxiv.org/abs/quant-ph/0101012"
+    },
+    "chiribella2011": {
+      "authors": "G. Chiribella, G. M. D'Ariano, P. Perinotti",
+      "year": 2011,
+      "title": "Informational derivation of quantum theory",
+      "url": "https://arxiv.org/abs/1011.6451"
+    },
+    "masanes2011": {
+      "authors": "Ll. Masanes, M. P. Müller",
+      "year": 2011,
+      "title": "A derivation of quantum theory from physical requirements",
+      "url": "https://arxiv.org/abs/1004.1483"
+    },
+    "schmid2021": {
+      "authors": "D. Schmid, J. H. Selby, E. Wolfe, R. Kunjwal, R. W. Spekkens",
+      "year": 2021,
+      "title": "Characterization of noncontextuality in the framework of generalized probabilistic theories",
+      "url": "https://arxiv.org/abs/1911.10386"
+    }
   }
 }
