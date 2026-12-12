@@ -213,6 +213,7 @@ def index_page(d):
 <p>Selecting a node shows what is known, what is still open, what it connects to, and where to read more.</p></aside>
 </div>
 <p class="footnote">Statuses summarise the cited sources as of the compilation date; they are not re-derivations of the proofs. Each no-go theorem holds under its stated assumptions, so read the source before relying on a one-line summary. The map is a growing selection: a missing result means it has not been mapped yet. Edit <code>data/impossibilities.json</code> and run <code>python3 build.py</code> to extend it.</p>
+<p class="footnote"><a href="no-go-theorems/index.html">Browse individual theorem and result pages</a>.</p>
 <noscript><p class="footnote">Without JavaScript, every node still opens as its own page. Notes and the trail need JavaScript.</p></noscript>
 </main>
 <script id="map-data" type="application/json">{data_json}</script>
@@ -238,26 +239,59 @@ def connections(d, node_id):
     return rows
 
 
-def node_page(d, n):
+def node_page(d, n, *, page_dir="", collection_name=None):
     by_id = {m["id"]: m for m in d["nodes"]}
     topic = n.get("kind") == "topic"
     status = "Branch" if topic else d["statuses"][n["status"]][0]
     status_note = "" if topic else f'<p class="note">{esc(d["statuses"][n["status"]][1])}</p>'
     unknown = f'<h2>Still unknown</h2><p class="unknown">{esc(n["unknown"])}</p>' if n.get("unknown") else ""
-    conns = "".join(f'<li>{esc(word)}: <a href="{to}.html">{esc(by_id[to]["title"])}</a></li>'
+    conns = "".join(
+        f'<li>{esc(word)}: <a href="{("../nodes/" if collection_name and by_id[to].get("kind") == "topic" else page_dir)}{to}.html">'
+        f'{esc(by_id[to]["title"])}</a></li>'
                     for word, to in connections(d, n["id"]))
     srcs = "".join(
         f'<li><a href="{esc(d["papers"][s]["url"])}">{esc(d["papers"][s]["title"])}</a>. '
         f'{esc(d["papers"][s]["authors"])}, {d["papers"][s]["year"]}.</li>' for s in n.get("sources", []))
+    crumb = f' · <a href="../no-go-theorems/index.html">{esc(collection_name)}</a>' if collection_name else ""
     head = HEAD.format(title=f'{esc(n["title"])} — {esc(d["title"])}', desc=esc(n["statement"][:160]),
                        base="../", extra="")
     return f"""{head}<main id="main" tabindex="-1" class="page">
-<p class="kicker"><a href="../index.html#{n["id"]}">{esc(d["title"])} map</a> · {esc(status)}</p>
+<p class="kicker"><a href="../index.html#{n["id"]}">{esc(d["title"])} map</a>{crumb} · {esc(status)}</p>
 <h1>{esc(n["title"])}</h1>{status_note}
 <p>{esc(n["statement"])}</p>{unknown}
 <h2>Connections</h2><ul>{conns}</ul>
 <h2>Sources</h2><ul>{srcs}</ul>
 <p class="note">Compiled {esc(d["checked"])}.</p></main>
+{THEME_JS}
+</body></html>
+"""
+
+
+def theorem_directory(d):
+    """A standalone directory of all mapped results, grouped by atlas branch."""
+    by_id = {n["id"]: n for n in d["nodes"]}
+    topics = [n for n in d["nodes"] if n.get("kind") == "topic" and n.get("parent")]
+    groups = []
+    order = d["layout"]["right"] + d["layout"]["left"]
+    topics.sort(key=lambda t: order.index(t["id"]))
+    for topic in topics:
+        entries = [n for n in d["nodes"] if n.get("parent") == topic["id"]]
+        rows = "".join(
+            f'<li><a href="{n["id"]}.html">{esc(n["title"])}</a> '
+            f'<small>{esc(d["statuses"][n["status"]][0])}</small></li>'
+            for n in entries
+        )
+        groups.append(f'<section><h2>{esc(topic["title"])}</h2><ul>{rows}</ul></section>')
+    head = HEAD.format(title=f'No-go theorems — {esc(d["title"])}',
+                       desc="Individual pages for the results and open questions in the No-go atlas.",
+                       base="../", extra="")
+    count = sum(1 for n in d["nodes"] if n.get("kind") != "topic")
+    return f"""{head}<main id="main" tabindex="-1" class="page">
+<p class="kicker"><a href="../index.html">{esc(d["title"])} map</a> · theorem directory</p>
+<h1>No-go theorems and related results</h1>
+<p>Browse {count} individual pages from the atlas, grouped by topic. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
+{''.join(groups)}
+</main>
 {THEME_JS}
 </body></html>
 """
@@ -273,7 +307,16 @@ def main():
     for n in DATA["nodes"]:
         (out / f'{n["id"]}.html').write_text(node_page(DATA, n), encoding="utf-8")
     leaves = sum(1 for n in DATA["nodes"] if n.get("kind") != "topic")
-    print(f"Built index.html and {len(DATA['nodes'])} node pages ({leaves} results).")
+    theorem_out = ROOT / "no-go-theorems"
+    theorem_out.mkdir(exist_ok=True)
+    for old in theorem_out.glob("*.html"):
+        old.unlink()
+    (theorem_out / "index.html").write_text(theorem_directory(DATA), encoding="utf-8")
+    for n in DATA["nodes"]:
+        if n.get("kind") != "topic":
+            (theorem_out / f'{n["id"]}.html').write_text(
+                node_page(DATA, n, collection_name="theorem directory"), encoding="utf-8")
+    print(f"Built index.html, {len(DATA['nodes'])} node pages, and {leaves} theorem pages.")
 
 
 if __name__ == "__main__":

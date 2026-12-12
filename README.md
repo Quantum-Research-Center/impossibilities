@@ -26,6 +26,7 @@ Or open `index.html` locally in a browser. No build tools or dependencies are ne
 - **Show → Only the frontier** keeps only partial, conjectured, open and claimed nodes.
 - Track your own progress and notes per node. They are stored only in your browser; use **Save or restore my notes** to export a Markdown research log or a JSON backup.
 - Every node also has a plain page in `nodes/`, which works without JavaScript.
+- Browse the same results as a grouped collection in [`no-go-theorems/`](no-go-theorems/index.html), with one page per result.
 
 ## Editing
 
@@ -44,7 +45,7 @@ python3 build.py
 ```
 
 The script validates the data (unknown parents, sources or relations fail the build), computes the layout and regenerates
-`index.html` and `nodes/*.html`. On every push to `main`, the workflow in `.github/workflows/pages.yml` rebuilds the map and deploys it to GitHub Pages.
+`index.html`, `nodes/*.html`, and `no-go-theorems/*.html`. On every push to `main`, the workflow in `.github/workflows/pages.yml` rebuilds the map and deploys it to GitHub Pages.
 
 Statuses summarise the cited literature. They are not re-derivations of the proofs, and each no-go theorem holds only
 under its stated assumptions.
