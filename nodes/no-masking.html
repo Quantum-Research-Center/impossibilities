@@ -11,6 +11,27 @@
 <p class="kicker"><a href="../index.html#no-masking">Impossibility results map</a> · Established</p>
 <h1>Not every qubit state can be masked in a bipartite system</h1><p class="note">Proved, with a source.</p>
 <p>Masking stores a state in correlations so that neither party alone holds any information about it. Some sets of states can be masked, but no process masks all qubit states.</p>
+<section id="derivations"><h2>Mathematical derivation</h2><article><p class="proof-path"><a href="no-hiding.html#derivations">No-hiding</a> → No-masking</p><details><summary>Derive the premise · No-hiding</summary><h3>Recovering the input from the complementary system</h3>
+<p class="scope">An isometry V maps a finite-dimensional input to A ⊗ B. For every pure input, the reduced state on A is the same density matrix σ. B contains the entire remaining system.</p>
+<p>Choose an input basis |i⟩. The reduced channel on A is constant on normalized states. Linearity, applied to superpositions with relative phases 1 and i, makes it zero on off-diagonal matrix units.</p>
+<div class="equation">Tr<sub>B</sub>(V |i⟩⟨j| V†) = δᵢⱼ σ.</div>
+<p>Diagonalize σ on its support, with eigenvectors |k⟩ and positive eigenvalues λₖ. Expand each encoded basis vector in that same basis of A.</p>
+<div class="equation">V|i⟩ = ∑ₖ √λₖ |k⟩<sub>A</sub> ⊗ |b<sub>ki</sub>⟩<sub>B</sub>.</div>
+<p>Comparing matrix elements of the partial trace with the first equation gives an orthonormal family in B. A decoder on its span can therefore separate the two indices into different registers.</p>
+<div class="equation">⟨b<sub>ℓj</sub>|b<sub>ki</sub>⟩ = δ<sub>kℓ</sub> δᵢⱼ,<br>U|b<sub>ki</sub>⟩ = |k⟩<sub>R</sub> ⊗ |i⟩<sub>C</sub>.</div>
+<p>By linearity the decoder works on every superposition, preserving its phases.</p>
+<div class="equation">(I ⊗ U)V|ψ⟩ = (∑ₖ √λₖ |k⟩<sub>A</sub>|k⟩<sub>R</sub>) ⊗ |ψ⟩<sub>C</sub>.</div>
+<p>Discarding R leaves the original state in C. The decoder used B alone.</p>
+<p class="note">References · <a href="https://arxiv.org/abs/gr-qc/0603046">Quantum information cannot be completely hidden in correlations: implications for the black-hole information paradox (2007)</a></p></details><h3>A constant marginal cannot recover two inputs</h3>
+<p class="scope">An isometry encodes an arbitrary pure qubit into two systems A and B. No other environment is discarded.</p>
+<p>Suppose an isometry V masks every pure qubit. Neither marginal may depend on the input projector P.</p>
+<div class="equation">Tr<sub>B</sub>(VPV†) = σ<sub>A</sub>,     Tr<sub>A</sub>(VPV†) = σ<sub>B</sub>.</div>
+<p>Since A has a fixed state and B is its whole complement, no-hiding supplies a single decoding channel D on B that recovers P.</p>
+<div class="equation">D(Tr<sub>A</sub>(VPV†)) = P.</div>
+<p>Substitute the second masking condition and test two orthogonal inputs. The decoder would have to satisfy</p>
+<div class="equation">|0⟩⟨0| = D(σ<sub>B</sub>) = |1⟩⟨1|.</div>
+<p>This is impossible. The argument needs the fixed marginals for all superpositions to invoke no-hiding. It leaves room for masking a restricted set.</p>
+<p class="note">References · <a href="https://arxiv.org/abs/gr-qc/0603046">Quantum information cannot be completely hidden in correlations: implications for the black-hole information paradox (2007)</a> · <a href="https://doi.org/10.1103/PhysRevLett.120.230501">Masking quantum information is impossible (2018)</a></p></article></section>
 <h2>Connections</h2><ul><li>Part of: <a href="operations.html">Forbidden operations</a></li><li>See also: <a href="no-hiding.html">Quantum information cannot be hidden in correlations alone</a></li></ul>
 <h2>Research trajectory</h2><p>The 2018 result studied a more specific encoding task than no-hiding: hiding a state so that neither subsystem reveals it. It showed that arbitrary qubit states cannot all be masked in bipartite correlations, while restricted sets can; this maps a boundary between concealment and the no-hiding constraint.</p><p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p><ol class="trajectory"><li><time>2018</time> — <a href="https://doi.org/10.1103/PhysRevLett.120.230501">Masking quantum information is impossible</a>. K. Modi, A. K. Pati, A. Sen(De), U. Sen.</li></ol>
 <p class="note">Compiled 2026-12-02.</p></main>

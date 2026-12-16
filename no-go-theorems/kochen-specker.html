@@ -11,6 +11,24 @@
 <p class="kicker"><a href="../index.html#kochen-specker">Impossibility results map</a> · <a href="../no-go-theorems/index.html">theorem directory</a> · Established</p>
 <h1>No noncontextual value assignment exists in dimension three or more</h1><p class="note">Proved, with a source.</p>
 <p>There is no way to assign definite outcomes to all projective measurements in dimension at least 3 so that each value is independent of which compatible measurements accompany it.</p>
+<section id="derivations"><h2>Mathematical derivation</h2><article><p class="proof-path"><a href="gleason.html#derivations">Gleason&#x27;s theorem</a> → Kochen–Specker</p><details><summary>Derive the premise · Gleason&#x27;s theorem</summary><h3>From a frame function to a density matrix</h3>
+<p class="scope">Let μ be a nonnegative probability assignment on projectors, normalized at the identity and additive on orthogonal projectors. Work in finite real or complex dimension d ≥ 3.</p>
+<p>For a unit vector u, take the probability of the projector onto its ray. Every orthonormal basis resolves the identity, so the resulting function has weight one on every basis.</p>
+<div class="equation">f(u) = μ(|u⟩⟨u|),     ∑ᵢ f(eᵢ) = μ(I) = 1.</div>
+<p>The substantive input is Gleason’s frame-function regularity theorem. It states that a nonnegative frame function in these dimensions is a quadratic form of a self-adjoint operator ρ. The regularity proof is in the cited paper.</p>
+<div class="equation">f(u) = ⟨u|ρ|u⟩.</div>
+<p>Nonnegativity on every unit vector makes ρ positive semidefinite. Summing the quadratic form over any orthonormal basis gives Tr ρ = 1, so ρ is a density matrix.</p>
+<p>Choose an orthonormal basis u₁, …, uᵣ of the range of a projector P. Orthogonal additivity now extends the formula from rays to every projector.</p>
+<div class="equation">μ(P) = ∑<sub>j=1</sub><sup>r</sup> ⟨uⱼ|ρ|uⱼ⟩ = Tr(ρP).</div>
+<p class="note">References · <a href="https://doi.org/10.1512/iumj.1957.6.56050">Measures on the closed subspaces of a Hilbert space (1957)</a></p></details><h3>A binary valuation would have to assign one half</h3>
+<p class="scope">All rank-one projectors in finite dimension at least three, with exactly one value 1 in each orthonormal basis.</p>
+<p>Suppose v assigns 0 or 1 to each rank-one projector independently of the basis in which it occurs. Exactly one outcome must occur in each complete measurement. This makes v a nonnegative frame function of weight one, so Gleason gives a density matrix ρ.</p>
+<div class="equation">∑ᵢ v(Pᵢ) = 1,     v(P) = Tr(ρP).</div>
+<p>In an eigenbasis of ρ, the assigned values equal its eigenvalues. Their sum is one and they are binary. Relabeling the basis, ρ must therefore be |e₁⟩⟨e₁|.</p>
+<p>Now take the projector onto an equal superposition of e₁ and e₂.</p>
+<div class="equation">|u⟩ = (|e₁⟩ + |e₂⟩)/√2,<br>v(|u⟩⟨u|) = |⟨e₁|u⟩|² = ½ ∉ {0, 1}.</div>
+<p>This contradiction rules out a global assignment. The original Kochen–Specker construction goes further by giving a finite set of projectors that already forces a contradiction.</p>
+<p class="note">References · <a href="https://doi.org/10.1512/iumj.1957.6.56050">Measures on the closed subspaces of a Hilbert space (1957)</a> · <a href="https://doi.org/10.1512/iumj.1968.17.17004">The problem of hidden variables in quantum mechanics (1967)</a></p></article></section>
 <h2>Connections</h2><ul><li>Part of: <a href="../nodes/realism.html">Hidden variables and realism</a></li><li>See also: <a href="gleason.html">Noncontextual probabilities on projectors must follow the Born rule</a></li><li>Generalised by: <a href="spekkens-contextuality.html">Quantum theory admits no preparation-noncontextual model</a></li><li>Needed by: <a href="contextuality-speedup.html">Contextuality is necessary for quantum computational advantage</a></li></ul>
 <h2>Research trajectory</h2><p>The 1967 Kochen–Specker construction moved beyond Bell’s spatial-separation setting: it showed that value assignments cannot be both context-independent and consistent with quantum predictions. Later operational and resource-theoretic work broadened contextuality beyond sharp measurements, including Spekkens’ generalized framework.</p><p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p><ol class="trajectory"><li><time>1967</time> — <a href="https://doi.org/10.1512/iumj.1968.17.17004">The problem of hidden variables in quantum mechanics</a>. S. Kochen, E. P. Specker.</li></ol>
 <p class="note">Compiled 2026-12-02.</p></main>

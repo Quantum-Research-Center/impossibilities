@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Build the impossibility-results frontier map.
 
-Reads data/impossibilities.json and writes:
+Reads the atlas, derivations and mathematical proofs in data/ and writes:
   index.html             the interactive map (static SVG + assets/map.js)
   nodes/<id>.html        one plain page per node, readable without JavaScript
+  no-go-theorems/        theorem directory and individual result pages
 
 Run:  python3 build.py
 """
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -266,7 +268,78 @@ def connections(d, node_id):
     return rows
 
 
-def node_page(d, n, *, page_dir="", collection_name=None):
+def math_text(text):
+    """Allow subscripts and superscripts in otherwise plain, escaped text."""
+    def script(match):
+        tag = "sub" if match[1] == "_" else "sup"
+        return f"<{tag}>{match[2]}</{tag}>"
+    return re.sub(r"([_^])\{([^{}]+)\}", script, esc(text))
+
+
+def proof_sections(d, graph, proofs):
+    """Follow directed proof edges only. Each path gives an independent argument."""
+    results = {n["id"]: n for n in d["nodes"] if n.get("status") == "established"}
+    incoming = {}
+    edges = {}
+    for edge in graph["edges"]:
+        a, b = edge["from"], edge["to"]
+        assert a in results and b in results, f"{a} → {b}: expected established results"
+        assert (a, b) not in edges, f"duplicate derivation {a} → {b}"
+        edges[a, b] = edge
+        incoming.setdefault(a, [])
+        incoming.setdefault(b, []).append(a)
+
+    def paths(node, trail=()):
+        assert node not in trail, f"cyclic derivation at {node}"
+        if not incoming[node]:
+            yield (node,) + trail
+        for parent in incoming[node]:
+            yield from paths(parent, (node,) + trail)
+
+    def argument(key, sources, scope):
+        proof = proofs[key]
+        assert scope.strip() and proof["steps"] and sources, f"incomplete derivation {key}"
+        parts = [f'<h3>{esc(proof["title"])}</h3>', f'<p class="scope">{math_text(scope)}</p>']
+        for step in proof["steps"]:
+            if isinstance(step, str):
+                parts.append(f'<p>{math_text(step)}</p>')
+            else:
+                assert isinstance(step, list) and step, f"empty equation block in {key}"
+                lines = "<br>".join(math_text(line) for line in step)
+                parts.append(f'<div class="equation">{lines}</div>')
+        refs = [f'<a href="{esc(p["url"])}">{esc(p["title"])} ({p["year"]})</a>'
+                for p in (d["papers"][s] for s in sources)]
+        parts.append(f'<p class="note">References · {" · ".join(refs)}</p>')
+        return "\n".join(parts)
+
+    arguments = {}
+    for node, parents in incoming.items():
+        if not parents:
+            arguments[node] = argument(node, results[node]["sources"], proofs[node]["scope"])
+    for (a, b), edge in edges.items():
+        key = f"{a}--{b}"
+        arguments[key] = argument(key, edge["sources"], edge["scope"])
+    assert arguments.keys() == proofs.keys(), "orphaned mathematical proof"
+
+    sections = {}
+    for node in incoming:
+        routes = []
+        for path in paths(node):
+            links = [f'<a href="{k}.html#derivations">{esc(results[k]["label"])}</a>' for k in path[:-1]]
+            chain = " → ".join(links + [esc(results[node]["label"])])
+            keys = [path[0]] + [f"{a}--{b}" for a, b in zip(path, path[1:])]
+            earlier = ""
+            if links:
+                steps = "".join(arguments[k] for k in keys[:-1])
+                earlier = (f'<p class="proof-path">{chain}</p><details><summary>Derive the premise · '
+                           f'{esc(results[path[-2]]["label"])}</summary>{steps}</details>')
+            routes.append(f'<article>{earlier}{arguments[keys[-1]]}</article>')
+        title = "Mathematical derivation" if len(routes) == 1 else "Mathematical derivations"
+        sections[node] = f'<section id="derivations"><h2>{title}</h2>{"".join(routes)}</section>\n'
+    return sections
+
+
+def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
     by_id = {m["id"]: m for m in d["nodes"]}
     topic = n.get("kind") == "topic"
     status = "Branch" if topic else d["statuses"][n["status"]][0]
@@ -296,7 +369,7 @@ def node_page(d, n, *, page_dir="", collection_name=None):
 <p class="kicker"><a href="../index.html#{n["id"]}">{esc(d["title"])} map</a>{crumb} · {esc(status)}</p>
 <h1>{esc(n["title"])}</h1>{status_note}
 <p>{esc(n["statement"])}</p>{unknown}
-<h2>Connections</h2><ul>{conns}</ul>
+{derivation}<h2>Connections</h2><ul>{conns}</ul>
 {trajectory}{sources}
 <p class="note">Compiled {esc(d["checked"])}.</p></main>
 {THEME_JS}
@@ -323,13 +396,17 @@ def theorem_directory(d):
 
 def main():
     validate(DATA)
+    graph = json.loads((ROOT / "data" / "derivations.json").read_text(encoding="utf-8"))
+    proofs = json.loads((ROOT / "data" / "proofs.json").read_text(encoding="utf-8"))
+    sections = proof_sections(DATA, graph, proofs)
     (ROOT / "index.html").write_text(index_page(DATA), encoding="utf-8")
     out = ROOT / "nodes"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.html"):
         old.unlink()
     for n in DATA["nodes"]:
-        (out / f'{n["id"]}.html').write_text(node_page(DATA, n), encoding="utf-8")
+        (out / f'{n["id"]}.html').write_text(
+            node_page(DATA, n, derivation=sections.get(n["id"], "")), encoding="utf-8")
     leaves = sum(1 for n in DATA["nodes"] if n.get("kind") != "topic")
     theorem_out = ROOT / "no-go-theorems"
     theorem_out.mkdir(exist_ok=True)
@@ -339,7 +416,8 @@ def main():
     for n in DATA["nodes"]:
         if n.get("kind") != "topic":
             (theorem_out / f'{n["id"]}.html').write_text(
-                node_page(DATA, n, collection_name="theorem directory"), encoding="utf-8")
+                node_page(DATA, n, collection_name="theorem directory",
+                          derivation=sections.get(n["id"], "")), encoding="utf-8")
     print(f"Built index.html, {len(DATA['nodes'])} node pages, and {leaves} theorem pages.")
 
 

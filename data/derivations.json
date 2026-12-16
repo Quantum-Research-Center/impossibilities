@@ -1,0 +1,93 @@
+{
+  "positions": {
+    "gpt-no-broadcasting": [0, 0],
+    "no-broadcasting": [1, 0],
+    "no-cloning": [2, 0.5],
+    "holevo": [0, 1.5],
+    "info-disturbance": [1, 1],
+    "nayak": [1, 2],
+    "no-hiding": [0.5, 3],
+    "no-masking": [1.5, 3],
+    "gleason": [0.5, 4],
+    "kochen-specker": [1.5, 4]
+  },
+  "edges": [
+    {
+      "from": "gpt-no-broadcasting",
+      "to": "no-broadcasting",
+      "scope": "Finite-dimensional quantum states and exact broadcasting.",
+      "steps": [
+        "The general theorem puts every broadcastable family inside a simplex of jointly distinguishable states.",
+        "In quantum theory, perfectly distinguishable states have mutually orthogonal supports. They commute, so all their mixtures commute too.",
+        "Conversely, commuting density matrices share an eigenbasis. Measure in that basis and prepare the observed basis state twice. Each output has the original density matrix."
+      ],
+      "sources": ["barnum2007", "barnum1996"]
+    },
+    {
+      "from": "no-broadcasting",
+      "to": "no-cloning",
+      "scope": "One deterministic device must copy either of two distinct, nonorthogonal pure states exactly.",
+      "steps": [
+        "Suppose a cloner exists. For either input, each of its two outputs has the same state as the input. The cloner therefore broadcasts the pair.",
+        "Two rank-one projectors commute only when their rays coincide or are orthogonal. The two chosen projectors do not commute.",
+        "No-broadcasting rules out that device. A universal cloner would have to copy this pair, so it is impossible too."
+      ],
+      "sources": ["barnum1996", "wootters1982"]
+    },
+    {
+      "from": "holevo",
+      "to": "info-disturbance",
+      "scope": "Two distinct nonorthogonal pure states with equal priors. The measurement must preserve both states exactly.",
+      "steps": [
+        "The average of these states has two unequal nonzero eigenvalues. Its entropy, and hence the Holevo quantity of this pure-state ensemble, is strictly below one bit.",
+        "If a measurement leaves each pure state unchanged on average, every outcome of nonzero probability leaves it unchanged too. A pure state cannot be a mixture of different states.",
+        "If the outcome distributions differed, repeating the measurement with fresh apparatus would distinguish the inputs with arbitrarily small error. The entire sequence is one measurement on the original system, yielding information arbitrarily close to one bit. This violates the Holevo bound."
+      ],
+      "sources": ["holevo1973", "fuchs1996"]
+    },
+    {
+      "from": "info-disturbance",
+      "to": "no-cloning",
+      "scope": "Exact deterministic cloning of two distinct nonorthogonal pure states.",
+      "steps": [
+        "Suppose a device makes two perfect copies. Keep the first and measure the second with the projector onto one candidate state.",
+        "That outcome is certain for the first candidate and less than certain for the other. It gives some information about the input.",
+        "The retained copy is still exactly the input state. This would extract information without disturbing either candidate, contradicting the premise."
+      ],
+      "sources": ["fuchs1996", "wootters1982"]
+    },
+    {
+      "from": "holevo",
+      "to": "nayak",
+      "scope": "Encode m independent uniform bits into n qubits without shared entanglement. Each bit must be recoverable with probability at least p ≥ ½ for every input.",
+      "steps": [
+        "Fix any prefix of the input string. The next bit is uniform, and its decoder still succeeds with probability at least p. The binary error bound gives at least 1 − H₂(p) bits of mutual information, where H₂ is binary entropy.",
+        "By Holevo’s bound, the entropy of the average code state for this prefix exceeds the mean entropy for its two extensions by at least 1 − H₂(p).",
+        "Average over prefixes and sum over all m positions. Intermediate entropies cancel. The initial entropy is at most n bits and the final average is nonnegative, so n ≥ m(1 − H₂(p))."
+      ],
+      "sources": ["nayak1999", "holevo1973"]
+    },
+    {
+      "from": "no-hiding",
+      "to": "no-masking",
+      "scope": "An isometry encodes an arbitrary pure qubit into two systems A and B. No other environment is discarded.",
+      "steps": [
+        "A universal masker would give the same reduced state on A for every input, and likewise on B.",
+        "Since A contains no input information, no-hiding puts the entire recoverable input in its complement. Here that complement is B alone.",
+        "A fixed state of B cannot be decoded into different inputs. The two requirements for masking are incompatible."
+      ],
+      "sources": ["braunstein2007", "modi2018"]
+    },
+    {
+      "from": "gleason",
+      "to": "kochen-specker",
+      "scope": "All rank-one projectors in finite dimension at least three, with exactly one value 1 in each orthonormal basis.",
+      "steps": [
+        "A noncontextual assignment of zeros and ones would be a normalized probability assignment. Gleason’s theorem represents it by a density matrix.",
+        "In an eigenbasis the assigned values are the eigenvalues. Exactly one is 1 and the rest are 0, so the density matrix is a rank-one projector.",
+        "An equal superposition of the occupied eigenvector and an orthogonal eigenvector then has probability ½. This contradicts the assignment. This argument rules out a global assignment without constructing a finite witness."
+      ],
+      "sources": ["gleason1957", "kochen1967"]
+    }
+  ]
+}

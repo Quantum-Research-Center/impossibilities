@@ -132,6 +132,28 @@ summary { cursor: pointer; font-weight: 600; color: var(--heading); font-size: 1
 .page ul { padding-left: 1.2em; }
 .page li { margin-bottom: 6px; }
 
+/* Mathematical derivations */
+#derivations { scroll-margin-top: 20px; }
+#derivations h2 { font: 24px/1.3 var(--serif); }
+#derivations article { border-top: 1px solid var(--line); padding: 14px 0; }
+#derivations h3 { font-size: 16px; margin: 18px 0 4px; }
+#derivations h3:first-child { margin-top: 0; }
+#derivations p { margin: 8px 0 12px; }
+#derivations .proof-path { font-size: 14px; font-weight: 600; margin-top: 0; }
+#derivations .scope { font-size: 14px; color: var(--ink-soft); }
+#derivations details { padding: 10px 14px; background: var(--card); border-left: 2px solid var(--accent); }
+#derivations summary { color: var(--accent); font-size: 14px; }
+#derivations :is(sub, sup) { line-height: 0; }
+.equation {
+  margin: 14px 0;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  color: var(--heading);
+  font: 18px/1.85 "Cambria Math", "STIX Two Math", var(--serif);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 240px minmax(0, 1fr); height: auto; }
   .canvas { height: 700px; }

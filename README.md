@@ -30,7 +30,7 @@ Or open `index.html` locally in a browser. No build tools or dependencies are ne
 
 ## Editing
 
-All content lives in [`data/impossibilities.json`](data/impossibilities.json):
+The atlas uses [`data/impossibilities.json`](data/impossibilities.json).
 
 - `nodes`: each result has an `id`, a `parent` (a branch or another result), a `status` (`established`, `partial`, `conjectured`, `open`, `claimed`, `refuted`),
   a short map `label`, a full `title`, a `statement`, an optional `unknown`, `sources` (keys into `papers`) and optional `links`
@@ -38,7 +38,21 @@ All content lives in [`data/impossibilities.json`](data/impossibilities.json):
 - `papers`: authors, year, title and URL.
 - `layout`: which branches sit on the left and right of the map.
 
-Then rebuild:
+### Mathematical derivations
+
+Both page collections include the same derivations. Each arrow in
+[`data/derivations.json`](data/derivations.json) runs from a premise to a consequence.
+The builder follows every incoming path back to its starting theorem. For example,
+[no-cloning](nodes/no-cloning.html#derivations) has independent proofs through
+no-broadcasting and information–disturbance. Expand **Derive the premise** to see the earlier steps.
+
+Use [`data/proofs.json`](data/proofs.json) for the mathematics. Key each starting argument by
+its result ID and give it a `scope`. Key each subsequent proof by `from--to` using the IDs
+from the corresponding edge, which supplies its scope and references. Each proof has a
+`title` and `steps`. A string is a paragraph and an array of strings is a block of equations,
+one per line. Use `_{i}` and `^{n}` for subscripts and superscripts. The output works offline.
+
+Rebuild with
 
 ```sh
 python3 build.py
@@ -47,5 +61,5 @@ python3 build.py
 The script validates the data (unknown parents, sources or relations fail the build), computes the layout and regenerates
 `index.html`, `nodes/*.html`, and `no-go-theorems/*.html`. On every push to `main`, the workflow in `.github/workflows/pages.yml` rebuilds the map and deploys it to GitHub Pages.
 
-Statuses summarise the cited literature. They are not re-derivations of the proofs, and each no-go theorem holds only
-under its stated assumptions.
+Statuses summarise the cited literature. Each derivation specifies its assumptions and identifies
+the theorems or lemmas it uses.

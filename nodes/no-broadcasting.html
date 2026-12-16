@@ -11,6 +11,28 @@
 <p class="kicker"><a href="../index.html#no-broadcasting">Impossibility results map</a> · Established</p>
 <h1>Non-commuting mixed states cannot be broadcast</h1><p class="note">Proved, with a source.</p>
 <p>Broadcasting relaxes cloning: each output only needs the right marginal, and correlations between copies are allowed. A set of mixed states can be broadcast exactly when its density matrices commute pairwise.</p>
+<section id="derivations"><h2>Mathematical derivation</h2><article><p class="proof-path"><a href="gpt-no-broadcasting.html#derivations">No-broadcasting in every GPT</a> → No-broadcasting</p><details><summary>Derive the premise · No-broadcasting in every GPT</summary><h3>From fixed points to a classical simplex</h3>
+<p class="scope">Use a compact finite-dimensional state space Ω with all affine effects and a locally tomographic, no-signalling composite. A broadcaster must reproduce each input in both marginals.</p>
+<p>Average a candidate broadcaster with its output swap. Every previously broadcast state is still broadcast. The two marginal maps now coincide, so the states the symmetric map B broadcasts are exactly the fixed points of its marginal T.</p>
+<div class="equation">T = B₁ = B₂,     Γ = {ω ∈ Ω ∣ T(ω) = ω}.</div>
+<p>Average successive powers of T. Compactness gives a convergent subsequence of these affine maps. The telescoping identity below puts the image of its limit P inside Γ. Every average fixes Γ pointwise, so P projects onto Γ.</p>
+<div class="equation">Pₙ = (I + T + ⋯ + T<sup>n−1</sup>) / n,<br>TPₙ − Pₙ = (Tⁿ − I) / n → 0.</div>
+<p>Project both outputs of B onto Γ, using the maximal composite of Γ. The resulting map Q still broadcasts each γ in Γ. If γ is extreme in Γ, conditioning one output on a measurement of the other can only give γ again. Otherwise the marginal would be a nontrivial mixture. All product measurement probabilities therefore factor.</p>
+<div class="equation">Q = (P ⊗ P) ∘ B,     Q(γ) = γ ⊗ γ  for extreme γ.</div>
+<p>By the cloning criterion in Theorem 1 of Barnum et al., states cloned by one map are jointly distinguishable. The distinguishing effects on Γ lift to Ω by composition with P. Applying those effects to a mixture reads off its coefficients, so the vertices are affinely independent and Γ is a simplex.</p>
+<p>Conversely, suppose effects eᵢ distinguish vertices ωⱼ. Measure once and prepare two copies of the vertex identified by the outcome. For any mixture of those vertices, both marginals equal the input.</p>
+<div class="equation">eᵢ(ωⱼ) = δᵢⱼ,     B(ω) = ∑ᵢ eᵢ(ω) ωᵢ ⊗ ωᵢ.</div>
+<p>Taking the broadcast family to be all of Ω gives the universal case. The whole state space must be a simplex with distinguishable vertices.</p>
+<p class="note">References · <a href="https://arxiv.org/abs/0707.0620">Generalized no-broadcasting theorem (2007)</a></p></details><h3>Why broadcastable states commute</h3>
+<p class="scope">Finite-dimensional quantum states and exact broadcasting.</p>
+<p>The general theorem places the family inside the convex hull of jointly distinguishable states σᵢ. A single measurement with effects Eᵢ identifies each vertex with certainty.</p>
+<div class="equation">ρ = ∑ᵢ pᵢ σᵢ,     Tr(Eᵢ σⱼ) = δᵢⱼ.</div>
+<p>Since 0 ≤ Eᵢ ≤ I, expectation one puts the support of σᵢ in the 1-eigenspace of Eᵢ. Expectation zero puts the support of every other σⱼ in its kernel. Thus distinct vertices have orthogonal supports. Any two mixtures ρ and τ commute.</p>
+<div class="equation">σᵢ σⱼ = 0  for i ≠ j,<br>[ρ, τ] = ∑ᵢⱼ pᵢ qⱼ [σᵢ, σⱼ] = 0.</div>
+<p>Conversely, commuting density matrices have a common eigenbasis. Measure in this basis and prepare the observed basis state on each output.</p>
+<div class="equation">B(ρ) = ∑ₖ ⟨k|ρ|k⟩ |kk⟩⟨kk|,<br>Tr₁ B(ρ) = Tr₂ B(ρ) = ∑ₖ ⟨k|ρ|k⟩ |k⟩⟨k| = ρ.</div>
+<p>This one channel works for the entire commuting family, proving both directions.</p>
+<p class="note">References · <a href="https://arxiv.org/abs/0707.0620">Generalized no-broadcasting theorem (2007)</a> · <a href="https://arxiv.org/abs/quant-ph/9511010">Noncommuting mixed states cannot be broadcast (1996)</a></p></article></section>
 <h2>Connections</h2><ul><li>Part of: <a href="operations.html">Forbidden operations</a></li><li>Generalises: <a href="no-cloning.html">An unknown quantum state cannot be copied</a></li><li>Generalised by: <a href="gpt-no-broadcasting.html">A GPT allows universal broadcasting exactly when it is classical</a></li></ul>
 <h2>Research trajectory</h2><p>The mixed-state extension followed the pure-state no-cloning result by asking whether correct local marginals could be produced while allowing correlations. The 1996 theorem identifies commutativity as the dividing line, and later GPT formulations express the same boundary as classical simplex structure.</p><p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p><ol class="trajectory"><li><time>1996</time> — <a href="https://arxiv.org/abs/quant-ph/9511010">Noncommuting mixed states cannot be broadcast</a>. H. Barnum, C. M. Caves, C. A. Fuchs, R. Jozsa, B. Schumacher.</li></ol>
 <p class="note">Compiled 2026-12-02.</p></main>

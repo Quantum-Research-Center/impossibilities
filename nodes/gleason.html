@@ -11,6 +11,16 @@
 <p class="kicker"><a href="../index.html#gleason">Impossibility results map</a> · Established</p>
 <h1>Noncontextual probabilities on projectors must follow the Born rule</h1><p class="note">Proved, with a source.</p>
 <p>In dimension at least 3, every probability assignment on projectors that is additive on orthogonal sets comes from a density matrix via the trace rule. Dispersion-free assignments are therefore impossible.</p>
+<section id="derivations"><h2>Mathematical derivation</h2><article><h3>From a frame function to a density matrix</h3>
+<p class="scope">Let μ be a nonnegative probability assignment on projectors, normalized at the identity and additive on orthogonal projectors. Work in finite real or complex dimension d ≥ 3.</p>
+<p>For a unit vector u, take the probability of the projector onto its ray. Every orthonormal basis resolves the identity, so the resulting function has weight one on every basis.</p>
+<div class="equation">f(u) = μ(|u⟩⟨u|),     ∑ᵢ f(eᵢ) = μ(I) = 1.</div>
+<p>The substantive input is Gleason’s frame-function regularity theorem. It states that a nonnegative frame function in these dimensions is a quadratic form of a self-adjoint operator ρ. The regularity proof is in the cited paper.</p>
+<div class="equation">f(u) = ⟨u|ρ|u⟩.</div>
+<p>Nonnegativity on every unit vector makes ρ positive semidefinite. Summing the quadratic form over any orthonormal basis gives Tr ρ = 1, so ρ is a density matrix.</p>
+<p>Choose an orthonormal basis u₁, …, uᵣ of the range of a projector P. Orthogonal additivity now extends the formula from rays to every projector.</p>
+<div class="equation">μ(P) = ∑<sub>j=1</sub><sup>r</sup> ⟨uⱼ|ρ|uⱼ⟩ = Tr(ρP).</div>
+<p class="note">References · <a href="https://doi.org/10.1512/iumj.1957.6.56050">Measures on the closed subspaces of a Hilbert space (1957)</a></p></article></section>
 <h2>Connections</h2><ul><li>Part of: <a href="realism.html">Hidden variables and realism</a></li><li>See also: <a href="kochen-specker.html">No noncontextual value assignment exists in dimension three or more</a></li></ul>
 <h2>Research trajectory</h2><p>Gleason’s 1957 theorem derived the Born probability rule from additivity over orthogonal projectors, turning a probability representation into a structural result about quantum states. Later reconstructions use related operational assumptions to recover the full quantum formalism; the theorem’s original dimension and measurement assumptions remain important.</p><p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p><ol class="trajectory"><li><time>1957</time> — <a href="https://doi.org/10.1512/iumj.1957.6.56050">Measures on the closed subspaces of a Hilbert space</a>. A. M. Gleason.</li></ol>
 <p class="note">Compiled 2026-12-02.</p></main>
