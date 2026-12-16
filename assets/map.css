@@ -75,6 +75,7 @@ summary { cursor: pointer; font-weight: 600; color: var(--heading); font-size: 1
 .log input[type=file] { width: 100%; font-size: 12px; border: 0; background: none; }
 .directory details { margin: 8px 0 0 6px; }
 .directory ul { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
+.directory ul ul { padding-left: 12px; border-left: 1px solid var(--line-strong); }
 .directory li { margin: 0 0 7px; }
 .directory small { color: var(--muted); }
 

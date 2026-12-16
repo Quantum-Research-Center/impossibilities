@@ -32,7 +32,7 @@ Or open `index.html` locally in a browser. No build tools or dependencies are ne
 
 All content lives in [`data/impossibilities.json`](data/impossibilities.json):
 
-- `nodes`: each has an `id`, a `parent` branch, a `status` (`established`, `partial`, `conjectured`, `open`, `claimed`, `refuted`),
+- `nodes`: each result has an `id`, a `parent` (a branch or another result), a `status` (`established`, `partial`, `conjectured`, `open`, `claimed`, `refuted`),
   a short map `label`, a full `title`, a `statement`, an optional `unknown`, `sources` (keys into `papers`) and optional `links`
   (`depends`, `narrows`, `generalises`, `evades`, `related`).
 - `papers`: authors, year, title and URL.

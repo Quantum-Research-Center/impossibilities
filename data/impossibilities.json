@@ -108,19 +108,13 @@
     },
     {
       "id": "optimal-cloning",
-      "parent": "operations",
+      "parent": "no-cloning",
       "status": "established",
       "label": "Optimal approximate cloning",
       "title": "Universal approximate cloning of a qubit reaches fidelity 5/6 and no more",
       "statement": "No-cloning forbids perfect copies, but an imperfect universal cloner exists. For one qubit to two copies, the optimal state-independent fidelity is 5/6.",
       "sources": [
         "buzek1996"
-      ],
-      "links": [
-        {
-          "to": "no-cloning",
-          "rel": "narrows"
-        }
       ],
       "trajectory": "After exact cloning was ruled out, the 1996 work reframed the task as finding the best state-independent approximation. The qubit fidelity bound became a benchmark for later device-specific and asymmetric cloning schemes; the no-cloning theorem remains the exact limit."
     },

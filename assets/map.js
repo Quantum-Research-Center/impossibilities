@@ -47,6 +47,7 @@
   function renderDetail(id) {
     const n = byId[id];
     const parts = [
+      el('p', {className: 'note'}, el('a', {href: `nodes/${id}.html`, textContent: 'Open as a page'})),
       el('p', {className: 'kicker', textContent: statusName(n)}),
       el('h2', {textContent: n.title}),
       el('p', {textContent: n.statement}),
@@ -85,8 +86,7 @@
       save();
     });
     parts.push(el('label', {htmlFor: 'progress', textContent: 'How far I’ve got'}), prog,
-      el('label', {htmlFor: 'notes', textContent: 'My notes, saved in this browser'}), notes,
-      el('p', {className: 'note'}, el('a', {href: `nodes/${id}.html`, textContent: 'Open as a page'})));
+      el('label', {htmlFor: 'notes', textContent: 'My notes, saved in this browser'}), notes);
     detail.replaceChildren(...parts);
     detail.scrollTop = 0;
   }

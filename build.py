@@ -18,6 +18,7 @@ ROW = 25           # vertical spacing between leaves
 GAP = 34           # extra space between topic groups
 TOPIC_DX = 175     # root -> topic horizontal distance
 LEAF_DX = 345      # root -> leaf horizontal distance
+CHILD_DX = 40      # indent for a result nested under another result
 TEXT_ROOM = 270    # space reserved for leaf labels
 MARGIN_Y = 46
 
@@ -44,17 +45,28 @@ def validate(d):
     assert sorted(placed) == sorted(topics), "layout must list every branch exactly once"
 
 
+def result_children(d):
+    children = {}
+    for n in d["nodes"]:
+        if n.get("kind") != "topic":
+            children.setdefault(n["parent"], []).append(n)
+    return children
+
+
 # ---------------------------------------------------------------- layout
 def layout(d):
-    nodes = d["nodes"]
-    children = {}
-    for n in nodes:
-        if n.get("parent"):
-            children.setdefault(n["parent"], []).append(n["id"])
-    root = next(n["id"] for n in nodes if n.get("kind") == "topic" and not n.get("parent"))
+    root = next(n["id"] for n in d["nodes"] if n.get("kind") == "topic" and not n.get("parent"))
+    children = result_children(d)
+
+    def rows(parent, depth=0):
+        for n in children.get(parent, []):
+            yield n["id"], depth
+            yield from rows(n["id"], depth + 1)
+
+    branches = {t: list(rows(t)) for t in d["layout"]["left"] + d["layout"]["right"]}
 
     def side_height(topics):
-        return sum(len(children.get(t, [])) * ROW for t in topics) + GAP * (len(topics) - 1)
+        return sum(len(branches[t]) * ROW for t in topics) + GAP * (len(topics) - 1)
 
     H = max(side_height(d["layout"]["left"]), side_height(d["layout"]["right"])) + 2 * MARGIN_Y
     W = 2 * (LEAF_DX + TEXT_ROOM + 20)
@@ -65,17 +77,21 @@ def layout(d):
         y = cy - side_height(topics) / 2 + ROW / 2
         for t in topics:
             ys = []
-            for leaf in children.get(t, []):
-                pos[leaf] = (cx + sign * LEAF_DX, y, sign)
+            for node_id, depth in branches[t]:
+                pos[node_id] = (cx + sign * (LEAF_DX + depth * CHILD_DX), y, sign)
                 ys.append(y)
                 y += ROW
             y += GAP
             pos[t] = (cx + sign * TOPIC_DX, sum(ys) / len(ys), sign)
+    assert len(pos) == len(d["nodes"]), "every result must descend from a mapped branch"
     return root, pos, W, H
 
 
 def curve(a, b):
     (x1, y1), (x2, y2) = a, b
+    if abs(x2 - x1) == CHILD_DX:
+        # Leave the parent vertically to keep the line clear of its label.
+        return f"M{x1:.1f} {y1:.1f}Q{x1:.1f} {y2:.1f} {x2:.1f} {y2:.1f}"
     mx = (x1 + x2) / 2
     return f"M{x1:.1f} {y1:.1f}C{mx:.1f} {y1:.1f} {mx:.1f} {y2:.1f} {x2:.1f} {y2:.1f}"
 
@@ -152,18 +168,29 @@ def svg_map(d):
     return "".join(parts)
 
 
-def directory(d):
+def directory(d, *, on_map=True):
+    children = result_children(d)
+    prefix = "nodes/" if on_map else ""
+
+    def listing(parent):
+        rows = []
+        for n in children.get(parent, []):
+            node_id = n["id"]
+            attr = f' data-node="{node_id}"' if on_map else ""
+            rows.append(
+                f'<li><a href="{prefix}{node_id}.html"{attr}>{esc(n["title"])}</a> '
+                f'<small>{esc(d["statuses"][n["status"]][0])}</small>{listing(node_id)}</li>'
+            )
+        return f'<ul>{"".join(rows)}</ul>' if rows else ""
+
     groups = []
-    topics = [n for n in d["nodes"] if n.get("kind") == "topic" and n.get("parent")]
-    order = d["layout"]["right"] + d["layout"]["left"]
-    topics.sort(key=lambda t: order.index(t["id"]))
-    for t in topics:
-        rows = [
-            f'<li><a href="nodes/{n["id"]}.html" data-node="{n["id"]}">{esc(n["title"])}</a> '
-            f'<small>{esc(d["statuses"][n["status"]][0])}</small></li>'
-            for n in d["nodes"] if n.get("parent") == t["id"]
-        ]
-        groups.append(f'<details><summary>{esc(t["title"])}</summary><ul>{"".join(rows)}</ul></details>')
+    by_id = {n["id"]: n for n in d["nodes"]}
+    for topic in d["layout"]["right"] + d["layout"]["left"]:
+        title = esc(by_id[topic]["title"])
+        if on_map:
+            groups.append(f'<details><summary>{title}</summary>{listing(topic)}</details>')
+        else:
+            groups.append(f'<section><h2>{title}</h2>{listing(topic)}</section>')
     return "".join(groups)
 
 
@@ -279,19 +306,6 @@ def node_page(d, n, *, page_dir="", collection_name=None):
 
 def theorem_directory(d):
     """A standalone directory of all mapped results, grouped by atlas branch."""
-    by_id = {n["id"]: n for n in d["nodes"]}
-    topics = [n for n in d["nodes"] if n.get("kind") == "topic" and n.get("parent")]
-    groups = []
-    order = d["layout"]["right"] + d["layout"]["left"]
-    topics.sort(key=lambda t: order.index(t["id"]))
-    for topic in topics:
-        entries = [n for n in d["nodes"] if n.get("parent") == topic["id"]]
-        rows = "".join(
-            f'<li><a href="{n["id"]}.html">{esc(n["title"])}</a> '
-            f'<small>{esc(d["statuses"][n["status"]][0])}</small></li>'
-            for n in entries
-        )
-        groups.append(f'<section><h2>{esc(topic["title"])}</h2><ul>{rows}</ul></section>')
     head = HEAD.format(title=f'No-go theorems — {esc(d["title"])}',
                        desc="Individual pages for the results and open questions in the No-go atlas.",
                        base="../", extra="")
@@ -300,7 +314,7 @@ def theorem_directory(d):
 <p class="kicker"><a href="../index.html">{esc(d["title"])} map</a> · theorem directory</p>
 <h1>No-go theorems and related results</h1>
 <p>Browse {count} individual pages from the atlas, grouped by topic. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
-{''.join(groups)}
+{directory(d, on_map=False)}
 </main>
 {THEME_JS}
 </body></html>
