@@ -3,7 +3,7 @@
 <title>Non-commuting mixed states cannot be broadcast — Impossibility results</title><meta name="description" content="Broadcasting relaxes cloning: each output only needs the right marginal, and correlations between copies are allowed. A set of mixed states can be broadcast exa">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <script>try{const t=localStorage.getItem('imp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="../assets/map.css"></head><body>
+<link rel="stylesheet" href="../assets/map.css"><script defer src="../assets/mathjax/tex-svg.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><a class="brand" href="../index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9" class="b-ring"/><path d="M-6.4-6.4 6.4 6.4" class="b-slash"/></svg><span>No-go atlas</span></a>
 <button id="theme" type="button" aria-label="Toggle colour theme">◐</button></header>
@@ -12,25 +12,25 @@
 <h1>Non-commuting mixed states cannot be broadcast</h1><p class="note">Proved, with a source.</p>
 <p>Broadcasting relaxes cloning: each output only needs the right marginal, and correlations between copies are allowed. A set of mixed states can be broadcast exactly when its density matrices commute pairwise.</p>
 <section id="derivations"><h2>Mathematical derivation</h2><article><p class="proof-path"><a href="gpt-no-broadcasting.html#derivations">No-broadcasting in every GPT</a> → No-broadcasting</p><details><summary>Derive the premise · No-broadcasting in every GPT</summary><h3>From fixed points to a classical simplex</h3>
-<p class="scope">Use a compact finite-dimensional state space Ω with all affine effects and a locally tomographic, no-signalling composite. A broadcaster must reproduce each input in both marginals.</p>
-<p>Average a candidate broadcaster with its output swap. Every previously broadcast state is still broadcast. The two marginal maps now coincide, so the states the symmetric map B broadcasts are exactly the fixed points of its marginal T.</p>
-<div class="equation">T = B₁ = B₂,     Γ = {ω ∈ Ω ∣ T(ω) = ω}.</div>
-<p>Average successive powers of T. Compactness gives a convergent subsequence of these affine maps. The telescoping identity below puts the image of its limit P inside Γ. Every average fixes Γ pointwise, so P projects onto Γ.</p>
-<div class="equation">Pₙ = (I + T + ⋯ + T<sup>n−1</sup>) / n,<br>TPₙ − Pₙ = (Tⁿ − I) / n → 0.</div>
-<p>Project both outputs of B onto Γ, using the maximal composite of Γ. The resulting map Q still broadcasts each γ in Γ. If γ is extreme in Γ, conditioning one output on a measurement of the other can only give γ again. Otherwise the marginal would be a nontrivial mixture. All product measurement probabilities therefore factor.</p>
-<div class="equation">Q = (P ⊗ P) ∘ B,     Q(γ) = γ ⊗ γ  for extreme γ.</div>
-<p>By the cloning criterion in Theorem 1 of Barnum et al., states cloned by one map are jointly distinguishable. The distinguishing effects on Γ lift to Ω by composition with P. Applying those effects to a mixture reads off its coefficients, so the vertices are affinely independent and Γ is a simplex.</p>
-<p>Conversely, suppose effects eᵢ distinguish vertices ωⱼ. Measure once and prepare two copies of the vertex identified by the outcome. For any mixture of those vertices, both marginals equal the input.</p>
-<div class="equation">eᵢ(ωⱼ) = δᵢⱼ,     B(ω) = ∑ᵢ eᵢ(ω) ωᵢ ⊗ ωᵢ.</div>
-<p>Taking the broadcast family to be all of Ω gives the universal case. The whole state space must be a simplex with distinguishable vertices.</p>
+<p class="scope">Use a compact finite-dimensional state space \(\Omega\) with all affine effects and a locally tomographic, no-signalling composite. A broadcaster must reproduce each input in both marginals.</p>
+<p>Average a candidate broadcaster with its output swap. Every previously broadcast state is still broadcast. The two marginal maps now coincide, so the states the symmetric map \(B\) broadcasts are exactly the fixed points of its marginal \(T\).</p>
+<div class="equation">\[T = B_1 = B_2,\qquad \Gamma = \{\omega \in \Omega \mid T(\omega) = \omega\}.\]</div>
+<p>Average successive powers of \(T\). Compactness gives a convergent subsequence of these affine maps. The telescoping identity below puts the image of its limit \(P\) inside \(\Gamma\). Every average fixes \(\Gamma\) pointwise, so \(P\) projects onto \(\Gamma\).</p>
+<div class="equation">\[\begin{aligned}P_n &amp;= \frac{I + T + \cdots + T^{n-1}}{n}, \\[.35em] TP_n - P_n &amp;= \frac{T^n - I}{n} \longrightarrow 0.\end{aligned}\]</div>
+<p>Project both outputs of \(B\) onto \(\Gamma\), using the maximal composite of \(\Gamma\). The resulting map \(Q\) still broadcasts each \(\gamma\) in \(\Gamma\). If \(\gamma\) is extreme in \(\Gamma\), conditioning one output on a measurement of the other can only give \(\gamma\) again. Otherwise the marginal would be a nontrivial mixture. All product measurement probabilities therefore factor.</p>
+<div class="equation">\[\begin{gathered}Q = (P \otimes P) \circ B, \\[.35em] Q(\gamma) = \gamma \otimes \gamma \quad \text{for extreme } \gamma.\end{gathered}\]</div>
+<p>By the cloning criterion in Theorem 1 of Barnum et al., states cloned by one map are jointly distinguishable. The distinguishing effects on \(\Gamma\) lift to \(\Omega\) by composition with \(P\). Applying those effects to a mixture reads off its coefficients, so the vertices are affinely independent and \(\Gamma\) is a simplex.</p>
+<p>Conversely, suppose effects \(e_i\) distinguish vertices \(\omega_j\). Measure once and prepare two copies of the vertex identified by the outcome. For any mixture of those vertices, both marginals equal the input.</p>
+<div class="equation">\[\begin{gathered}e_i(\omega_j) = \delta_{ij}, \\[.35em] B(\omega) = \sum_i e_i(\omega)\,\omega_i \otimes \omega_i.\end{gathered}\]</div>
+<p>Taking the broadcast family to be all of \(\Omega\) gives the universal case. The whole state space must be a simplex with distinguishable vertices.</p>
 <p class="note">References · <a href="https://arxiv.org/abs/0707.0620">Generalized no-broadcasting theorem (2007)</a></p></details><h3>Why broadcastable states commute</h3>
 <p class="scope">Finite-dimensional quantum states and exact broadcasting.</p>
-<p>The general theorem places the family inside the convex hull of jointly distinguishable states σᵢ. A single measurement with effects Eᵢ identifies each vertex with certainty.</p>
-<div class="equation">ρ = ∑ᵢ pᵢ σᵢ,     Tr(Eᵢ σⱼ) = δᵢⱼ.</div>
-<p>Since 0 ≤ Eᵢ ≤ I, expectation one puts the support of σᵢ in the 1-eigenspace of Eᵢ. Expectation zero puts the support of every other σⱼ in its kernel. Thus distinct vertices have orthogonal supports. Any two mixtures ρ and τ commute.</p>
-<div class="equation">σᵢ σⱼ = 0  for i ≠ j,<br>[ρ, τ] = ∑ᵢⱼ pᵢ qⱼ [σᵢ, σⱼ] = 0.</div>
+<p>The general theorem places the family inside the convex hull of jointly distinguishable states \(\sigma_i\). A single measurement with effects \(E_i\) identifies each vertex with certainty.</p>
+<div class="equation">\[\rho = \sum_i p_i \sigma_i,\qquad \operatorname{Tr}(E_i \sigma_j) = \delta_{ij}.\]</div>
+<p>Since \(0 \le E_i \le I\), expectation one puts the support of \(\sigma_i\) in the 1-eigenspace of \(E_i\). Expectation zero puts the support of every other \(\sigma_j\) in its kernel. Thus distinct vertices have orthogonal supports. Any two mixtures \(\rho\) and \(\tau\) commute.</p>
+<div class="equation">\[\begin{gathered}\sigma_i \sigma_j = 0 \quad \text{for } i \ne j, \\[.35em] [\rho,\tau] = \sum_{i,j} p_i q_j [\sigma_i,\sigma_j] = 0.\end{gathered}\]</div>
 <p>Conversely, commuting density matrices have a common eigenbasis. Measure in this basis and prepare the observed basis state on each output.</p>
-<div class="equation">B(ρ) = ∑ₖ ⟨k|ρ|k⟩ |kk⟩⟨kk|,<br>Tr₁ B(ρ) = Tr₂ B(ρ) = ∑ₖ ⟨k|ρ|k⟩ |k⟩⟨k| = ρ.</div>
+<div class="equation">\[\begin{gathered}B(\rho) = \sum_k \langle k|\rho|k\rangle\,|kk\rangle\langle kk|, \\[.35em] \operatorname{Tr}_1 B(\rho) = \operatorname{Tr}_2 B(\rho) = \sum_k \langle k|\rho|k\rangle\,|k\rangle\langle k| = \rho.\end{gathered}\]</div>
 <p>This one channel works for the entire commuting family, proving both directions.</p>
 <p class="note">References · <a href="https://arxiv.org/abs/0707.0620">Generalized no-broadcasting theorem (2007)</a> · <a href="https://arxiv.org/abs/quant-ph/9511010">Noncommuting mixed states cannot be broadcast (1996)</a></p></article></section>
 <h2>Connections</h2><ul><li>Part of: <a href="../nodes/operations.html">Forbidden operations</a></li><li>Generalises: <a href="no-cloning.html">An unknown quantum state cannot be copied</a></li><li>Generalised by: <a href="gpt-no-broadcasting.html">A GPT allows universal broadcasting exactly when it is classical</a></li></ul>

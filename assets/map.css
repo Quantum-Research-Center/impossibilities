@@ -143,16 +143,15 @@ summary { cursor: pointer; font-weight: 600; color: var(--heading); font-size: 1
 #derivations .scope { font-size: 14px; color: var(--ink-soft); }
 #derivations details { padding: 10px 14px; background: var(--card); border-left: 2px solid var(--accent); }
 #derivations summary { color: var(--accent); font-size: 14px; }
-#derivations :is(sub, sup) { line-height: 0; }
 .equation {
   margin: 14px 0;
-  padding: 8px 12px;
+  padding: 14px 12px;
   background: var(--accent-soft);
   color: var(--heading);
-  font: 18px/1.85 "Cambria Math", "STIX Two Math", var(--serif);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-x: auto;
 }
+.equation mjx-container[display="true"] { margin: 0 !important; min-width: max-content; }
 
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 240px minmax(0, 1fr); height: auto; }

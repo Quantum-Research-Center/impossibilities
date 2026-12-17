@@ -3,34 +3,34 @@
 <title>Quantum random access codes cannot compress much — Impossibility results</title><meta name="description" content="Encoding m bits into n qubits so that any single bit can be recovered with probability p needs n ≥ (1 − H(p)) m.">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <script>try{const t=localStorage.getItem('imp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="../assets/map.css"></head><body>
+<link rel="stylesheet" href="../assets/map.css"><script defer src="../assets/mathjax/tex-svg.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><a class="brand" href="../index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9" class="b-ring"/><path d="M-6.4-6.4 6.4 6.4" class="b-slash"/></svg><span>No-go atlas</span></a>
 <button id="theme" type="button" aria-label="Toggle colour theme">◐</button></header>
 <main id="main" tabindex="-1" class="page">
 <p class="kicker"><a href="../index.html#nayak">Impossibility results map</a> · <a href="../no-go-theorems/index.html">theorem directory</a> · Established</p>
 <h1>Quantum random access codes cannot compress much</h1><p class="note">Proved, with a source.</p>
-<p>Encoding m bits into n qubits so that any single bit can be recovered with probability p needs n ≥ (1 − H(p)) m.</p>
+<p>Encoding \(m\) bits into \(n\) qubits so that any single bit can be recovered with probability \(p\) needs \(n \ge (1-H(p))\,m\).</p>
 <section id="derivations"><h2>Mathematical derivation</h2><article><p class="proof-path"><a href="holevo.html#derivations">Holevo bound</a> → Nayak&#x27;s bound</p><details><summary>Derive the premise · Holevo bound</summary><h3>From data processing to accessible information</h3>
-<p class="scope">A sender prepares a d-dimensional state ρ<sub>x</sub> with probability p<sub>x</sub>. A receiver measures that system alone and records Y. All logarithms are base two.</p>
-<p>Write the average state as ρ̄ and let M be the measurement channel. Its outputs on ρ<sub>x</sub> and ρ̄ are the conditional and marginal distributions of Y. Mutual information is an average of classical relative entropies.</p>
-<div class="equation">ρ̄ = ∑<sub>x</sub> p<sub>x</sub> ρ<sub>x</sub>,<br>I(X; Y) = ∑<sub>x</sub> p<sub>x</sub> D(M(ρ<sub>x</sub>) ∥ M(ρ̄)).</div>
-<p>Relative entropy cannot increase under a channel. Apply this data-processing inequality to each term, then expand D(ρ ∥ σ) = Tr[ρ(log₂ρ − log₂σ)].</p>
-<div class="equation">I(X; Y) ≤ ∑<sub>x</sub> p<sub>x</sub> D(ρ<sub>x</sub> ∥ ρ̄)<br>= ∑<sub>x</sub> p<sub>x</sub> Tr(ρ<sub>x</sub> log₂ρ<sub>x</sub>) − Tr(ρ̄ log₂ρ̄)<br>= S(ρ̄) − ∑<sub>x</sub> p<sub>x</sub> S(ρ<sub>x</sub>) = χ.</div>
-<p>Here S is the von Neumann entropy. Each S(ρ<sub>x</sub>) is nonnegative, and the entropy of a d-dimensional state is at most log₂ d. The bound holds for every measurement, hence also for the supremum over measurements.</p>
-<div class="equation">I<sub>acc</sub> ≤ χ ≤ log₂ d = n   for d = 2ⁿ.</div>
+<p class="scope">A sender prepares a \(d\)-dimensional state \(\rho_x\) with probability \(p_x\). A receiver measures that system alone and records \(Y\). All logarithms are base two.</p>
+<p>Write the average state as \(\bar{\rho}\) and let \(M\) be the measurement channel. Its outputs on \(\rho_x\) and \(\bar{\rho}\) are the conditional and marginal distributions of \(Y\). Mutual information is an average of classical relative entropies.</p>
+<div class="equation">\[\begin{gathered}\bar{\rho} = \sum_x p_x \rho_x, \\[.35em] I(X;Y) = \sum_x p_x D\bigl(M(\rho_x) \parallel M(\bar{\rho})\bigr).\end{gathered}\]</div>
+<p>Relative entropy cannot increase under a channel. Apply this data-processing inequality to each term, then expand \(D(\rho \parallel \sigma) = \operatorname{Tr}[\rho(\log_2\rho-\log_2\sigma)]\).</p>
+<div class="equation">\[\begin{aligned}I(X;Y) &amp;\le \sum_x p_x D(\rho_x \parallel \bar{\rho}) \\[.35em] &amp;= \sum_x p_x \operatorname{Tr}(\rho_x \log_2 \rho_x) - \operatorname{Tr}(\bar{\rho}\log_2\bar{\rho}) \\[.35em] &amp;= S(\bar{\rho}) - \sum_x p_x S(\rho_x) = \chi.\end{aligned}\]</div>
+<p>Here \(S\) is the von Neumann entropy. Each \(S(\rho_x)\) is nonnegative, and the entropy of a \(d\)-dimensional state is at most \(\log_2 d\). The bound holds for every measurement, hence also for the supremum over measurements.</p>
+<div class="equation">\[I_{\mathrm{acc}} \le \chi \le \log_2 d = n \quad \text{for } d = 2^n.\]</div>
 <p class="note">References · <a href="https://www.mathnet.ru/eng/ppi903">Bounds for the quantity of information transmitted by a quantum communication channel (1973)</a></p></details><h3>Adding the cost of each recoverable bit</h3>
-<p class="scope">Encode m independent uniform bits into n qubits without shared entanglement. Each bit must be recoverable with probability at least p ≥ ½ for every input.</p>
-<p>Write ρ<sub>u</sub> for the average code state over strings beginning with prefix u. Conditional on u, the next bit B is uniform. Let Y be its decoder output. Binary Fano gives a lower bound on the information in Y, with h₂ the binary entropy.</p>
-<div class="equation">h₂(p) = −p log₂ p − (1 − p) log₂(1 − p),<br>ρ<sub>u</sub> = (ρ<sub>u0</sub> + ρ<sub>u1</sub>)/2,     I(B; Y | u) ≥ 1 − h₂(p).</div>
+<p class="scope">Encode \(m\) independent uniform bits into \(n\) qubits without shared entanglement. Each bit must be recoverable with probability at least \(p \ge \tfrac{1}{2}\) for every input.</p>
+<p>Write \(\rho_u\) for the average code state over strings beginning with prefix \(u\). Conditional on \(u\), the next bit \(B\) is uniform. Let \(Y\) be its decoder output. Binary Fano gives a lower bound on the information in \(Y\), with \(h_2\) the binary entropy.</p>
+<div class="equation">\[\begin{gathered}h_2(p) = -p\log_2 p - (1-p)\log_2(1-p), \\[.35em] \rho_u = \frac{\rho_{u0} + \rho_{u1}}{2},\qquad I(B;Y\mid u) \ge 1-h_2(p).\end{gathered}\]</div>
 <p>Apply the Holevo bound to the two equally likely conditional states. The entropy gap at every prefix must cover that information.</p>
-<div class="equation">S(ρ<sub>u</sub>) − [S(ρ<sub>u0</sub>) + S(ρ<sub>u1</sub>)]/2 ≥ 1 − h₂(p).</div>
-<p>Let Aₖ be the mean entropy over prefixes of length k. Averaging the preceding inequality gives a difference between adjacent levels.</p>
-<div class="equation">Aₖ = 2<sup>−k</sup> ∑<sub>|u|=k</sub> S(ρ<sub>u</sub>),     Aₖ − A<sub>k+1</sub> ≥ 1 − h₂(p).</div>
-<p>Sum from k = 0 through m − 1. The intermediate terms cancel. The initial entropy is at most n bits and the final mean entropy is nonnegative.</p>
-<div class="equation">n ≥ A₀ − Aₘ ≥ m[1 − h₂(p)].</div>
+<div class="equation">\[S(\rho_u) - \frac{S(\rho_{u0}) + S(\rho_{u1})}{2} \ge 1-h_2(p).\]</div>
+<p>Let \(A_k\) be the mean entropy over prefixes of length \(k\). Averaging the preceding inequality gives a difference between adjacent levels.</p>
+<div class="equation">\[\begin{gathered}A_k = 2^{-k} \sum_{|u|=k} S(\rho_u), \\[.35em] A_k - A_{k+1} \ge 1-h_2(p).\end{gathered}\]</div>
+<p>Sum from \(k=0\) through \(m-1\). The intermediate terms cancel. The initial entropy is at most \(n\) bits and the final mean entropy is nonnegative.</p>
+<div class="equation">\[n \ge A_0 - A_m \ge m[1-h_2(p)].\]</div>
 <p class="note">References · <a href="https://arxiv.org/abs/quant-ph/9904093">Optimal lower bounds for quantum automata and random access codes (1999)</a> · <a href="https://www.mathnet.ru/eng/ppi903">Bounds for the quantity of information transmitted by a quantum communication channel (1973)</a></p></article></section>
-<h2>Connections</h2><ul><li>Part of: <a href="../nodes/information.html">Communication and channels</a></li><li>Sharpens: <a href="holevo.html">n qubits carry at most n bits of accessible classical information</a></li></ul>
+<h2>Connections</h2><ul><li>Part of: <a href="../nodes/information.html">Communication and channels</a></li><li>Sharpens: <a href="holevo.html">\(n\) qubits carry at most \(n\) bits of accessible classical information</a></li></ul>
 <h2>Research trajectory</h2><p>Nayak’s 1999 lower bound sharpened Holevo-style information limits for quantum random-access codes, relating encoding length to the probability of recovering any selected bit. It became a standard tool for quantum communication lower bounds and reductions in computational complexity.</p><p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p><ol class="trajectory"><li><time>1999</time> — <a href="https://arxiv.org/abs/quant-ph/9904093">Optimal lower bounds for quantum automata and random access codes</a>. A. Nayak.</li></ol>
 <p class="note">Compiled 2026-12-02.</p></main>
 <script>document.getElementById('theme').addEventListener('click',()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('imp-theme',r.dataset.theme)}catch(e){}});</script>

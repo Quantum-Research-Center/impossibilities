@@ -59,7 +59,7 @@
     {
       "from": "holevo",
       "to": "nayak",
-      "scope": "Encode m independent uniform bits into n qubits without shared entanglement. Each bit must be recoverable with probability at least p ≥ ½ for every input.",
+      "scope": "Encode \\(m\\) independent uniform bits into \\(n\\) qubits without shared entanglement. Each bit must be recoverable with probability at least \\(p \\ge \\tfrac{1}{2}\\) for every input.",
       "steps": [
         "Fix any prefix of the input string. The next bit is uniform, and its decoder still succeeds with probability at least p. The binary error bound gives at least 1 − H₂(p) bits of mutual information, where H₂ is binary entropy.",
         "By Holevo’s bound, the entropy of the average code state for this prefix exceeds the mean entropy for its two extensions by at least 1 − H₂(p).",
@@ -70,7 +70,7 @@
     {
       "from": "no-hiding",
       "to": "no-masking",
-      "scope": "An isometry encodes an arbitrary pure qubit into two systems A and B. No other environment is discarded.",
+      "scope": "An isometry encodes an arbitrary pure qubit into two systems \\(A\\) and \\(B\\). No other environment is discarded.",
       "steps": [
         "A universal masker would give the same reduced state on A for every input, and likewise on B.",
         "Since A contains no input information, no-hiding puts the entire recoverable input in its complement. Here that complement is B alone.",

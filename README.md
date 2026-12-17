@@ -25,7 +25,7 @@ Or open `index.html` locally in a browser. No build tools or dependencies are ne
 - Click a node, or use **Find a node**, to see its statement, what is still unknown, its connections and its sources.
 - **Show → Only the frontier** keeps only partial, conjectured, open and claimed nodes.
 - Track your own progress and notes per node. They are stored only in your browser; use **Save or restore my notes** to export a Markdown research log or a JSON backup.
-- Every node also has a plain page in `nodes/`, which works without JavaScript.
+- Every node has a page in `nodes/`. With JavaScript disabled, formulas remain readable as TeX source.
 - Browse the same results as a grouped collection in [`no-go-theorems/`](no-go-theorems/index.html), with one page per result.
 
 ## Editing
@@ -37,6 +37,8 @@ The atlas uses [`data/impossibilities.json`](data/impossibilities.json).
   (`depends`, `narrows`, `generalises`, `evades`, `related`).
 - `papers`: authors, year, title and URL.
 - `layout`: which branches sit on the left and right of the map.
+- `notation` maps plain text in each node to TeX for the individual pages and theorem directory.
+  The map keeps its plain-text labels and search terms.
 
 ### Mathematical derivations
 
@@ -50,7 +52,13 @@ Use [`data/proofs.json`](data/proofs.json) for the mathematics. Key each startin
 its result ID and give it a `scope`. Key each subsequent proof by `from--to` using the IDs
 from the corresponding edge, which supplies its scope and references. Each proof has a
 `title` and `steps`. A string is a paragraph and an array of strings is a block of equations,
-one per line. Use `_{i}` and `^{n}` for subscripts and superscripts. The output works offline.
+one per line. Write inline math as `\\(x_i\\)` in JSON. For a display, use an array such as
+`["x = \\frac{1}{2}"]`. The builder supplies the display delimiters and aligns multi-line
+equations at `&` when present. Double backslashes in JSON represent a single TeX backslash.
+
+Pages with formulas load MathJax 3.2.2 from `assets/mathjax/tex-svg.js` for offline typesetting.
+This is the unmodified `es5/tex-svg.js` bundle from the `mathjax` npm package, distributed under
+the [Apache 2.0 license](assets/mathjax/LICENSE).
 
 Rebuild with
 

@@ -179,8 +179,9 @@ def directory(d, *, on_map=True):
         for n in children.get(parent, []):
             node_id = n["id"]
             attr = f' data-node="{node_id}"' if on_map else ""
+            title = esc(n["title"]) if on_map else page_text(d, n["id"], n["title"])
             rows.append(
-                f'<li><a href="{prefix}{node_id}.html"{attr}>{esc(n["title"])}</a> '
+                f'<li><a href="{prefix}{node_id}.html"{attr}>{title}</a> '
                 f'<small>{esc(d["statuses"][n["status"]][0])}</small>{listing(node_id)}</li>'
             )
         return f'<ul>{"".join(rows)}</ul>' if rows else ""
@@ -268,12 +269,29 @@ def connections(d, node_id):
     return rows
 
 
-def math_text(text):
-    """Allow subscripts and superscripts in otherwise plain, escaped text."""
-    def script(match):
-        tag = "sub" if match[1] == "_" else "sup"
-        return f"<{tag}>{match[2]}</{tag}>"
-    return re.sub(r"([_^])\{([^{}]+)\}", script, esc(text))
+def page_text(d, node_id, text):
+    """Typeset shared atlas text without putting TeX into map labels or search."""
+    notation = d.get("notation", {}).get(node_id)
+    if notation:
+        symbols = sorted(notation, key=len, reverse=True)
+        pattern = r"(?<!\w)(?:" + "|".join(map(re.escape, symbols)) + r")(?!\w)"
+        text = re.sub(pattern, lambda m: r"\(" + notation[m[0]] + r"\)", text)
+    return esc(text)
+
+
+def with_mathjax(page):
+    if r"\(" not in page and r"\[" not in page:
+        return page
+    script = '<script defer src="../assets/mathjax/tex-svg.js"></script>'
+    return page.replace("</head>", script + "</head>", 1)
+
+
+def equation(lines):
+    tex = r" \\[.35em] ".join(lines)
+    if len(lines) > 1:
+        env = "aligned" if "&" in tex else "gathered"
+        tex = rf"\begin{{{env}}}{tex}\end{{{env}}}"
+    return rf'<div class="equation">\[{esc(tex)}\]</div>'
 
 
 def proof_sections(d, graph, proofs):
@@ -299,14 +317,13 @@ def proof_sections(d, graph, proofs):
     def argument(key, sources, scope):
         proof = proofs[key]
         assert scope.strip() and proof["steps"] and sources, f"incomplete derivation {key}"
-        parts = [f'<h3>{esc(proof["title"])}</h3>', f'<p class="scope">{math_text(scope)}</p>']
+        parts = [f'<h3>{esc(proof["title"])}</h3>', f'<p class="scope">{esc(scope)}</p>']
         for step in proof["steps"]:
             if isinstance(step, str):
-                parts.append(f'<p>{math_text(step)}</p>')
+                parts.append(f'<p>{esc(step)}</p>')
             else:
                 assert isinstance(step, list) and step, f"empty equation block in {key}"
-                lines = "<br>".join(math_text(line) for line in step)
-                parts.append(f'<div class="equation">{lines}</div>')
+                parts.append(equation(step))
         refs = [f'<a href="{esc(p["url"])}">{esc(p["title"])} ({p["year"]})</a>'
                 for p in (d["papers"][s] for s in sources)]
         parts.append(f'<p class="note">References · {" · ".join(refs)}</p>')
@@ -344,37 +361,37 @@ def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
     topic = n.get("kind") == "topic"
     status = "Branch" if topic else d["statuses"][n["status"]][0]
     status_note = "" if topic else f'<p class="note">{esc(d["statuses"][n["status"]][1])}</p>'
-    unknown = f'<h2>Still unknown</h2><p class="unknown">{esc(n["unknown"])}</p>' if n.get("unknown") else ""
+    unknown = f'<h2>Still unknown</h2><p class="unknown">{page_text(d, n["id"], n["unknown"])}</p>' if n.get("unknown") else ""
     conns = "".join(
         f'<li>{esc(word)}: <a href="{("../nodes/" if collection_name and by_id[to].get("kind") == "topic" else page_dir)}{to}.html">'
-        f'{esc(by_id[to]["title"])}</a></li>'
+        f'{page_text(d, to, by_id[to]["title"])}</a></li>'
                     for word, to in connections(d, n["id"]))
     trajectory = ""
     if n.get("trajectory"):
         milestones = sorted((d["papers"][s] for s in n.get("sources", [])), key=lambda p: p["year"])
         timeline = "".join(
-            f'<li><time>{paper["year"]}</time> — <a href="{esc(paper["url"])}">{esc(paper["title"])}</a>. '
+            f'<li><time>{paper["year"]}</time> — <a href="{esc(paper["url"])}">{page_text(d, n["id"], paper["title"])}</a>. '
             f'{esc(paper["authors"].rstrip("."))}.</li>' for paper in milestones)
-        trajectory = (f'<h2>Research trajectory</h2><p>{esc(n["trajectory"])}</p>'
+        trajectory = (f'<h2>Research trajectory</h2><p>{page_text(d, n["id"], n["trajectory"])}</p>'
                       f'<p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p>'
                       f'<ol class="trajectory">{timeline}</ol>')
     srcs = "".join(
-        f'<li><a href="{esc(d["papers"][s]["url"])}">{esc(d["papers"][s]["title"])}</a>. '
+        f'<li><a href="{esc(d["papers"][s]["url"])}">{page_text(d, n["id"], d["papers"][s]["title"])}</a>. '
         f'{esc(d["papers"][s]["authors"])}, {d["papers"][s]["year"]}.</li>' for s in n.get("sources", []))
     sources = f'<h2>Sources</h2><ul>{srcs}</ul>' if not n.get("trajectory") else ""
     crumb = f' · <a href="../no-go-theorems/index.html">{esc(collection_name)}</a>' if collection_name else ""
     head = HEAD.format(title=f'{esc(n["title"])} — {esc(d["title"])}', desc=esc(n["statement"][:160]),
                        base="../", extra="")
-    return f"""{head}<main id="main" tabindex="-1" class="page">
+    return with_mathjax(f"""{head}<main id="main" tabindex="-1" class="page">
 <p class="kicker"><a href="../index.html#{n["id"]}">{esc(d["title"])} map</a>{crumb} · {esc(status)}</p>
-<h1>{esc(n["title"])}</h1>{status_note}
-<p>{esc(n["statement"])}</p>{unknown}
+<h1>{page_text(d, n["id"], n["title"])}</h1>{status_note}
+<p>{page_text(d, n["id"], n["statement"])}</p>{unknown}
 {derivation}<h2>Connections</h2><ul>{conns}</ul>
 {trajectory}{sources}
 <p class="note">Compiled {esc(d["checked"])}.</p></main>
 {THEME_JS}
 </body></html>
-"""
+""")
 
 
 def theorem_directory(d):
@@ -383,7 +400,7 @@ def theorem_directory(d):
                        desc="Individual pages for the results and open questions in the No-go atlas.",
                        base="../", extra="")
     count = sum(1 for n in d["nodes"] if n.get("kind") != "topic")
-    return f"""{head}<main id="main" tabindex="-1" class="page">
+    return with_mathjax(f"""{head}<main id="main" tabindex="-1" class="page">
 <p class="kicker"><a href="../index.html">{esc(d["title"])} map</a> · theorem directory</p>
 <h1>No-go theorems and related results</h1>
 <p>Browse {count} individual pages from the atlas, grouped by topic. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
@@ -391,7 +408,7 @@ def theorem_directory(d):
 </main>
 {THEME_JS}
 </body></html>
-"""
+""")
 
 
 def main():

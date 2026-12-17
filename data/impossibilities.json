@@ -70,6 +70,26 @@
       "physics"
     ]
   },
+  "notation": {
+    "no-cloning": {"|ψ⟩|0⟩": "|\\psi\\rangle|0\\rangle", "|ψ⟩|ψ⟩": "|\\psi\\rangle|\\psi\\rangle", "ψ": "\\psi"},
+    "optimal-cloning": {"5/6": "\\tfrac{5}{6}"},
+    "universal-not": {"2/3": "\\tfrac{2}{3}"},
+    "realism": {"ψ": "\\psi"},
+    "bell": {"|S| ≤ 2": "|S| \\le 2"},
+    "tsirelson-bound": {"2√2": "2\\sqrt{2}"},
+    "pbr": {"ψ": "\\psi"},
+    "strong-coin-flipping": {"1/√2 − 1/2 ≈ 0.207": "\\frac{1}{\\sqrt{2}}-\\frac{1}{2}\\approx 0.207", "1/√2 − 1/2": "\\frac{1}{\\sqrt{2}}-\\frac{1}{2}"},
+    "bbbv": {"Ω(√N)": "\\Omega(\\sqrt{N})", "√N": "\\sqrt{N}", "N": "N"},
+    "bravyi-konig": {"D": "D"},
+    "tsirelson-problem": {"MIP* = RE": "\\mathrm{MIP}^{*} = \\mathrm{RE}", "MIP*=RE": "\\mathrm{MIP}^{*} = \\mathrm{RE}"},
+    "holevo": {"n": "n"},
+    "nayak": {"n ≥ (1 − H(p)) m": "n \\ge (1-H(p))\\,m", "m": "m", "n": "n", "p": "p"},
+    "noisy-metrology": {"1/N": "1/N", "1/√N": "1/\\sqrt{N}"},
+    "comm-complexity": {"(3+√6)/6 ≈ 0.908": "\\frac{3+\\sqrt{6}}{6}\\approx 0.908"},
+    "info-causality": {"m": "m", "2√2": "2\\sqrt{2}"},
+    "almost-quantum": {"1+AB": "1+AB"},
+    "higher-order": {"k": "k"}
+  },
   "nodes": [
     {
       "id": "impossibilities",

@@ -1,138 +1,138 @@
 {
   "gpt-no-broadcasting": {
     "title": "From fixed points to a classical simplex",
-    "scope": "Use a compact finite-dimensional state space Ω with all affine effects and a locally tomographic, no-signalling composite. A broadcaster must reproduce each input in both marginals.",
+    "scope": "Use a compact finite-dimensional state space \\(\\Omega\\) with all affine effects and a locally tomographic, no-signalling composite. A broadcaster must reproduce each input in both marginals.",
     "steps": [
-      "Average a candidate broadcaster with its output swap. Every previously broadcast state is still broadcast. The two marginal maps now coincide, so the states the symmetric map B broadcasts are exactly the fixed points of its marginal T.",
-      ["T = B₁ = B₂,     Γ = {ω ∈ Ω ∣ T(ω) = ω}."],
-      "Average successive powers of T. Compactness gives a convergent subsequence of these affine maps. The telescoping identity below puts the image of its limit P inside Γ. Every average fixes Γ pointwise, so P projects onto Γ.",
-      ["Pₙ = (I + T + ⋯ + T^{n−1}) / n,", "TPₙ − Pₙ = (Tⁿ − I) / n → 0."],
-      "Project both outputs of B onto Γ, using the maximal composite of Γ. The resulting map Q still broadcasts each γ in Γ. If γ is extreme in Γ, conditioning one output on a measurement of the other can only give γ again. Otherwise the marginal would be a nontrivial mixture. All product measurement probabilities therefore factor.",
-      ["Q = (P ⊗ P) ∘ B,     Q(γ) = γ ⊗ γ  for extreme γ."],
-      "By the cloning criterion in Theorem 1 of Barnum et al., states cloned by one map are jointly distinguishable. The distinguishing effects on Γ lift to Ω by composition with P. Applying those effects to a mixture reads off its coefficients, so the vertices are affinely independent and Γ is a simplex.",
-      "Conversely, suppose effects eᵢ distinguish vertices ωⱼ. Measure once and prepare two copies of the vertex identified by the outcome. For any mixture of those vertices, both marginals equal the input.",
-      ["eᵢ(ωⱼ) = δᵢⱼ,     B(ω) = ∑ᵢ eᵢ(ω) ωᵢ ⊗ ωᵢ."],
-      "Taking the broadcast family to be all of Ω gives the universal case. The whole state space must be a simplex with distinguishable vertices."
+      "Average a candidate broadcaster with its output swap. Every previously broadcast state is still broadcast. The two marginal maps now coincide, so the states the symmetric map \\(B\\) broadcasts are exactly the fixed points of its marginal \\(T\\).",
+      ["T = B_1 = B_2,\\qquad \\Gamma = \\{\\omega \\in \\Omega \\mid T(\\omega) = \\omega\\}."],
+      "Average successive powers of \\(T\\). Compactness gives a convergent subsequence of these affine maps. The telescoping identity below puts the image of its limit \\(P\\) inside \\(\\Gamma\\). Every average fixes \\(\\Gamma\\) pointwise, so \\(P\\) projects onto \\(\\Gamma\\).",
+      ["P_n &= \\frac{I + T + \\cdots + T^{n-1}}{n},", "TP_n - P_n &= \\frac{T^n - I}{n} \\longrightarrow 0."],
+      "Project both outputs of \\(B\\) onto \\(\\Gamma\\), using the maximal composite of \\(\\Gamma\\). The resulting map \\(Q\\) still broadcasts each \\(\\gamma\\) in \\(\\Gamma\\). If \\(\\gamma\\) is extreme in \\(\\Gamma\\), conditioning one output on a measurement of the other can only give \\(\\gamma\\) again. Otherwise the marginal would be a nontrivial mixture. All product measurement probabilities therefore factor.",
+      ["Q = (P \\otimes P) \\circ B,", "Q(\\gamma) = \\gamma \\otimes \\gamma \\quad \\text{for extreme } \\gamma."],
+      "By the cloning criterion in Theorem 1 of Barnum et al., states cloned by one map are jointly distinguishable. The distinguishing effects on \\(\\Gamma\\) lift to \\(\\Omega\\) by composition with \\(P\\). Applying those effects to a mixture reads off its coefficients, so the vertices are affinely independent and \\(\\Gamma\\) is a simplex.",
+      "Conversely, suppose effects \\(e_i\\) distinguish vertices \\(\\omega_j\\). Measure once and prepare two copies of the vertex identified by the outcome. For any mixture of those vertices, both marginals equal the input.",
+      ["e_i(\\omega_j) = \\delta_{ij},", "B(\\omega) = \\sum_i e_i(\\omega)\\,\\omega_i \\otimes \\omega_i."],
+      "Taking the broadcast family to be all of \\(\\Omega\\) gives the universal case. The whole state space must be a simplex with distinguishable vertices."
     ]
   },
   "holevo": {
     "title": "From data processing to accessible information",
-    "scope": "A sender prepares a d-dimensional state ρ_{x} with probability p_{x}. A receiver measures that system alone and records Y. All logarithms are base two.",
+    "scope": "A sender prepares a \\(d\\)-dimensional state \\(\\rho_x\\) with probability \\(p_x\\). A receiver measures that system alone and records \\(Y\\). All logarithms are base two.",
     "steps": [
-      "Write the average state as ρ̄ and let M be the measurement channel. Its outputs on ρ_{x} and ρ̄ are the conditional and marginal distributions of Y. Mutual information is an average of classical relative entropies.",
-      ["ρ̄ = ∑_{x} p_{x} ρ_{x},", "I(X; Y) = ∑_{x} p_{x} D(M(ρ_{x}) ∥ M(ρ̄))."],
-      "Relative entropy cannot increase under a channel. Apply this data-processing inequality to each term, then expand D(ρ ∥ σ) = Tr[ρ(log₂ρ − log₂σ)].",
-      ["I(X; Y) ≤ ∑_{x} p_{x} D(ρ_{x} ∥ ρ̄)", "= ∑_{x} p_{x} Tr(ρ_{x} log₂ρ_{x}) − Tr(ρ̄ log₂ρ̄)", "= S(ρ̄) − ∑_{x} p_{x} S(ρ_{x}) = χ."],
-      "Here S is the von Neumann entropy. Each S(ρ_{x}) is nonnegative, and the entropy of a d-dimensional state is at most log₂ d. The bound holds for every measurement, hence also for the supremum over measurements.",
-      ["I_{acc} ≤ χ ≤ log₂ d = n   for d = 2ⁿ."]
+      "Write the average state as \\(\\bar{\\rho}\\) and let \\(M\\) be the measurement channel. Its outputs on \\(\\rho_x\\) and \\(\\bar{\\rho}\\) are the conditional and marginal distributions of \\(Y\\). Mutual information is an average of classical relative entropies.",
+      ["\\bar{\\rho} = \\sum_x p_x \\rho_x,", "I(X;Y) = \\sum_x p_x D\\bigl(M(\\rho_x) \\parallel M(\\bar{\\rho})\\bigr)."],
+      "Relative entropy cannot increase under a channel. Apply this data-processing inequality to each term, then expand \\(D(\\rho \\parallel \\sigma) = \\operatorname{Tr}[\\rho(\\log_2\\rho-\\log_2\\sigma)]\\).",
+      ["I(X;Y) &\\le \\sum_x p_x D(\\rho_x \\parallel \\bar{\\rho})", "&= \\sum_x p_x \\operatorname{Tr}(\\rho_x \\log_2 \\rho_x) - \\operatorname{Tr}(\\bar{\\rho}\\log_2\\bar{\\rho})", "&= S(\\bar{\\rho}) - \\sum_x p_x S(\\rho_x) = \\chi."],
+      "Here \\(S\\) is the von Neumann entropy. Each \\(S(\\rho_x)\\) is nonnegative, and the entropy of a \\(d\\)-dimensional state is at most \\(\\log_2 d\\). The bound holds for every measurement, hence also for the supremum over measurements.",
+      ["I_{\\mathrm{acc}} \\le \\chi \\le \\log_2 d = n \\quad \\text{for } d = 2^n."]
     ]
   },
   "no-hiding": {
     "title": "Recovering the input from the complementary system",
-    "scope": "An isometry V maps a finite-dimensional input to A ⊗ B. For every pure input, the reduced state on A is the same density matrix σ. B contains the entire remaining system.",
+    "scope": "An isometry \\(V\\) maps a finite-dimensional input to \\(A \\otimes B\\). For every pure input, the reduced state on \\(A\\) is the same density matrix \\(\\sigma\\). \\(B\\) contains the entire remaining system.",
     "steps": [
-      "Choose an input basis |i⟩. The reduced channel on A is constant on normalized states. Linearity, applied to superpositions with relative phases 1 and i, makes it zero on off-diagonal matrix units.",
-      ["Tr_{B}(V |i⟩⟨j| V†) = δᵢⱼ σ."],
-      "Diagonalize σ on its support, with eigenvectors |k⟩ and positive eigenvalues λₖ. Expand each encoded basis vector in that same basis of A.",
-      ["V|i⟩ = ∑ₖ √λₖ |k⟩_{A} ⊗ |b_{ki}⟩_{B}."],
-      "Comparing matrix elements of the partial trace with the first equation gives an orthonormal family in B. A decoder on its span can therefore separate the two indices into different registers.",
-      ["⟨b_{ℓj}|b_{ki}⟩ = δ_{kℓ} δᵢⱼ,", "U|b_{ki}⟩ = |k⟩_{R} ⊗ |i⟩_{C}."],
+      "Choose an input basis \\(|i\\rangle\\). The reduced channel on \\(A\\) is constant on normalized states. Linearity, applied to superpositions with relative phases \\(1\\) and \\(i\\), makes it zero on off-diagonal matrix units.",
+      ["\\operatorname{Tr}_B\\!\\left(V |i\\rangle\\langle j| V^\\dagger\\right) = \\delta_{ij}\\,\\sigma."],
+      "Diagonalize \\(\\sigma\\) on its support, with eigenvectors \\(|k\\rangle\\) and positive eigenvalues \\(\\lambda_k\\). Expand each encoded basis vector in that same basis of \\(A\\).",
+      ["V|i\\rangle = \\sum_k \\sqrt{\\lambda_k}\\,|k\\rangle_A \\otimes |b_{ki}\\rangle_B."],
+      "Comparing matrix elements of the partial trace with the first equation gives an orthonormal family in \\(B\\). A decoder on its span can therefore separate the two indices into different registers.",
+      ["\\langle b_{\\ell j} | b_{ki}\\rangle &= \\delta_{k\\ell}\\delta_{ij},", "U|b_{ki}\\rangle &= |k\\rangle_R \\otimes |i\\rangle_C."],
       "By linearity the decoder works on every superposition, preserving its phases.",
-      ["(I ⊗ U)V|ψ⟩ = (∑ₖ √λₖ |k⟩_{A}|k⟩_{R}) ⊗ |ψ⟩_{C}."],
-      "Discarding R leaves the original state in C. The decoder used B alone."
+      ["(I \\otimes U)V|\\psi\\rangle = \\left(\\sum_k \\sqrt{\\lambda_k}\\,|k\\rangle_A |k\\rangle_R\\right) \\otimes |\\psi\\rangle_C."],
+      "Discarding \\(R\\) leaves the original state in \\(C\\). The decoder used \\(B\\) alone."
     ]
   },
   "gleason": {
     "title": "From a frame function to a density matrix",
-    "scope": "Let μ be a nonnegative probability assignment on projectors, normalized at the identity and additive on orthogonal projectors. Work in finite real or complex dimension d ≥ 3.",
+    "scope": "Let \\(\\mu\\) be a nonnegative probability assignment on projectors, normalized at the identity and additive on orthogonal projectors. Work in finite real or complex dimension \\(d \\ge 3\\).",
     "steps": [
-      "For a unit vector u, take the probability of the projector onto its ray. Every orthonormal basis resolves the identity, so the resulting function has weight one on every basis.",
-      ["f(u) = μ(|u⟩⟨u|),     ∑ᵢ f(eᵢ) = μ(I) = 1."],
-      "The substantive input is Gleason’s frame-function regularity theorem. It states that a nonnegative frame function in these dimensions is a quadratic form of a self-adjoint operator ρ. The regularity proof is in the cited paper.",
-      ["f(u) = ⟨u|ρ|u⟩."],
-      "Nonnegativity on every unit vector makes ρ positive semidefinite. Summing the quadratic form over any orthonormal basis gives Tr ρ = 1, so ρ is a density matrix.",
-      "Choose an orthonormal basis u₁, …, uᵣ of the range of a projector P. Orthogonal additivity now extends the formula from rays to every projector.",
-      ["μ(P) = ∑_{j=1}^{r} ⟨uⱼ|ρ|uⱼ⟩ = Tr(ρP)."]
+      "For a unit vector \\(u\\), take the probability of the projector onto its ray. Every orthonormal basis resolves the identity, so the resulting function has weight one on every basis.",
+      ["f(u) = \\mu(|u\\rangle\\langle u|),\\qquad \\sum_i f(e_i) = \\mu(I) = 1."],
+      "The substantive input is Gleason’s frame-function regularity theorem. It states that a nonnegative frame function in these dimensions is a quadratic form of a self-adjoint operator \\(\\rho\\). The regularity proof is in the cited paper.",
+      ["f(u) = \\langle u|\\rho|u\\rangle."],
+      "Nonnegativity on every unit vector makes \\(\\rho\\) positive semidefinite. Summing the quadratic form over any orthonormal basis gives \\(\\operatorname{Tr}\\rho = 1\\), so \\(\\rho\\) is a density matrix.",
+      "Choose an orthonormal basis \\(u_1,\\ldots,u_r\\) of the range of a projector \\(P\\). Orthogonal additivity now extends the formula from rays to every projector.",
+      ["\\mu(P) = \\sum_{j=1}^r \\langle u_j|\\rho|u_j\\rangle = \\operatorname{Tr}(\\rho P)."]
     ]
   },
   "gpt-no-broadcasting--no-broadcasting": {
     "title": "Why broadcastable states commute",
     "steps": [
-      "The general theorem places the family inside the convex hull of jointly distinguishable states σᵢ. A single measurement with effects Eᵢ identifies each vertex with certainty.",
-      ["ρ = ∑ᵢ pᵢ σᵢ,     Tr(Eᵢ σⱼ) = δᵢⱼ."],
-      "Since 0 ≤ Eᵢ ≤ I, expectation one puts the support of σᵢ in the 1-eigenspace of Eᵢ. Expectation zero puts the support of every other σⱼ in its kernel. Thus distinct vertices have orthogonal supports. Any two mixtures ρ and τ commute.",
-      ["σᵢ σⱼ = 0  for i ≠ j,", "[ρ, τ] = ∑ᵢⱼ pᵢ qⱼ [σᵢ, σⱼ] = 0."],
+      "The general theorem places the family inside the convex hull of jointly distinguishable states \\(\\sigma_i\\). A single measurement with effects \\(E_i\\) identifies each vertex with certainty.",
+      ["\\rho = \\sum_i p_i \\sigma_i,\\qquad \\operatorname{Tr}(E_i \\sigma_j) = \\delta_{ij}."],
+      "Since \\(0 \\le E_i \\le I\\), expectation one puts the support of \\(\\sigma_i\\) in the 1-eigenspace of \\(E_i\\). Expectation zero puts the support of every other \\(\\sigma_j\\) in its kernel. Thus distinct vertices have orthogonal supports. Any two mixtures \\(\\rho\\) and \\(\\tau\\) commute.",
+      ["\\sigma_i \\sigma_j = 0 \\quad \\text{for } i \\ne j,", "[\\rho,\\tau] = \\sum_{i,j} p_i q_j [\\sigma_i,\\sigma_j] = 0."],
       "Conversely, commuting density matrices have a common eigenbasis. Measure in this basis and prepare the observed basis state on each output.",
-      ["B(ρ) = ∑ₖ ⟨k|ρ|k⟩ |kk⟩⟨kk|,", "Tr₁ B(ρ) = Tr₂ B(ρ) = ∑ₖ ⟨k|ρ|k⟩ |k⟩⟨k| = ρ."],
+      ["B(\\rho) = \\sum_k \\langle k|\\rho|k\\rangle\\,|kk\\rangle\\langle kk|,", "\\operatorname{Tr}_1 B(\\rho) = \\operatorname{Tr}_2 B(\\rho) = \\sum_k \\langle k|\\rho|k\\rangle\\,|k\\rangle\\langle k| = \\rho."],
       "This one channel works for the entire commuting family, proving both directions."
     ]
   },
   "no-broadcasting--no-cloning": {
     "title": "A perfect copy would broadcast the input",
     "steps": [
-      "Let P and Q project onto |ψ⟩ and |φ⟩, with overlap c = |⟨ψ|φ⟩| strictly between zero and one. For either state R, a perfect cloner C would satisfy",
-      ["C(R) = R ⊗ R,     Tr₁ C(R) = Tr₂ C(R) = R."],
-      "Those marginal identities make C a broadcaster. No-broadcasting therefore requires PQ = QP. But PQP = c²P, whereas commutation would give PQP = PQ, itself a projector.",
-      ["(c²P)² = c²P   ⇒   c⁴ = c²   ⇒   c ∈ {0, 1}."],
+      "Let \\(P\\) and \\(Q\\) project onto \\(|\\psi\\rangle\\) and \\(|\\phi\\rangle\\), with overlap \\(c = |\\langle\\psi|\\phi\\rangle|\\) strictly between zero and one. For either state \\(R\\), a perfect cloner \\(C\\) would satisfy",
+      ["C(R) = R \\otimes R,\\qquad \\operatorname{Tr}_1 C(R) = \\operatorname{Tr}_2 C(R) = R."],
+      "Those marginal identities make \\(C\\) a broadcaster. No-broadcasting therefore requires \\(PQ = QP\\). But \\(PQP = c^2P\\), whereas commutation would give \\(PQP = PQ\\), itself a projector.",
+      ["(c^2P)^2 = c^2P \\quad\\Longrightarrow\\quad c^4 = c^2 \\quad\\Longrightarrow\\quad c \\in \\{0,1\\}."],
       "The pair has neither allowed overlap. A universal device would have to clone this pair as well, so it cannot exist."
     ]
   },
   "holevo--info-disturbance": {
     "title": "Repeated readout would exceed the Holevo bound",
     "steps": [
-      "Let X be the uniform label of two pure states P and Q with overlap c = |⟨ψ|φ⟩| between zero and one. The mean state has trace one and determinant (1 − c²)/4 on their span. Both inputs have zero entropy. Writing h₂ for binary entropy gives",
-      ["ρ̄ = (P + Q)/2,     λ_{±} = (1 ± c)/2,", "χ = S(ρ̄) = h₂((1 + c)/2) < 1."],
-      "Suppose an instrument with outcome maps M_{y} preserves each input on average. A pure state is extreme, so every nonzero conditional output is that same state.",
-      ["∑_{y} M_{y}(R) = R   ⇒   M_{y}(R) = p(y|R) R,     R ∈ {P, Q}."],
-      "If some event has different probabilities for P and Q, repeat the instrument with fresh apparatus. Given the input, its event indicators are independent with the same mean. Comparing their sample mean to the midpoint of the two probabilities gives a decision with error εₙ → 0.",
-      "The full record Yⁿ still comes from one measurement on one input. Binary Fano and Holevo bounds give incompatible limits.",
-      ["1 − h₂(εₙ) ≤ I(X; Yⁿ) ≤ χ < 1."],
-      "The left side tends to one while χ stays fixed. Thus any informative measurement must disturb at least one of the two states."
+      "Let \\(X\\) be the uniform label of two pure states \\(P\\) and \\(Q\\) with overlap \\(c = |\\langle\\psi|\\phi\\rangle|\\) between zero and one. The mean state has trace one and determinant \\((1-c^2)/4\\) on their span. Both inputs have zero entropy. Writing \\(h_2\\) for binary entropy gives",
+      ["\\bar{\\rho} = \\frac{P+Q}{2},\\qquad \\lambda_{\\pm} = \\frac{1 \\pm c}{2},", "\\chi = S(\\bar{\\rho}) = h_2\\!\\left(\\frac{1+c}{2}\\right) < 1."],
+      "Suppose an instrument with outcome maps \\(M_y\\) preserves each input on average. A pure state is extreme, so every nonzero conditional output is that same state.",
+      ["\\sum_y M_y(R) = R \\quad\\Longrightarrow\\quad M_y(R) = p(y\\mid R)\\,R,", "R \\in \\{P,Q\\}."],
+      "If some event has different probabilities for \\(P\\) and \\(Q\\), repeat the instrument with fresh apparatus. Given the input, its event indicators are independent with the same mean. Comparing their sample mean to the midpoint of the two probabilities gives a decision with error \\(\\varepsilon_n \\to 0\\).",
+      "The full record \\(Y^n\\) still comes from one measurement on one input. Binary Fano and Holevo bounds give incompatible limits.",
+      ["1-h_2(\\varepsilon_n) \\le I(X;Y^n) \\le \\chi < 1."],
+      "The left side tends to one while \\(\\chi\\) stays fixed. Thus any informative measurement must disturb at least one of the two states."
     ]
   },
   "info-disturbance--no-cloning": {
     "title": "A spare copy would reveal information without disturbance",
     "steps": [
-      "Let P = |ψ⟩⟨ψ| and Q = |φ⟩⟨φ|. Suppose a cloner outputs R ⊗ R for R equal to P or Q. Retain the first copy and measure the second with effects P and I − P.",
-      ["Pr(yes | P) = Tr(P²) = 1,", "Pr(yes | Q) = Tr(PQ) = |⟨ψ|φ⟩|² < 1."],
-      "The unequal probabilities carry information about the input. Yet for either effect E the unnormalized state left in the first register is",
-      ["Tr₂[(I ⊗ E)(R ⊗ R)] = Tr(ER) R."],
-      "Normalization returns R whenever that outcome occurs. The combined device would learn about two nonorthogonal states while preserving both, which the information–disturbance result forbids."
+      "Let \\(P = |\\psi\\rangle\\langle\\psi|\\) and \\(Q = |\\phi\\rangle\\langle\\phi|\\). Suppose a cloner outputs \\(R \\otimes R\\) for \\(R\\) equal to \\(P\\) or \\(Q\\). Retain the first copy and measure the second with effects \\(P\\) and \\(I - P\\).",
+      ["\\Pr(\\text{yes}\\mid P) &= \\operatorname{Tr}(P^2) = 1,", "\\Pr(\\text{yes}\\mid Q) &= \\operatorname{Tr}(PQ) = |\\langle\\psi|\\phi\\rangle|^2 < 1."],
+      "The unequal probabilities carry information about the input. Yet for either effect \\(E\\) the unnormalized state left in the first register is",
+      ["\\operatorname{Tr}_2\\!\\left[(I \\otimes E)(R \\otimes R)\\right] = \\operatorname{Tr}(ER)\\,R."],
+      "Normalization returns \\(R\\) whenever that outcome occurs. The combined device would learn about two nonorthogonal states while preserving both, which the information–disturbance result forbids."
     ]
   },
   "holevo--nayak": {
     "title": "Adding the cost of each recoverable bit",
     "steps": [
-      "Write ρ_{u} for the average code state over strings beginning with prefix u. Conditional on u, the next bit B is uniform. Let Y be its decoder output. Binary Fano gives a lower bound on the information in Y, with h₂ the binary entropy.",
-      ["h₂(p) = −p log₂ p − (1 − p) log₂(1 − p),", "ρ_{u} = (ρ_{u0} + ρ_{u1})/2,     I(B; Y | u) ≥ 1 − h₂(p)."],
+      "Write \\(\\rho_u\\) for the average code state over strings beginning with prefix \\(u\\). Conditional on \\(u\\), the next bit \\(B\\) is uniform. Let \\(Y\\) be its decoder output. Binary Fano gives a lower bound on the information in \\(Y\\), with \\(h_2\\) the binary entropy.",
+      ["h_2(p) = -p\\log_2 p - (1-p)\\log_2(1-p),", "\\rho_u = \\frac{\\rho_{u0} + \\rho_{u1}}{2},\\qquad I(B;Y\\mid u) \\ge 1-h_2(p)."],
       "Apply the Holevo bound to the two equally likely conditional states. The entropy gap at every prefix must cover that information.",
-      ["S(ρ_{u}) − [S(ρ_{u0}) + S(ρ_{u1})]/2 ≥ 1 − h₂(p)."],
-      "Let Aₖ be the mean entropy over prefixes of length k. Averaging the preceding inequality gives a difference between adjacent levels.",
-      ["Aₖ = 2^{−k} ∑_{|u|=k} S(ρ_{u}),     Aₖ − A_{k+1} ≥ 1 − h₂(p)."],
-      "Sum from k = 0 through m − 1. The intermediate terms cancel. The initial entropy is at most n bits and the final mean entropy is nonnegative.",
-      ["n ≥ A₀ − Aₘ ≥ m[1 − h₂(p)]."]
+      ["S(\\rho_u) - \\frac{S(\\rho_{u0}) + S(\\rho_{u1})}{2} \\ge 1-h_2(p)."],
+      "Let \\(A_k\\) be the mean entropy over prefixes of length \\(k\\). Averaging the preceding inequality gives a difference between adjacent levels.",
+      ["A_k = 2^{-k} \\sum_{|u|=k} S(\\rho_u),", "A_k - A_{k+1} \\ge 1-h_2(p)."],
+      "Sum from \\(k=0\\) through \\(m-1\\). The intermediate terms cancel. The initial entropy is at most \\(n\\) bits and the final mean entropy is nonnegative.",
+      ["n \\ge A_0 - A_m \\ge m[1-h_2(p)]."]
     ]
   },
   "no-hiding--no-masking": {
     "title": "A constant marginal cannot recover two inputs",
     "steps": [
-      "Suppose an isometry V masks every pure qubit. Neither marginal may depend on the input projector P.",
-      ["Tr_{B}(VPV†) = σ_{A},     Tr_{A}(VPV†) = σ_{B}."],
-      "Since A has a fixed state and B is its whole complement, no-hiding supplies a single decoding channel D on B that recovers P.",
-      ["D(Tr_{A}(VPV†)) = P."],
+      "Suppose an isometry \\(V\\) masks every pure qubit. Neither marginal may depend on the input projector \\(P\\).",
+      ["\\operatorname{Tr}_B(VPV^\\dagger) = \\sigma_A,", "\\operatorname{Tr}_A(VPV^\\dagger) = \\sigma_B."],
+      "Since \\(A\\) has a fixed state and \\(B\\) is its whole complement, no-hiding supplies a single decoding channel \\(D\\) on \\(B\\) that recovers \\(P\\).",
+      ["D\\bigl(\\operatorname{Tr}_A(VPV^\\dagger)\\bigr) = P."],
       "Substitute the second masking condition and test two orthogonal inputs. The decoder would have to satisfy",
-      ["|0⟩⟨0| = D(σ_{B}) = |1⟩⟨1|."],
+      ["|0\\rangle\\langle 0| = D(\\sigma_B) = |1\\rangle\\langle 1|."],
       "This is impossible. The argument needs the fixed marginals for all superpositions to invoke no-hiding. It leaves room for masking a restricted set."
     ]
   },
   "gleason--kochen-specker": {
     "title": "A binary valuation would have to assign one half",
     "steps": [
-      "Suppose v assigns 0 or 1 to each rank-one projector independently of the basis in which it occurs. Exactly one outcome must occur in each complete measurement. This makes v a nonnegative frame function of weight one, so Gleason gives a density matrix ρ.",
-      ["∑ᵢ v(Pᵢ) = 1,     v(P) = Tr(ρP)."],
-      "In an eigenbasis of ρ, the assigned values equal its eigenvalues. Their sum is one and they are binary. Relabeling the basis, ρ must therefore be |e₁⟩⟨e₁|.",
-      "Now take the projector onto an equal superposition of e₁ and e₂.",
-      ["|u⟩ = (|e₁⟩ + |e₂⟩)/√2,", "v(|u⟩⟨u|) = |⟨e₁|u⟩|² = ½ ∉ {0, 1}."],
+      "Suppose \\(v\\) assigns 0 or 1 to each rank-one projector independently of the basis in which it occurs. Exactly one outcome must occur in each complete measurement. This makes \\(v\\) a nonnegative frame function of weight one, so Gleason gives a density matrix \\(\\rho\\).",
+      ["\\sum_i v(P_i) = 1,\\qquad v(P) = \\operatorname{Tr}(\\rho P)."],
+      "In an eigenbasis of \\(\\rho\\), the assigned values equal its eigenvalues. Their sum is one and they are binary. Relabeling the basis, \\(\\rho\\) must therefore be \\(|e_1\\rangle\\langle e_1|\\).",
+      "Now take the projector onto an equal superposition of \\(e_1\\) and \\(e_2\\).",
+      ["|u\\rangle = \\frac{|e_1\\rangle + |e_2\\rangle}{\\sqrt{2}},", "v(|u\\rangle\\langle u|) = |\\langle e_1|u\\rangle|^2 = \\frac{1}{2} \\notin \\{0,1\\}."],
       "This contradiction rules out a global assignment. The original Kochen–Specker construction goes further by giving a finite set of projectors that already forces a contradiction."
     ]
   }
