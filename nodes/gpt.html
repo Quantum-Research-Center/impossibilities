@@ -268,14 +268,28 @@
 
     <section id="introduction">
       <h2>A mathematical introduction</h2>
-<p>Suppose a source produces one system at a time. On each run you choose a measurement \(M\) and record an outcome \(a\). Two preparations describe the same <strong>state</strong> \(\omega\) if every allowed measurement gives the same outcome probabilities for both. What can the geometry of these probabilities tell us about copying a state?</p>
+<p>How can an experiment tell us the shape of a state space? Return to the detector with two settings. Imagine that a colleague can prepare a particle in two different ways, using recipes \(P\) and \(Q\). Do these recipes produce any difference that you can detect?</p>
+
+<h3>From detector clicks to probabilities</h3>
+<p>Ask your colleague to use \(P\) for a long series of runs. On each run you receive a fresh particle, choose a detector setting and record whether the detector clicks. Repeat the experiment with \(Q\).</p>
+<p>Call the recipe a <strong>preparation</strong>, the chosen test a <strong>measurement</strong> \(M\), and the recorded result an <strong>outcome</strong> \(a\). Write \(p(a\mid M,P)\) for the probability of outcome \(a\) when you perform \(M\) on a particle prepared using \(P\). To estimate it, take the runs that used \(P\) and \(M\) and count the fraction that gave \(a\).</p>
+<p>Label the settings \(X\) and \(Z\), and call a click \(+1\). Suppose both recipes give a click with probability \(\tfrac34\) at \(X\). At \(Z\), however, the click probability is \(\tfrac14\) for \(P\) and \(\tfrac34\) for \(Q\). A single click is possible with either recipe, but repeated tests at \(Z\) reveal a difference in their statistics.</p>
+
+<h3>When do two preparations give the same state?</h3>
+<p>Suppose instead that the recipes agree at both settings. Could a third test still distinguish them? That depends on which tests the theory allows. Two preparations are <strong>operationally equivalent</strong> if they give the same probability for every outcome \(a\) of every allowed measurement \(M\). In symbols, we require</p>
+<div class="equation">\[
+  p(a\mid M,P)=p(a\mid M,Q).
+\]</div>
+<p>We group all such preparations together and call their shared description a <strong>state</strong>, denoted by \(\omega\). We can now write \(p(a\mid M,\omega)\) without having to specify which recipe produced \(\omega\).</p>
+<p>Now plot the click probability at \(X\) horizontally and the one at \(Z\) vertically. Our original recipes give the points \((\tfrac34,\tfrac14)\) and \((\tfrac34,\tfrac34)\). As we vary the preparation, the points trace out a region. If these two probabilities determine every other prediction, each point specifies a state. Otherwise the plot shows only a projection of the state space.</p>
 
 <h3>States and mixtures</h3>
-<p>In the finite-dimensional setting, a finite list of measurement probabilities suffices to distinguish states. We represent the normalised states by a compact convex set \(\Omega\) in a real vector space. Convexity has a direct experimental meaning. Toss a biased coin, prepare \(\omega_1\) with probability \(t\) or \(\omega_2\) otherwise, and discard the coin record. The resulting state is</p>
+<p>What preparation gives the midpoint between our two points? Toss a fair coin on each run, use \(P\) for heads and \(Q\) for tails, and discard the coin record. The click probability at \(X\) stays at \(\tfrac34\). At \(Z\) it becomes \(\tfrac12(\tfrac14+\tfrac34)=\tfrac12\). The new point is \((\tfrac34,\tfrac12)\). Biasing the coin lets us reach any point on the line segment between the two original points.</p>
+<p>This is what it means for a state space to be <strong>convex</strong>. In a finite-dimensional GPT we can choose a finite list of probabilities that together distinguish all states. We represent the normalised states by a compact convex set \(\Omega\) in these coordinates. Preparing \(\omega_1\) with probability \(t\) and \(\omega_2\) otherwise gives the state</p>
 <div class="equation">\[
   \omega_t = t\omega_1 + (1-t)\omega_2,\qquad 0\le t\le 1.
 \]</div>
-<p>A <strong>pure state</strong> is an extreme point of \(\Omega\). It cannot be obtained by mixing two distinct states with positive weights. All other states are mixed. Whether a mixed state has a unique decomposition into pure states will matter when we try to copy it.</p>
+<p>A <strong>pure state</strong> is an extreme point of \(\Omega\). It cannot be obtained by mixing two distinct states with positive weights. All other states are mixed. In some shapes, several line segments joining pure states pass through the same point. Each segment gives a different recipe for that mixed state.</p>
 
 <h3>Effects, measurements and transformations</h3>
 <p>An <strong>effect</strong> assigns a probability to a particular outcome. For a measurement \(M\), write \(e_a(\omega)=p(a\mid M,\omega)\). The law of total probability forces each effect to be affine, meaning that it preserves mixtures.</p>
@@ -291,6 +305,7 @@
 <div class="equation">\[
   p(a\mid M,T,\omega)=e_a\bigl(T(\omega)\bigr).
 \]</div>
+<p><strong>Why study copying?</strong> So far we have used a fresh particle for each test. If a device could copy an unknown pure state, we could measure \(X\) on one copy and \(Z\) on the other in the same run. We could then ask how often both detectors click together. The copier and the two detectors would form a single test on the input, so two recipes for the same state must give the same answer. We can use the geometry of the state space to check whether that is possible.</p>
 
 <h3>Three choices of state space</h3>
 <p><strong>Classical bit.</strong> A single number \(p\in[0,1]\) gives the probability of the value \(1\). The endpoints are pure. Every distribution \((1-p,p)\) is a unique mixture of these endpoints. For \(d\) classical alternatives, the state is a probability vector \(p\in\mathbb R^d\). These vectors form a simplex.</p>
