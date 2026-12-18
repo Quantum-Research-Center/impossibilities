@@ -1,0 +1,99 @@
+<section class="gpt-intro" aria-labelledby="introduction">
+<h2 id="introduction">A mathematical introduction</h2>
+<p>Suppose a source produces one system at a time. On each run you choose a measurement \(M\) and record an outcome \(a\). Two preparations describe the same <strong>state</strong> \(\omega\) if every allowed measurement gives the same outcome probabilities for both. What can the geometry of these probabilities tell us about copying a state?</p>
+
+<h3>States and mixtures</h3>
+<p>In the finite-dimensional setting, a finite list of measurement probabilities suffices to distinguish states. We represent the normalised states by a compact convex set \(\Omega\) in a real vector space. Convexity has a direct experimental meaning. Toss a biased coin, prepare \(\omega_1\) with probability \(t\) or \(\omega_2\) otherwise, and discard the coin record. The resulting state is</p>
+<div class="equation">\[
+  \omega_t = t\omega_1 + (1-t)\omega_2,\qquad 0\le t\le 1.
+\]</div>
+<p>A <strong>pure state</strong> is an extreme point of \(\Omega\). It cannot be obtained by mixing two distinct states with positive weights. All other states are mixed. Whether a mixed state has a unique decomposition into pure states will matter when we try to copy it.</p>
+
+<h3>Effects, measurements and transformations</h3>
+<p>An <strong>effect</strong> assigns a probability to a particular outcome. For a measurement \(M\), write \(e_a(\omega)=p(a\mid M,\omega)\). The law of total probability forces each effect to be affine, meaning that it preserves mixtures.</p>
+<div class="equation">\[
+  e_a(\omega_t)=t\,e_a(\omega_1)+(1-t)\,e_a(\omega_2).
+\]</div>
+<p>The unit effect \(u\) gives \(u(\omega)=1\) on every normalised state. A measurement is a collection of allowed effects satisfying</p>
+<div class="equation">\[
+  0\le e_a(\omega)\le 1,\qquad \sum_a e_a=u.
+\]</div>
+<p>A theory may restrict which effects can be implemented. Allowing every affine map from \(\Omega\) to \([0,1]\) as an effect is the <em>no-restriction hypothesis</em>.</p>
+<p>A deterministic <strong>transformation</strong> \(T\) sends input states to output states. Discarding the coin record before or after applying \(T\) must give the same predictions, so \(T\) is affine too. Preparing, transforming and measuring gives</p>
+<div class="equation">\[
+  p(a\mid M,T,\omega)=e_a\bigl(T(\omega)\bigr).
+\]</div>
+
+<h3>Three choices of state space</h3>
+<p><strong>Classical bit.</strong> A single number \(p\in[0,1]\) gives the probability of the value \(1\). The endpoints are pure. Every distribution \((1-p,p)\) is a unique mixture of these endpoints. For \(d\) classical alternatives, the state is a probability vector \(p\in\mathbb R^d\). These vectors form a simplex.</p>
+<div class="equation">\[
+  \Delta_{d-1}=\left\{p\ \middle|\ p_i\ge 0,\ \sum_i p_i=1\right\}.
+\]</div>
+<p><strong>Qubit.</strong> A state is a positive semidefinite matrix \(\rho\) of trace one. An effect is represented by an operator \(0\le E\le I\), with probability \(\operatorname{Tr}(\rho E)\). Write \(X,Y,Z\) for the Pauli matrices. The Bloch vector \(\mathbf r=(r_x,r_y,r_z)\) lies in the unit ball \(\|\mathbf r\|\le 1\).</p>
+<div class="equation">\[
+  \rho=\frac{I+r_x X+r_y Y+r_z Z}{2}.
+\]</div>
+<p>Let \(x\) and \(z\) be the probabilities of outcome \(+1\) for \(X\) and \(Z\), measured on separate runs. Since \(x=(1+r_x)/2\) and \(z=(1+r_z)/2\), the possible pairs fill a disk. This is a projection of the Bloch ball. The pair alone generally leaves \(r_y\) undetermined.</p>
+<div class="equation">\[
+  (2x-1)^2+(2z-1)^2\le 1.
+\]</div>
+<p><strong>Square bit.</strong> Consider a different theory with two binary tests, also called \(X\) and \(Z\). Here the pair \((x,z)\) completely specifies the state, and every point of \([0,1]^2\) is allowed. The four corners \(\omega_{ij}=(i,j)\) are pure. At \(\omega_{11}\) either test gives \(+1\) with certainty. A qubit cannot do this because the left side of the disk inequality would be \(2\).</p>
+
+<h3>Why the four corners cannot all be copied</h3>
+<p>The two diagonals of the square give different recipes for the same centre state \(c=(\tfrac12,\tfrac12)\). Each recipe uses a fair coin.</p>
+<div class="equation">\[
+  c=\frac{\omega_{00}+\omega_{11}}{2}
+   =\frac{\omega_{01}+\omega_{10}}{2}.
+\]</div>
+<p>Suppose a device could make two perfect copies of each corner state. Measure \(X\) on the first copy and \(Z\) on the second. Let \(f(\omega)\) be the probability that <em>both</em> outcomes are \(+1\). On a corner the outcomes are deterministic, so \(f(\omega_{ij})=ij\).</p>
+<figure class="square-bit">
+  <fieldset>
+    <legend>Choose a mixture</legend>
+    <label><input type="radio" name="mixture" value="same" checked> \(\omega_{00}\) and \(\omega_{11}\)</label>
+    <label><input type="radio" name="mixture" value="opposite"> \(\omega_{01}\) and \(\omega_{10}\)</label>
+  </fieldset>
+  <svg viewBox="0 0 280 260" role="img" aria-labelledby="square-title square-desc">
+    <title id="square-title">Two decompositions of the square bit’s centre</title>
+    <desc id="square-desc">The horizontal coordinate is the probability of plus for X and the vertical coordinate is the probability of plus for Z. A disk inside the square shows the qubit probabilities. Both diagonals pass through the point one half, one half.</desc>
+    <rect x="40" y="22" width="204" height="204" stroke="var(--muted)" fill="var(--paper)"/>
+    <circle cx="142" cy="124" r="102" stroke="var(--accent)" fill="var(--accent-soft)"/>
+    <g fill="var(--muted)" stroke="var(--muted)" class="same-pair">
+      <path d="M40 226L244 22"/><circle cx="40" cy="226" r="5"/><circle cx="244" cy="22" r="5"/>
+    </g>
+    <g fill="var(--muted)" stroke="var(--muted)" class="opposite-pair">
+      <path d="M40 22L244 226"/><circle cx="40" cy="22" r="5"/><circle cx="244" cy="226" r="5"/>
+    </g>
+    <circle cx="142" cy="124" r="6" fill="var(--heading)" stroke="var(--card)" stroke-width="2"/>
+    <g fill="var(--heading)" text-anchor="middle" font-size="14">
+      <text x="17" y="27">01</text><text x="264" y="27">11</text>
+      <text x="17" y="231">00</text><text x="264" y="231">10</text>
+      <text x="142" y="108" font-style="italic">c</text>
+      <text x="142" y="250">X</text><text x="19" y="129">Z</text>
+    </g>
+  </svg>
+  <figcaption>The blue disk shows the qubit probabilities. Both mixtures give \(c\).
+    <span class="copy-result" aria-live="polite">With a copier, this mixture predicts
+      <span class="same-prediction">\(f(c)=\tfrac12\).</span>
+      <span class="opposite-prediction">\(f(c)=0\).</span>
+    </span></figcaption>
+</figure>
+<p>The entire device followed by the two tests defines an effect on the original state. Affinity gives two predictions for that effect at the centre.</p>
+<div class="equation">\[
+\begin{aligned}
+ f(c)&amp;=\tfrac12(0+1)=\tfrac12\quad\text{using } 00,11,\\
+ f(c)&amp;=\tfrac12(0+0)=0\quad\text{using } 01,10.
+\end{aligned}
+\]</div>
+<p>One state cannot give two different probabilities for the same test. The argument also rules out broadcasting. Even if the outputs are correlated, reproducing the input statistics on each output separately still fixes both outcomes at every corner. This is a concrete case of the <a href="gpt-no-broadcasting.html#derivations">generalised no-broadcasting theorem</a>.</p>
+
+<h3>What changes for two systems?</h3>
+<p>A GPT also specifies which joint states and measurements are possible. For a state \(\omega_{AB}\), Alice chooses a setting \(s\) and Bob chooses \(t\). Their local effects give joint probabilities</p>
+<div class="equation">\[
+ p(a,b\mid s,t)=(e_{a\mid s}\otimes f_{b\mid t})(\omega_{AB}).
+\]</div>
+<p>Summing over Bob’s outcomes replaces his measurement by the unit effect \(u_B\). Alice’s marginal is therefore independent of his setting. The same argument works with the parties exchanged.</p>
+<div class="equation">\[
+ \sum_b p(a,b\mid s,t)=(e_{a\mid s}\otimes u_B)(\omega_{AB}).
+\]</div>
+<p>This <a href="no-signalling.html">no-signalling</a> condition still permits correlations beyond quantum theory. In box world a <a href="pr-box.html">Popescu–Rohrlich box</a> takes binary inputs and returns uniformly random bits satisfying \(a\oplus b=st\), where \(\oplus\) means addition modulo two. Each party sees a fair coin, yet their joint outcomes exceed <a href="tsirelson-bound.html">Tsirelson’s bound</a>. Which further assumptions recover the quantum set is an <a href="physical-principle.html">open question</a>.</p>
+</section>

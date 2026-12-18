@@ -360,6 +360,8 @@ def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
     by_id = {m["id"]: m for m in d["nodes"]}
     topic = n.get("kind") == "topic"
     status = "Branch" if topic else d["statuses"][n["status"]][0]
+    intro_path = ROOT / "data" / "introductions" / f'{n["id"]}.html'
+    intro = intro_path.read_text(encoding="utf-8") if topic and intro_path.is_file() else ""
     status_note = "" if topic else f'<p class="note">{esc(d["statuses"][n["status"]][1])}</p>'
     unknown = f'<h2>Still unknown</h2><p class="unknown">{page_text(d, n["id"], n["unknown"])}</p>' if n.get("unknown") else ""
     conns = "".join(
@@ -386,7 +388,7 @@ def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
 <p class="kicker"><a href="../index.html#{n["id"]}">{esc(d["title"])} map</a>{crumb} · {esc(status)}</p>
 <h1>{page_text(d, n["id"], n["title"])}</h1>{status_note}
 <p>{page_text(d, n["id"], n["statement"])}</p>{unknown}
-{derivation}<h2>Connections</h2><ul>{conns}</ul>
+{intro}{derivation}<h2>Connections</h2><ul>{conns}</ul>
 {trajectory}{sources}
 <p class="note">Compiled {esc(d["checked"])}.</p></main>
 {THEME_JS}

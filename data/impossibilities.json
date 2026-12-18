@@ -1029,9 +1029,12 @@
       "parent": "impossibilities",
       "label": "Generalised probabilistic theories",
       "title": "Generalised probabilistic theories",
-      "statement": "GPTs describe any theory of states, effects and transformations built from probabilities, including classical theory, quantum theory and box world, which has PR boxes. Some no-go theorems hold in every non-classical GPT. Others separate quantum theory from its alternatives, and the search for principles that single it out continues.",
+      "statement": "A generalised probabilistic theory (GPT) specifies how to prepare a system, transform it and measure it. The theory predicts the probability of each outcome. By changing which states and operations are allowed, we can ask which limits follow from probability theory and which depend on quantum mechanics.",
       "sources": [
-        "barrett2007"
+        "barrett2007",
+        "plavala2021",
+        "barnum2007",
+        "popescu1994"
       ]
     },
     {
@@ -1717,6 +1720,12 @@
       "year": 2007,
       "title": "Information processing in generalized probabilistic theories",
       "url": "https://arxiv.org/abs/quant-ph/0508211"
+    },
+    "plavala2021": {
+      "authors": "M. Plávala",
+      "year": 2021,
+      "title": "General probabilistic theories: An introduction",
+      "url": "https://arxiv.org/abs/2103.07469"
     },
     "barnum2007": {
       "authors": "H. Barnum, J. Barrett, M. Leifer, A. Wilce",
