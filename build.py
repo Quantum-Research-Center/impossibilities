@@ -12,6 +12,7 @@ import html
 import json
 import re
 from pathlib import Path
+from string import Template
 
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "data" / "impossibilities.json").read_text(encoding="utf-8"))
@@ -356,12 +357,36 @@ def proof_sections(d, graph, proofs):
     return sections
 
 
+def topic_guide(d, n, path):
+    """Render a long-form branch guide with current atlas links and references."""
+    results = []
+    for child in d["nodes"]:
+        if child.get("parent") != n["id"]:
+            continue
+        status = child["status"]
+        results.append(
+            f'<li><a href="{child["id"]}.html">{esc(child["label"])}'
+            f'<small class="{status}">{esc(d["statuses"][status][0])}</small></a></li>')
+    references = "".join(
+        f'<li><a href="{esc(p["url"])}">{esc(p["title"])}</a>'
+        f'<span>{esc(p["authors"])} · {p["year"]}</span></li>'
+        for p in (d["papers"][key] for key in n["sources"]))
+    guide = Template(path.read_text(encoding="utf-8")).substitute(
+        title=esc(n["title"]), results="\n".join(results), references=references)
+    head = HEAD.format(title=f'{esc(n["title"])} — No-go atlas', desc=esc(n["statement"]),
+                       base="../", extra='<link rel="stylesheet" href="../assets/guide.css">'
+                                        '<script defer src="../assets/guide.js"></script>')
+    return with_mathjax(f'{head}<main id="main" tabindex="-1" class="guide">{guide}</main>\n'
+                        f'{THEME_JS}\n</body></html>\n')
+
+
 def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
     by_id = {m["id"]: m for m in d["nodes"]}
     topic = n.get("kind") == "topic"
     status = "Branch" if topic else d["statuses"][n["status"]][0]
     intro_path = ROOT / "data" / "introductions" / f'{n["id"]}.html'
-    intro = intro_path.read_text(encoding="utf-8") if topic and intro_path.is_file() else ""
+    if topic and intro_path.is_file():
+        return topic_guide(d, n, intro_path)
     status_note = "" if topic else f'<p class="note">{esc(d["statuses"][n["status"]][1])}</p>'
     unknown = f'<h2>Still unknown</h2><p class="unknown">{page_text(d, n["id"], n["unknown"])}</p>' if n.get("unknown") else ""
     conns = "".join(
@@ -388,7 +413,7 @@ def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
 <p class="kicker"><a href="../index.html#{n["id"]}">{esc(d["title"])} map</a>{crumb} · {esc(status)}</p>
 <h1>{page_text(d, n["id"], n["title"])}</h1>{status_note}
 <p>{page_text(d, n["id"], n["statement"])}</p>{unknown}
-{intro}{derivation}<h2>Connections</h2><ul>{conns}</ul>
+{derivation}<h2>Connections</h2><ul>{conns}</ul>
 {trajectory}{sources}
 <p class="note">Compiled {esc(d["checked"])}.</p></main>
 {THEME_JS}

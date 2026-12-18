@@ -1,0 +1,153 @@
+/* Branch guides share the atlas theme and work from local files. */
+:root, :root[data-theme] {
+  --sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --measure: 1140px;
+  --gutter: clamp(16px, 5vw, 80px);
+  --signal: #eb5e32;
+  --glint: #f4fffc;
+  --paper: light-dark(#fff, #101a1f);
+  --card: light-dark(#f6f9fa, #17262d);
+  --heading: light-dark(#102832, #ecf7f7);
+  --ink: light-dark(#314751, #cbdadb);
+  --ink-soft: light-dark(#405965, #bad0d3);
+  --muted: light-dark(#596e78, #9fb6bf);
+  --line: light-dark(#dbe5e6, #2c4148);
+  --line-strong: light-dark(#bfd1d3, #4c686e);
+  --accent: light-dark(#006d65, #65dfcd);
+  --accent-soft: light-dark(#daf3ef, #183e40);
+  --warm: light-dark(#b8401c, #ffa384);
+  --hero: light-dark(#edf7f5, #122b31);
+  --grid: light-dark(#157b77, #70ded2);
+}
+.bar {
+  background: var(--paper); padding: 16px max(var(--gutter), (100% - var(--measure))/2);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-size: 18px; font-weight: 720; letter-spacing: -.04em; }
+.brand svg { width: 26px; height: 26px; }
+.b-slash { stroke: var(--signal); }
+#theme { font-size: 20px; border-radius: 50%; border-color: var(--line); width: 36px; height: 36px; padding: 0; }
+#theme:hover { background: var(--accent-soft); }
+.guide { font-size: 17px; line-height: 1.76; }
+.guide :is(h1,h2,h3) { color: var(--heading); margin: 0; line-height: 1.18; text-wrap: balance; }
+.guide a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.guide a:hover { text-decoration-thickness: 2px; }
+.guide-hero { background: var(--hero); border-bottom: 1px solid var(--line); }
+.hero-inner, .guide-body {
+  display: grid; width: min(var(--measure), 100% - 2 * var(--gutter)); margin: 0 auto;
+}
+.hero-inner { grid-template-columns: 56fr 44fr; align-items: center; gap: 16px; padding: 36px 0 40px; }
+.hero-text { padding: 14px 0; }
+.back { display: inline-flex; gap: 9px; font-size: 14px; font-weight: 600; align-items: center; text-decoration: none; }
+.back span { font-size: 20px; line-height: 1; }
+.back:hover { text-decoration: underline; }
+.guide h1 { margin: 21px 0; font-size: clamp(42px, 4.65vw, 65px); font-weight: 660; letter-spacing: -.055em; line-height: 1.06; }
+.hero-text p { max-width: 56ch; margin: 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; letter-spacing: -.01em; }
+.bloch { margin: 0; color: var(--grid); }
+.bloch svg { width: 100%; height: auto; display: block; }
+.bloch figcaption { color: var(--muted); font-size: 13px; text-align: center; margin-right: 8%; }
+.bloch figcaption span { margin: 0 5px; }
+.guide-body { grid-template-columns: minmax(196px, 23%) minmax(0, 740px); gap: 7%; padding: 56px 0 90px; }
+.contents { align-self: start; position: sticky; top: 36px; max-height: calc(100dvh - 60px); overflow: auto; }
+.contents h2, .research-date { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.contents h2 { margin-bottom: 18px; }
+.contents ol, .result-links, .reading { list-style: none; margin: 0; padding: 0; }
+.contents a {
+  display: flex; align-items: baseline; padding: 9px 0 9px 16px; font-size: 14px; line-height: 1.5;
+  font-weight: 500; text-decoration: none; border-left: 2px solid var(--line); color: var(--muted);
+}
+.contents ol { counter-reset: section; }
+.contents li { counter-increment: section; }
+.contents a::before { content: counter(section, decimal-leading-zero); font: 12px ui-monospace, monospace; margin-right: 14px; }
+.contents a:hover, .contents [aria-current] { color: var(--accent); border-color: currentColor; }
+.contents [aria-current] { font-weight: 700; }
+.gpt-intro { container-type: inline-size; min-width: 0; }
+.gpt-intro section { scroll-margin-top: 36px; }
+.gpt-intro section + section { margin-top: 54px; padding-top: 44px; border-top: 1px solid var(--line); }
+.gpt-intro h2 { font-size: clamp(28px, 3vw, 36px); font-weight: 660; letter-spacing: -.04em; }
+.gpt-intro h3 { margin: 32px 0 12px; font-size: 22px; font-weight: 630; letter-spacing: -.028em; }
+.gpt-intro p { margin: 16px 0; }
+.gpt-intro strong { font-weight: 635; color: var(--heading); }
+.gpt-intro .equation { font-size: clamp(14px, 5cqi, 17px); padding: 19px 6px; background: var(--card); border-radius: 8px; }
+.contribution { padding-left: 46px; position: relative; }
+#contributions { counter-reset: item; }
+.contribution::before {
+  counter-increment: item; content: counter(item, decimal-leading-zero); color: var(--accent);
+  position: absolute; left: 0; top: 1px; font: 600 14px/24px ui-monospace, monospace;
+}
+.chsh { margin: 24px 0; background: var(--card); border-radius: 12px; padding: 24px; font-size: 14px; }
+.chsh figcaption { font-weight: 650; color: var(--heading); margin-bottom: 18px; }
+.chsh div { display: grid; grid-template-columns: 112px 1fr 46px; align-items: center; gap: 16px; margin-top: 10px; }
+.chsh i { height: 12px; background: var(--line); border-radius: 3px; }
+.chsh i::before { content: ""; display: block; width: var(--score); height: 100%; background: var(--muted); border-radius: inherit; }
+.chsh div:nth-of-type(2) i::before { background: var(--accent); }
+.chsh div:last-child i::before { background: var(--signal); }
+.research-date { color: var(--accent); }
+.result-links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin-top: 24px; }
+.result-links a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 0; text-decoration: none; color: var(--heading); font-weight: 560; }
+.result-links li, .reading li { border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.result-links a:hover { color: var(--accent); text-decoration: underline; }
+.result-links small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.result-links :is(.open, .partial) { color: var(--warm); }
+.reading li { padding: 16px 0; }
+.reading span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+#sources .back { margin-top: 32px; }
+.square-bit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 22px 0;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.square-bit > svg { width: 100%; max-width: 280px; justify-self: center; grid-area: 1 / 1 / 3 / 2; }
+.square-bit fieldset { border: 0; padding: 0; margin: 0; align-self: end; }
+.square-bit legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
+.square-bit label { display: flex; gap: 8px; padding: 8px 0; cursor: pointer; align-items: center; }
+.square-bit input { accent-color: var(--warm); margin: 0; }
+.square-bit figcaption { font-size: 14px; color: var(--ink-soft); align-self: start; }
+.copy-result { display: block; margin-top: 10px; color: var(--heading); }
+.square-bit:has([value="same"]:checked) .opposite-prediction,
+.square-bit:has([value="opposite"]:checked) .same-prediction { display: none; }
+.square-bit > svg path { stroke-dasharray: var(--diagonal, 4 5); }
+.square-bit:has([value="same"]:checked) .same-pair,
+.square-bit:has([value="opposite"]:checked) .opposite-pair {
+  stroke: var(--warm);
+  fill: var(--warm);
+  stroke-width: 3;
+  --diagonal: none;
+}
+@media (max-width: 580px) {
+  .square-bit { grid-template-columns: 1fr; padding: 14px; }
+  .square-bit > svg { grid-area: auto; }
+}
+
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 55fr 45fr; }
+  .guide-body { grid-template-columns: minmax(0,1fr); gap: 34px; max-width: 740px; padding-top: 30px; }
+  .contents { position: static; max-height: none; overflow: visible; }
+  .contents ol { display: grid; grid-template-columns: 1fr 1fr; }
+  .contents a { font-size: 13px; padding: 7px 12px; }
+  .contents a::before { margin-right: 8px; }
+}
+@media (max-width: 720px) {
+  .hero-inner { grid-template-columns: minmax(0,1fr); padding: 24px 0; gap: 4px; }
+  .hero-text { padding: 0; }
+  .guide h1 { font-size: clamp(34px, 8.8vw, 48px); margin: 16px 0; }
+  .bloch { width: min(395px,100%); justify-self: center; }
+  .bloch figcaption { font-size: 12px; }
+  .guide { font-size: 16px; }
+  .result-links { grid-template-columns: 1fr; }
+  .contribution { padding-left: 0; }
+  .contribution::before { position: static; float: left; margin-right: 12px; }
+  .chsh { padding: 16px; font-size: 13px; }
+  .chsh div { grid-template-columns: 92px 1fr 35px; gap: 7px; }
+  .contents a { padding: 7px 8px; }
+  .gpt-intro section + section { margin-top: 36px; padding-top: 32px; }
+}
+@media (max-width: 360px) {
+  .gpt-intro .equation { font-size: 13px; padding-inline: 2px; }
+}

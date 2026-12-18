@@ -132,44 +132,6 @@ summary { cursor: pointer; font-weight: 600; color: var(--heading); font-size: 1
 .page ul { padding-left: 1.2em; }
 .page li { margin-bottom: 6px; }
 
-/* Square-bit example on the GPT branch page */
-.gpt-intro { container-type: inline-size; }
-.gpt-intro h2 { font: 26px/1.3 var(--serif); }
-.gpt-intro .equation { font-size: clamp(14px, 5cqi, 16px); padding-inline: 6px; }
-.gpt-intro h3 { margin: 32px 0 8px; font: 22px/1.3 var(--serif); color: var(--heading); }
-.square-bit {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 12px 24px;
-  margin: 22px 0;
-  padding: 20px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.square-bit > svg { width: 100%; max-width: 280px; justify-self: center; grid-area: 1 / 1 / 3 / 2; }
-.square-bit fieldset { border: 0; padding: 0; margin: 0; align-self: end; }
-.square-bit legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
-.square-bit label { display: flex; gap: 8px; padding: 8px 0; cursor: pointer; align-items: center; }
-.square-bit input { accent-color: var(--warm); margin: 0; }
-.square-bit figcaption { font-size: 14px; color: var(--ink-soft); align-self: start; }
-.copy-result { display: block; margin-top: 10px; color: var(--heading); }
-.square-bit:has([value="same"]:checked) .opposite-prediction,
-.square-bit:has([value="opposite"]:checked) .same-prediction { display: none; }
-.square-bit > svg path { stroke-dasharray: var(--diagonal, 4 5); }
-.square-bit:has([value="same"]:checked) .same-pair,
-.square-bit:has([value="opposite"]:checked) .opposite-pair {
-  stroke: var(--warm);
-  fill: var(--warm);
-  stroke-width: 3;
-  --diagonal: none;
-}
-@media (max-width: 580px) {
-  .square-bit { grid-template-columns: 1fr; padding: 14px; }
-  .square-bit > svg { grid-area: auto; }
-}
-
 /* Mathematical derivations */
 #derivations { scroll-margin-top: 20px; }
 #derivations h2 { font: 24px/1.3 var(--serif); }

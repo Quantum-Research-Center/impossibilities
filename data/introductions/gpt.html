@@ -1,5 +1,132 @@
-<section class="gpt-intro" aria-labelledby="introduction">
-<h2 id="introduction">A mathematical introduction</h2>
+<header class="guide-hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <a class="back" href="../index.html#gpt"><span aria-hidden="true">←</span> Frontier map</a>
+      <h1>$title</h1>
+      <p>Why can’t we copy an unknown quantum state? Which correlations can distant observers produce? Generalised probabilistic theories (GPTs) let us ask which limits survive when we change the rules of physics.</p>
+    </div>
+    <figure class="bloch">
+      <svg viewBox="0 0 480 360" role="img" aria-labelledby="ball-title ball-description">
+        <title id="ball-title">The Bloch ball, the state space of a qubit</title>
+        <desc id="ball-description">A pure state lies on the surface of the ball. Mixing it equally with the maximally mixed state at the centre moves it halfway along the radius.</desc>
+        <defs>
+          <radialGradient id="wash" cx=".28" cy=".18" r=".86">
+            <stop stop-color="var(--glint)" stop-opacity=".95"/>
+            <stop offset=".57" stop-color="#48c3b0" stop-opacity=".32"/>
+            <stop offset="1" stop-color="#007f7d" stop-opacity=".6"/>
+          </radialGradient>
+          <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="8" cy="8" r=".87" fill="currentColor" opacity=".28"/>
+          </pattern>
+          <radialGradient id="fade">
+            <stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+          </radialGradient>
+          <mask id="grid-mask"><rect width="480" height="360" fill="url(#fade)"/></mask>
+          <circle id="meridian" r="132" vector-effect="non-scaling-stroke"/>
+          <g id="latitude">
+            <ellipse cy="32.1" rx="127.5" ry="43.6"/>
+            <ellipse cy="62" rx="114.3" ry="39.1"/>
+            <ellipse cy="87.7" rx="93.3" ry="31.9"/>
+            <ellipse cy="107.4" rx="66" ry="22.6"/>
+            <ellipse cy="119.8" rx="34.2" ry="11.7"/>
+          </g>
+        </defs>
+        <rect width="480" height="360" mask="url(#grid-mask)" fill="url(#dots)"/>
+        <g transform="translate(219 180)" stroke="currentColor" fill="none">
+          <path d="M0 -161V161M-167 -40L167 40M-153 75L153 -75" opacity=".55" stroke-dasharray="4 5"/>
+          <circle r="132" fill="url(#wash)" stroke-width="1.4"/>
+          <g stroke-width=".8" opacity=".49">
+            <use href="#latitude"/><use href="#latitude" transform="scale(1 -1)"/>
+            <use href="#meridian" transform="matrix(1 0 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.966 .0885 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.866 .171 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.707 .242 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.5 .296 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.259 .33 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.259 -.33 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.5 -.296 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.707 -.242 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.866 -.171 0 .9397 0 0)"/>
+            <use href="#meridian" transform="matrix(.966 -.0885 0 .9397 0 0)"/>
+          </g>
+          <ellipse rx="132" ry="45.2" fill="currentColor" fill-opacity=".09" stroke-width="1.5"/>
+          <path d="M0 0L-153 75M0 0L167 40M0 0V-161"/>
+          <path d="M0 0L93.34 -93.34" stroke="var(--signal)" stroke-width="3"/>
+          <g stroke="var(--heading)" stroke-width="1.1">
+            <path d="M93.34 -93.34L121 -121H153M46.67 -46.67H145L162 -30"/>
+          </g>
+          <g stroke="var(--glint)" stroke-width="2">
+            <circle r="4" fill="var(--heading)"/>
+            <circle cx="93.34" cy="-93.34" r="7" fill="var(--signal)"/>
+            <circle cx="46.67" cy="-46.67" r="6" fill="var(--signal)"/>
+          </g>
+        </g>
+        <g fill="var(--heading)" font-size="14" font-weight="600">
+          <text x="379" y="63">Pure state</text>
+          <text x="387" y="156">Mixed state</text>
+        </g>
+        <g font-family="Georgia, serif" font-style="italic" font-size="18" fill="currentColor">
+          <text x="50" y="265">x</text><text x="392" y="226">y</text><text x="228" y="22">z</text>
+        </g>
+      </svg>
+      <figcaption>The Bloch ball <span>·</span> Qubit state space</figcaption>
+    </figure>
+  </div>
+</header>
+
+<div class="guide-body">
+  <nav class="contents" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#context">Context</a></li>
+      <li><a href="#contributions">Main contributions</a></li>
+      <li><a href="#introduction">Mathematics</a></li>
+      <li><a href="#copying">Copying a square bit</a></li>
+      <li><a href="#composites">Composite systems</a></li>
+      <li><a href="#research">Open research</a></li>
+      <li><a href="#results">Related results</a></li>
+      <li><a href="#sources">Further reading</a></li>
+    </ol>
+  </nav>
+
+  <article class="gpt-intro">
+    <section id="context">
+      <h2>What is being generalised?</h2>
+      <p>Imagine a source of particles and a detector with two settings. You can estimate how often the detector clicks at each setting by repeating the experiment. Could a single preparation make it click with certainty at <em>both</em> settings?</p>
+      <p>Each individual probability still lies between zero and one, and the probabilities of all outcomes of a measurement still sum to one. <strong>What changes is which combinations of probabilities a single physical system can realise.</strong> A theory also specifies how those probabilities change under transformations and which correlations two systems can share.</p>
+      <p>For a qubit measured along two perpendicular axes, the allowed pairs fill a disk. In a hypothetical theory called box world, two basic tests on a square bit allow every point of the unit square. The corner \((1,1)\) answers our question differently in the two theories. That difference in geometry has consequences for what a device can do.</p>
+      <p>Two lines of research helped shape this approach. In 1994, <a href="https://doi.org/10.1007/BF02058098">Popescu and Rohrlich</a> asked how strong correlations could be without faster-than-light signalling. In 2001, <a href="https://arxiv.org/abs/quant-ph/0101012">Hardy</a> asked which assumptions lead to quantum theory in the first place. GPTs give both questions a common mathematical language.</p>
+    </section>
+
+    <section id="contributions">
+      <h2>Main contributions</h2>
+      <div class="contribution">
+        <h3>Explaining why copying fails</h3>
+        <p>In classical probability a device can read a definite value and prepare two records of it. <a href="https://arxiv.org/abs/0707.0620">Barnum and colleagues</a> showed more generally when both outputs can have the original statistics. Under their assumptions, each state in the family must be a mixture of the same set of states that one measurement can distinguish perfectly. Geometrically, those distinguishable states are the vertices of a simplex. The <a href="#copying">square-bit example</a> shows the obstruction without using a quantum wavefunction.</p>
+      </div>
+      <div class="contribution">
+        <h3>Separating no-signalling from quantum limits</h3>
+        <p>In the CHSH experiment, two distant observers each choose one of two measurements. A score combines the correlations for the four pairs of settings. The largest possible score depends on the theory. A <a href="pr-box.html">PR box</a> attains the algebraic maximum while each observer still sees a fair coin.</p>
+        <figure class="chsh">
+          <figcaption>Maximum absolute CHSH score</figcaption>
+          <div><span>Local classical</span><i style="--score:50%"></i><b>\(2\)</b></div>
+          <div><span>Quantum</span><i style="--score:70.7107%"></i><b>\(2\sqrt{2}\)</b></div>
+          <div><span>No-signalling</span><i style="--score:100%"></i><b>\(4\)</b></div>
+        </figure>
+        <p>The gap between <a href="tsirelson-bound.html">the quantum limit</a> and four gives us a precise question. Which extra physical constraint excludes the stronger correlations?</p>
+      </div>
+      <div class="contribution">
+        <h3>Reconstructing quantum theory</h3>
+        <p>A <a href="reconstructions.html">reconstruction</a> starts with principles about experiments and derives the mathematical structure of a theory. In one <a href="https://arxiv.org/abs/1011.6451">reconstruction by Chiribella, D’Ariano and Perinotti</a>, five principles define a broader class of theories. Adding purification singles out finite-dimensional quantum theory. Purification says that every mixed state can arise as part of a pure joint state, with purifications on the same extra system related by a reversible transformation there.</p>
+      </div>
+      <div class="contribution">
+        <h3>Testing quantum theory with experimental data</h3>
+        <p>One can estimate the states a source prepares and the effects a detector measures together, without assuming the Bloch ball at the outset. In a <a href="https://arxiv.org/abs/1710.05948">single-photon polarisation experiment</a>, Mazurek and colleagues bounded the state space between two polyhedra. The ratio of their volumes was \(0.977\pm0.001\). This quantifies how tightly the measurements constrain the shape, assuming the chosen tests can distinguish all relevant states.</p>
+      </div>
+    </section>
+
+    <section id="introduction">
+      <h2>A mathematical introduction</h2>
 <p>Suppose a source produces one system at a time. On each run you choose a measurement \(M\) and record an outcome \(a\). Two preparations describe the same <strong>state</strong> \(\omega\) if every allowed measurement gives the same outcome probabilities for both. What can the geometry of these probabilities tell us about copying a state?</p>
 
 <h3>States and mixtures</h3>
@@ -29,7 +156,7 @@
 <div class="equation">\[
   \Delta_{d-1}=\left\{p\ \middle|\ p_i\ge 0,\ \sum_i p_i=1\right\}.
 \]</div>
-<p><strong>Qubit.</strong> A state is a positive semidefinite matrix \(\rho\) of trace one. An effect is represented by an operator \(0\le E\le I\), with probability \(\operatorname{Tr}(\rho E)\). Write \(X,Y,Z\) for the Pauli matrices. The Bloch vector \(\mathbf r=(r_x,r_y,r_z)\) lies in the unit ball \(\|\mathbf r\|\le 1\).</p>
+<p><strong>Qubit.</strong> A state is a positive semidefinite matrix \(\rho\) of trace one. An effect is represented by an operator \(0\le E\le I\), with probability \(\operatorname{Tr}(\rho E)\). Write \(X,Y,Z\) for the Pauli matrices. The Bloch vector \(\mathbf r=(r_x,r_y,r_z)\) lies in the unit ball \(\|\mathbf r\|\le 1\). In the opening diagram, the surface point represents a pure state. Mixing it equally with the centre state takes us halfway along the radius.</p>
 <div class="equation">\[
   \rho=\frac{I+r_x X+r_y Y+r_z Z}{2}.
 \]</div>
@@ -39,7 +166,9 @@
 \]</div>
 <p><strong>Square bit.</strong> Consider a different theory with two binary tests, also called \(X\) and \(Z\). Here the pair \((x,z)\) completely specifies the state, and every point of \([0,1]^2\) is allowed. The four corners \(\omega_{ij}=(i,j)\) are pure. At \(\omega_{11}\) either test gives \(+1\) with certainty. A qubit cannot do this because the left side of the disk inequality would be \(2\).</p>
 
-<h3>Why the four corners cannot all be copied</h3>
+</section>
+<section id="copying">
+<h2>Why the four corners cannot all be copied</h2>
 <p>The two diagonals of the square give different recipes for the same centre state \(c=(\tfrac12,\tfrac12)\). Each recipe uses a fair coin.</p>
 <div class="equation">\[
   c=\frac{\omega_{00}+\omega_{11}}{2}
@@ -71,7 +200,7 @@
       <text x="142" y="250">X</text><text x="19" y="129">Z</text>
     </g>
   </svg>
-  <figcaption>The blue disk shows the qubit probabilities. Both mixtures give \(c\).
+  <figcaption>The shaded disk shows the qubit probabilities. Both mixtures give \(c\).
     <span class="copy-result" aria-live="polite">With a copier, this mixture predicts
       <span class="same-prediction">\(f(c)=\tfrac12\).</span>
       <span class="opposite-prediction">\(f(c)=0\).</span>
@@ -86,7 +215,9 @@
 \]</div>
 <p>One state cannot give two different probabilities for the same test. The argument also rules out broadcasting. Even if the outputs are correlated, reproducing the input statistics on each output separately still fixes both outcomes at every corner. This is a concrete case of the <a href="gpt-no-broadcasting.html#derivations">generalised no-broadcasting theorem</a>.</p>
 
-<h3>What changes for two systems?</h3>
+</section>
+<section id="composites">
+<h2>What changes for two systems?</h2>
 <p>A GPT also specifies which joint states and measurements are possible. For a state \(\omega_{AB}\), Alice chooses a setting \(s\) and Bob chooses \(t\). Their local effects give joint probabilities</p>
 <div class="equation">\[
  p(a,b\mid s,t)=(e_{a\mid s}\otimes f_{b\mid t})(\omega_{AB}).
@@ -97,3 +228,32 @@
 \]</div>
 <p>This <a href="no-signalling.html">no-signalling</a> condition still permits correlations beyond quantum theory. In box world a <a href="pr-box.html">Popescu–Rohrlich box</a> takes binary inputs and returns uniformly random bits satisfying \(a\oplus b=st\), where \(\oplus\) means addition modulo two. Each party sees a fair coin, yet their joint outcomes exceed <a href="tsirelson-bound.html">Tsirelson’s bound</a>. Which further assumptions recover the quantum set is an <a href="physical-principle.html">open question</a>.</p>
 </section>
+
+<section id="research">
+  <h2>Open research directions</h2>
+  <p class="research-date">Research notes · December 2026</p>
+  <h3>Which physical principles recover the quantum boundary?</h3>
+  <p>Matching one maximum, such as the CHSH score, leaves many other probabilities unconstrained. The challenge is to recover the entire set of quantum correlations across different numbers of parties, inputs and outcomes using principles stated directly in terms of experiments.</p>
+  <p>Information causality limits how much a receiver can learn about a sender’s independent bits from a short message. Recent preprints illustrate the distinction between deriving a bound and characterising a set. <a href="https://arxiv.org/abs/2609.10508">Gachechiladze and Miklin</a> derive a quantum bound on correlators using correlated inputs. A correlator measures how often two binary outcomes agree minus how often they disagree. <a href="https://arxiv.org/abs/2610.06604v2">Pompili and Weilenmann</a> report that some nonquantum distributions still satisfy information causality. The distinction matters because a correlator alone does not tell us how often each observer sees a particular outcome.</p>
+  <h3>How much could an incomplete experiment miss?</h3>
+  <p>Two preparations can look identical if the detector lacks the one setting that distinguishes them. For a composite system, the missing test could require a joint measurement. A <a href="https://arxiv.org/abs/2506.07775">photonic study of local tomography</a> reported no violation with the full set of tests it used, but detected one in a restricted experiment. How can we bound unseen degrees of freedom when the available measurements are noisy or incomplete?</p>
+  <h3>How robust are reconstructions?</h3>
+  <p>Reconstructions typically impose exact axioms. An experiment can only verify them to finite precision. Suppose every preparation passes a proposed purification test up to an error of \(\varepsilon\). Which additional assumptions would let us bound how far the resulting probabilities can be from quantum predictions? A useful bound would also tell us how errors accumulate as we combine more systems.</p>
+</section>
+
+<section id="results">
+  <h2>Related results</h2>
+  <p>Explore the theorems and questions in this branch of the <a href="impossibilities.html">impossibility atlas</a>.</p>
+  <ul class="result-links">
+$results
+  </ul>
+</section>
+
+<section id="sources">
+  <h2>Further reading</h2>
+  <p>Start with Plávala for the mathematical framework or Barrett for the information-processing perspective.</p>
+  <ol class="reading">$references</ol>
+  <a class="back" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+</section>
+  </article>
+</div>
