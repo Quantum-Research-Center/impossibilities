@@ -79,6 +79,7 @@
     <h2>On this page</h2>
     <ol>
       <li><a href="#context">Context</a></li>
+      <li><a href="#landscape">GPT landscape</a></li>
       <li><a href="#contributions">Main contributions</a></li>
       <li><a href="#introduction">Mathematics</a></li>
       <li><a href="#copying">Copying a square bit</a></li>
@@ -96,6 +97,104 @@
       <p>Each individual probability still lies between zero and one, and the probabilities of all outcomes of a measurement still sum to one. <strong>What changes is which combinations of probabilities a single physical system can realise.</strong> A theory also specifies how those probabilities change under transformations and which correlations two systems can share.</p>
       <p>For a qubit measured along two perpendicular axes, the allowed pairs fill a disk. In a hypothetical theory called box world, two basic tests on a square bit allow every point of the unit square. The corner \((1,1)\) answers our question differently in the two theories. That difference in geometry has consequences for what a device can do.</p>
       <p>Two lines of research helped shape this approach. In 1994, <a href="https://doi.org/10.1007/BF02058098">Popescu and Rohrlich</a> asked how strong correlations could be without faster-than-light signalling. In 2001, <a href="https://arxiv.org/abs/quant-ph/0101012">Hardy</a> asked which assumptions lead to quantum theory in the first place. GPTs give both questions a common mathematical language.</p>
+    </section>
+
+    <section id="landscape">
+      <h2>The GPT landscape</h2>
+      <p>To place a theory in the landscape, ask two questions. Which states can one system occupy? When two systems come together, which joint states can they share?</p>
+
+      <div class="models">
+        <div class="model-head"><span>Model</span><span>One system</span><span>Two systems</span></div>
+        <div>
+          <strong>Classical probability</strong>
+          <span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 18H31"/><circle cx="5" cy="18" r="3"/><circle cx="31" cy="18" r="3"/></svg>Bit · interval</span>
+          <span>Shared randomness gives mixtures of product states.</span>
+        </div>
+        <div>
+          <strong>Quantum theory</strong>
+          <span><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><ellipse cx="18" cy="18" rx="14" ry="5"/><ellipse cx="18" cy="18" rx="6" ry="14"/></svg>Qubit · ball</span>
+          <span>Entangled states can violate a Bell inequality up to the <a href="tsirelson-bound.html">quantum limit</a>.</span>
+        </div>
+        <div>
+          <strong>Square bits with minimal composition</strong>
+          <span><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="6" width="24" height="24"/></svg>Square</span>
+          <span>Only mixtures of product states are allowed. All Bell correlations are local.</span>
+        </div>
+        <div>
+          <strong>Box world</strong>
+          <span><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="6" width="24" height="24"/></svg>Square</span>
+          <span>Maximal composition allows every no-signalling correlation for two binary tests per party, including <a href="pr-box.html">PR boxes</a>.</span>
+        </div>
+      </div>
+      <p>The last two models have <strong>identical single-system geometry</strong>. Changing the <a href="https://arxiv.org/abs/1210.0618">rule for combining systems</a> takes us from purely local correlations to the strongest ones compatible with no-signalling.</p>
+
+      <h3>Explore the correlation landscape</h3>
+      <p>Alice and Bob each choose one of two tests, labelled \(0\) and \(1\). For each pair of choices, let \(E_{st}\) be the probability of agreement minus the probability of disagreement. Consider fair individual outcomes and the following two-parameter family.</p>
+      <div class="equation">\[
+        \begin{pmatrix} E_{00} &amp; E_{01}\\ E_{10} &amp; E_{11}\end{pmatrix}
+        = \begin{pmatrix} u &amp; u\\ v &amp; -v\end{pmatrix}.
+      \]</div>
+      <p>The Clauser–Horne–Shimony–Holt (CHSH) score combines these four correlations as \(S=E_{00}+E_{01}+E_{10}-E_{11}\). The explorer shows the largest absolute score obtainable by relabelling outcomes.</p>
+      <figure class="landscape">
+        <figcaption>Which models can produce this point?</figcaption>
+        <p class="plot-hint" hidden>Drag the point, use the sliders or choose an example.</p>
+        <div class="bell-explorer">
+          <svg class="bell-plot" viewBox="-32 -32 364 364" role="img" aria-labelledby="bell-title bell-desc">
+            <title id="bell-title">A slice of the Bell correlation sets</title>
+            <desc id="bell-desc">The local diamond sits inside the quantum disk, which sits inside the no-signalling square. The horizontal axis is u and the vertical axis is v. Both run from minus one to one.</desc>
+            <rect class="ns-region" width="300" height="300"/>
+            <circle class="quantum-region" cx="150" cy="150" r="150"/>
+            <path class="local-region" d="M0 150 150 0 300 150 150 300Z"/>
+            <g fill="none" stroke="var(--muted)" stroke-dasharray="3 5">
+              <path d="M0 150H300M150 0V300"/>
+              <path class="guides" d="M150 43.934H256.066V150"/>
+            </g>
+            <g text-anchor="middle" fill="var(--ink)" font-size="14">
+              <text x="-17" y="155">−1</text><text x="316" y="155">1</text>
+              <text x="150" y="-12">1</text><text x="150" y="323">−1</text>
+              <text x="139" y="167">0</text>
+              <text class="axis" x="263" y="139">u</text><text class="axis" x="165" y="39">v</text>
+            </g>
+            <g class="marker" transform="translate(256.066 43.934)">
+              <circle r="13" fill="var(--heading)" opacity=".16"/>
+              <circle r="7.5" fill="var(--heading)" stroke="var(--paper)" stroke-width="3"/>
+            </g>
+          </svg>
+          <div class="bell-data">
+            <ul class="region-key">
+              <li><i class="local-region"></i>Local diamond <span>\(|u|+|v|\le 1\)</span></li>
+              <li><i class="quantum-region"></i>Quantum disk <span>\(u^2+v^2\le 1\)</span></li>
+              <li><i class="ns-region"></i>No-signalling square <span>\(|u|,|v|\le 1\)</span></li>
+            </ul>
+            <div class="bell-controls" hidden>
+              <label>u <input type="range" min="-1" max="1" step="any" value="0.7071067811865476" aria-label="Correlation u"><output>0.707</output></label>
+              <label>v <input type="range" min="-1" max="1" step="any" value="0.7071067811865476" aria-label="Correlation v"><output>0.707</output></label>
+            </div>
+            <div class="bell-score" aria-live="polite"><span>Max. CHSH score <b>2.828</b></span>
+              <strong>Quantum, beyond local</strong>
+            </div>
+          </div>
+        </div>
+        <div class="examples" hidden>
+          <button type="button" data-point="local">Local limit</button>
+          <button type="button" data-point="quantum">Quantum limit</button>
+          <button type="button" data-point="pr">PR box</button>
+          <button type="button" data-point="noise">White noise</button>
+        </div>
+      </figure>
+      <p>For this family the maximum is \(2(|u|+|v|)\). Moving along the diagonal from the centre to the upper-right corner crosses the local limit at \(u=v=1/2\), reaches the quantum limit at \(u=v=1/\sqrt{2}\), and ends at a PR box.</p>
+      <p>These shapes describe <a href="https://arxiv.org/abs/0906.3464">a slice of correlation space</a>. The disk here describes two observers’ correlations. The disk in the opening example describes two tests on one qubit.</p>
+      <details class="bell-proof">
+        <summary>Why a diamond, a disk and a square?</summary>
+        <p><strong>Local.</strong> In a deterministic strategy Bob’s two answers are either equal or opposite. Thus at most one of \((E_{00}+E_{01})/2\) and \((E_{10}-E_{11})/2\) is nonzero, and its magnitude is one. Mixing strategies fills the diamond. Its four vertices arise by making Alice’s other test an independent fair coin and using a shared random sign for the correlated tests.</p>
+        <p><strong>Quantum.</strong> Represent the correlators as inner products \(E_{st}=a_s\cdot b_t\) of real unit vectors, as in <a href="tsirelson-bound.html">Tsirelson’s bound</a>. Put \(c_\pm=(b_0\pm b_1)/2\). Then \(u=a_0\cdot c_+\) and \(v=a_1\cdot c_-\). Cauchy–Schwarz and the parallelogram identity give</p>
+        <div class="equation">\[
+          u^2+v^2\le\|c_+\|^2+\|c_-\|^2=1.
+        \]</div>
+        <p>Conversely, share the Bell state \((|00\rangle+|11\rangle)/\sqrt{2}\). Alice measures \(Z\) or \(X\). Bob uses binary observables \(B_0=uZ+vX\) and \(B_1=uZ-vX\) with effects \((I\pm B_t)/2\). These effects are positive throughout the disk because \(B_t^2=(u^2+v^2)I\). The state has unit correlations for matching Pauli axes and zero for crossed axes, giving the required matrix.</p>
+        <p><strong>Almost quantum.</strong> The <a href="almost-quantum.html">almost-quantum set</a> is larger than the quantum set in general. Yet both give the same disk here. In the <a href="https://arxiv.org/abs/1403.4621">almost-quantum representation</a>, applying the binary observables to the shared state also gives unit vectors whose inner products are the correlators. The same bound applies, and the Bell-state construction already fills the disk.</p>
+        <p><strong>No-signalling.</strong> For outcomes \(a,b\in\{-1,1\}\), set \(p(a,b\mid s,t)=(1+abE_{st})/4\). All four probabilities are nonnegative precisely when \(|E_{st}|\le 1\). Summing over either outcome gives \(1/2\) regardless of the other setting, so every point in the square is possible.</p>
+      </details>
     </section>
 
     <section id="contributions">
