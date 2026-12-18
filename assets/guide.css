@@ -153,30 +153,54 @@
 }
 
 /* GPT landscape */
-.models { font-size: 14px; line-height: 1.55; margin: 24px 0; }
-.models > div {
-  display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 20px; align-items: center;
-  padding: 16px 0; border-bottom: 1px solid var(--line);
+.theory-map { display: block; width: 100%; margin: 24px 0; text-anchor: middle; }
+.map-edges { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.map-match { stroke: var(--warm); stroke-dasharray: 5 4; }
+.map-notes { font-size: 14px; font-weight: 500; fill: var(--ink-soft); }
+.map-notes text { stroke: var(--paper); stroke-width: 8; paint-order: stroke; stroke-linejoin: round; }
+.map-notes .match-label { fill: var(--warm); font-weight: 650; }
+.theory-map a { text-decoration: none; fill: var(--heading); font-weight: 630; font-size: 15px; }
+.theory-map rect { rx: 9px; fill: var(--card); stroke: var(--line-strong); stroke-width: 1.5; }
+.theory-map .map-family rect { fill: var(--accent-soft); stroke: var(--accent); }
+.theory-map a:is(:hover, :focus-visible) rect { fill: var(--accent); stroke: var(--accent); }
+.theory-map a:is(:hover, :focus-visible) text { fill: var(--paper); }
+.map-compact { display: none; padding: 0; list-style: none; }
+.map-compact li { padding: 8px 14px; border-left: 2px solid var(--accent); margin: 12px 0; background: var(--card); }
+.theory, #bell-example { scroll-margin-top: 36px; }
+.theory { border-bottom: 1px solid var(--line); font-size: 16px; }
+.theory summary {
+  display: grid; grid-template-columns: 34% 1fr auto; gap: 14px; align-items: center; padding: 15px 0;
+  font-size: 15px; line-height: 1.5; font-weight: 450; color: var(--ink-soft);
 }
-.models .model-head { padding: 8px 0; font-weight: 600; color: var(--muted); }
-.models strong + span { display: flex; gap: 8px; align-items: center; }
-.models svg { width: 32px; flex: none; stroke: var(--accent); stroke-width: 1.6; fill: var(--accent-soft); }
-.models ellipse { fill: none; }
-.landscape {
+.theory summary::-webkit-details-marker { display: none; }
+.theory summary::after { content: "+"; color: var(--accent); font-size: 22px; line-height: 1; }
+.theory[open] summary::after { content: "−"; }
+.theory summary:hover strong, .theory[open] summary strong { color: var(--accent); }
+.theory[open] summary { background: var(--accent-soft); padding-inline: 12px; border-radius: 8px; }
+@container (max-width: 610px) {
+  .theory-map { display: none; }
+  .map-compact { display: block; }
+  .theory summary { grid-template-columns: 1fr auto; gap: 4px 10px; }
+  .theory summary strong { grid-column: 1; }
+  .theory summary::after { grid-column: 2; grid-row: 1 / 3; }
+}
+
+/* Bell correlations */
+.bell-figure {
   margin: 24px 0; padding: clamp(14px, 3.5cqi, 28px); background: var(--card);
   border: 1px solid var(--line); border-radius: 14px; font-size: 14px;
 }
-.landscape figcaption { font-size: 17px; font-weight: 650; color: var(--heading); }
+.bell-figure figcaption { font-size: 17px; font-weight: 650; color: var(--heading); }
 .gpt-intro .plot-hint { color: var(--muted); margin: 3px 0 0; }
 .bell-explorer { display: grid; grid-template-columns: 1.12fr 1fr; gap: 4%; align-items: center; margin: 18px 0; }
 .bell-plot { width: 100%; max-width: 360px; justify-self: center; user-select: none; }
-.landscape:has(.bell-controls:not([hidden])) .bell-plot { cursor: crosshair; touch-action: none; }
+.bell-figure:has(.bell-controls:not([hidden])) .bell-plot { cursor: crosshair; touch-action: none; }
 .bell-plot .axis { font: italic 20px Georgia, serif; }
 .bell-plot .guides { stroke: var(--heading); stroke-width: 1.5; }
 .local-region { --outline: var(--muted); --shade: light-dark(#dbe3ec, #334d66); }
 .quantum-region { --outline: var(--accent); --shade: var(--accent-soft); }
 .ns-region { --outline: var(--warm); --shade: light-dark(#fce8dc, #4b322c); }
-.landscape :is(.local-region, .quantum-region, .ns-region) {
+.bell-figure :is(.local-region, .quantum-region, .ns-region) {
   fill: var(--shade); stroke: var(--outline); stroke-width: 1.6;
 }
 .region-key { list-style: none; padding: 0; margin: 0; }
@@ -204,7 +228,4 @@
 .bell-proof summary { color: var(--accent); font-size: 16px; }
 @container (max-width: 660px) {
   .bell-explorer { grid-template-columns: 1fr; gap: 8px; }
-  .models > div { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .models > div > :last-child { grid-column: 1 / -1; }
-  .models .model-head > :last-child { display: none; }
 }

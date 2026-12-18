@@ -18,8 +18,20 @@ addEventListener('resize', markSection);
 addEventListener('load', markSection);
 markSection();
 
+// Open the result before fragment navigation, including repeat visits to the same link.
+function revealTheory(hash) {
+  const entry = document.getElementById(hash.slice(1));
+  if (entry?.matches('details.theory')) entry.open = true;
+}
+document.querySelector('#landscape').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) revealTheory(link.getAttribute('href'));
+});
+addEventListener('hashchange', () => revealTheory(location.hash));
+revealTheory(location.hash);
+
 // The two coordinates specify the entire correlation matrix on this slice.
-function enableLandscape(figure) {
+function enableBellExplorer(figure) {
   const plot = figure.querySelector('.bell-plot');
   const sliders = [...figure.querySelectorAll('input')];
   const marker = plot.querySelector('.marker');
@@ -79,4 +91,4 @@ function enableLandscape(figure) {
   for (const control of figure.querySelectorAll('.plot-hint, .bell-controls, .examples')) control.hidden = false;
   update();
 }
-document.querySelectorAll('.landscape').forEach(enableLandscape);
+document.querySelectorAll('.bell-figure').forEach(enableBellExplorer);
