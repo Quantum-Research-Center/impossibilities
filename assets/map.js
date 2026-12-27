@@ -1,4 +1,4 @@
-// No-go atlas: interaction for the static SVG map built by build.py.
+// Quantum impossibilities: interaction for the static SVG map built by build.py.
 (() => {
   const data = JSON.parse(document.getElementById('map-data').textContent);
   const byId = Object.fromEntries(data.nodes.map(n => [n.id, n]));

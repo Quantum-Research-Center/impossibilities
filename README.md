@@ -1,4 +1,4 @@
-# No-go atlas: impossibility results in quantum information
+# Quantum impossibilities
 
 An interactive frontier map of **impossibility results** in quantum computing, quantum information and
 generalised probabilistic theories (GPTs). For each result it shows what is proved, what is only partly settled,
@@ -30,7 +30,7 @@ Or open `index.html` locally in a browser. No build tools or dependencies are ne
 
 ## Editing
 
-The atlas uses [`data/impossibilities.json`](data/impossibilities.json).
+The map uses [`data/impossibilities.json`](data/impossibilities.json).
 
 - `nodes`: each result has an `id`, a `parent` (a branch or another result), a `status` (`established`, `partial`, `conjectured`, `open`, `claimed`, `refuted`),
   a short map `label`, a full `title`, a `statement`, an optional `unknown`, `sources` (keys into `papers`) and optional `links`

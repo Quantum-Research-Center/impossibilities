@@ -206,7 +206,7 @@ HEAD = """<!doctype html>
 <script>try{{const t=localStorage.getItem('imp-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <link rel="stylesheet" href="{base}assets/map.css">{extra}</head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar"><a class="brand" href="{base}index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9" class="b-ring"/><path d="M-6.4-6.4 6.4 6.4" class="b-slash"/></svg><span>No-go atlas</span></a>
+<header class="bar"><a class="brand" href="{base}index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9" class="b-ring"/><path d="M-6.4-6.4 6.4 6.4" class="b-slash"/></svg><span>Quantum impossibilities</span></a>
 <button id="theme" type="button" aria-label="Toggle colour theme">◐</button></header>
 """
 
@@ -373,7 +373,7 @@ def topic_guide(d, n, path):
         for p in (d["papers"][key] for key in n["sources"]))
     guide = Template(path.read_text(encoding="utf-8")).substitute(
         title=esc(n["title"]), results="\n".join(results), references=references)
-    head = HEAD.format(title=f'{esc(n["title"])} — No-go atlas', desc=esc(n["statement"]),
+    head = HEAD.format(title=f'{esc(n["title"])} — Quantum impossibilities', desc=esc(n["statement"]),
                        base="../", extra='<link rel="stylesheet" href="../assets/guide.css">'
                                         '<script defer src="../assets/guide.js"></script>')
     return with_mathjax(f'{head}<main id="main" tabindex="-1" class="guide">{guide}</main>\n'
@@ -400,7 +400,7 @@ def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
             f'<li><time>{paper["year"]}</time> — <a href="{esc(paper["url"])}">{page_text(d, n["id"], paper["title"])}</a>. '
             f'{esc(paper["authors"].rstrip("."))}.</li>' for paper in milestones)
         trajectory = (f'<h2>Research trajectory</h2><p>{page_text(d, n["id"], n["trajectory"])}</p>'
-                      f'<p class="note">Milestones represented in this atlas’ references, in chronological order; not a complete literature survey.</p>'
+                      f'<p class="note">Milestones represented in this map’s references, in chronological order; not a complete literature survey.</p>'
                       f'<ol class="trajectory">{timeline}</ol>')
     srcs = "".join(
         f'<li><a href="{esc(d["papers"][s]["url"])}">{page_text(d, n["id"], d["papers"][s]["title"])}</a>. '
@@ -424,13 +424,13 @@ def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
 def theorem_directory(d):
     """A standalone directory of all mapped results, grouped by atlas branch."""
     head = HEAD.format(title=f'No-go theorems — {esc(d["title"])}',
-                       desc="Individual pages for the results and open questions in the No-go atlas.",
+                       desc="Individual pages for the results and open questions about quantum impossibilities.",
                        base="../", extra="")
     count = sum(1 for n in d["nodes"] if n.get("kind") != "topic")
     return with_mathjax(f"""{head}<main id="main" tabindex="-1" class="page">
 <p class="kicker"><a href="../index.html">{esc(d["title"])} map</a> · theorem directory</p>
 <h1>No-go theorems and related results</h1>
-<p>Browse {count} individual pages from the atlas, grouped by topic. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
+<p>Browse {count} individual pages from the map, grouped by topic. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
 {directory(d, on_map=False)}
 </main>
 {THEME_JS}
