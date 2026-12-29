@@ -142,7 +142,7 @@ LOGO = ('<a class="site-logo" href="https://quantumresearch.center/">'
 HEAD = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
-<link rel="icon" href="{base}assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="{base}assets/qrc-icon.svg" type="image/svg+xml">
 <script>try{{const t=localStorage.getItem('imp-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
