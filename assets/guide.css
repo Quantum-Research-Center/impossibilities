@@ -24,8 +24,6 @@
   border-bottom: 1px solid var(--line);
 }
 .brand { font-size: 18px; font-weight: 720; letter-spacing: -.04em; }
-.brand svg { width: 26px; height: 26px; }
-.b-slash { stroke: var(--signal); }
 #theme { font-size: 20px; border-radius: 50%; border-color: var(--line); width: 36px; height: 36px; padding: 0; }
 #theme:hover { background: var(--accent-soft); }
 .guide { font-size: 17px; line-height: 1.76; }

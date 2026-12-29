@@ -2,30 +2,51 @@
 """Build the impossibility-results frontier map.
 
 Reads the atlas, derivations and mathematical proofs in data/ and writes:
-  index.html             the interactive map (static SVG + assets/map.js)
-  nodes/<id>.html        one plain page per node, readable without JavaScript
-  no-go-theorems/        theorem directory and individual result pages
+  index.html                    the interactive map (drawn by assets/map.js)
+  problems/index.html           every result, grouped by branch
+  problems/<branch>/index.html  one branch and its results
+  problems/<branch>/<id>.html   one page per result, readable without JavaScript
 
 Run:  python3 build.py
 """
+import argparse
 import html
 import json
 import re
+import shutil
+from datetime import date
 from pathlib import Path
 from string import Template
 
 ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "problems"
 DATA = json.loads((ROOT / "data" / "impossibilities.json").read_text(encoding="utf-8"))
 
-ROW = 25           # vertical spacing between leaves
-GAP = 34           # extra space between topic groups
-TOPIC_DX = 175     # root -> topic horizontal distance
-LEAF_DX = 345      # root -> leaf horizontal distance
-CHILD_DX = 40      # indent for a result nested under another result
-TEXT_ROOM = 270    # space reserved for leaf labels
-MARGIN_Y = 46
+NAME = "Quantum impossibilities"
 
 esc = html.escape
+
+
+# ---------------------------------------------------------------- addresses
+def is_topic(n):
+    return n.get("kind") == "topic"
+
+
+def branch_of(d, node_id):
+    """The branch (topic with a folder) that a result belongs to."""
+    by_id = {n["id"]: n for n in d["nodes"]}
+    n = by_id[node_id]
+    while not is_topic(n):
+        n = by_id[n["parent"]]
+    return n
+
+
+def page_path(d, node_id):
+    """Path of a node's page, relative to problems/."""
+    branch = branch_of(d, node_id)
+    if branch["id"] != node_id:
+        return f'{branch["folder"]}/{node_id}.html'
+    return f'{branch["folder"]}/index.html' if branch.get("parent") else "index.html"
 
 
 # ---------------------------------------------------------------- validation
@@ -44,6 +65,8 @@ def validate(d):
             assert link["to"] in known, f"{n['id']}: link to unknown {link['to']}"
             assert link["rel"] in d["relations"], f"{n['id']}: unknown relation {link['rel']}"
     topics = [n["id"] for n in d["nodes"] if n.get("kind") == "topic" and n.get("parent")]
+    folders = [n.get("folder") for n in d["nodes"] if n["id"] in topics]
+    assert all(folders) and len(set(folders)) == len(folders), "every branch needs its own folder"
     placed = d["layout"]["left"] + d["layout"]["right"]
     assert sorted(placed) == sorted(topics), "layout must list every branch exactly once"
 
@@ -56,196 +79,191 @@ def result_children(d):
     return children
 
 
-# ---------------------------------------------------------------- layout
-def layout(d):
-    root = next(n["id"] for n in d["nodes"] if n.get("kind") == "topic" and not n.get("parent"))
-    children = result_children(d)
-
-    def rows(parent, depth=0):
-        for n in children.get(parent, []):
-            yield n["id"], depth
-            yield from rows(n["id"], depth + 1)
-
-    branches = {t: list(rows(t)) for t in d["layout"]["left"] + d["layout"]["right"]}
-
-    def side_height(topics):
-        return sum(len(branches[t]) * ROW for t in topics) + GAP * (len(topics) - 1)
-
-    H = max(side_height(d["layout"]["left"]), side_height(d["layout"]["right"])) + 2 * MARGIN_Y
-    W = 2 * (LEAF_DX + TEXT_ROOM + 20)
-    cx, cy = W / 2, H / 2
-    pos = {root: (cx, cy, 0)}
-    for side, sign in (("right", 1), ("left", -1)):
-        topics = d["layout"][side]
-        y = cy - side_height(topics) / 2 + ROW / 2
-        for t in topics:
-            ys = []
-            for node_id, depth in branches[t]:
-                pos[node_id] = (cx + sign * (LEAF_DX + depth * CHILD_DX), y, sign)
-                ys.append(y)
-                y += ROW
-            y += GAP
-            pos[t] = (cx + sign * TOPIC_DX, sum(ys) / len(ys), sign)
-    assert len(pos) == len(d["nodes"]), "every result must descend from a mapped branch"
-    return root, pos, W, H
-
-
-def curve(a, b):
-    (x1, y1), (x2, y2) = a, b
-    if abs(x2 - x1) == CHILD_DX:
-        # Leave the parent vertically to keep the line clear of its label.
-        return f"M{x1:.1f} {y1:.1f}Q{x1:.1f} {y2:.1f} {x2:.1f} {y2:.1f}"
-    mx = (x1 + x2) / 2
-    return f"M{x1:.1f} {y1:.1f}C{mx:.1f} {y1:.1f} {mx:.1f} {y2:.1f} {x2:.1f} {y2:.1f}"
-
-
-def arc(a, b, centre):
-    """A cross-link that bows towards the centre of the map."""
-    (x1, y1), (x2, y2) = a, b
-    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-    k = 0.35 if abs(x1 - x2) < 1 else 0.15
-    qx, qy = mx + (centre[0] - mx) * k, my + (centre[1] - my) * k
-    return f"M{x1:.1f} {y1:.1f}Q{qx:.1f} {qy:.1f} {x2:.1f} {y2:.1f}"
-
-
 # ---------------------------------------------------------------- glyphs
 def glyph(status):
+    """Status mark; the ones in the accent colour are the frontier."""
     return {
-        "topic": '<circle class="g-topic" r="8"/>',
         "established": '<circle class="g-fill" r="5"/>',
-        "partial": '<circle class="g-ring" r="6"/><path class="g-half" d="M0-6A6 6 0 0 0 0 6Z"/>',
-        "conjectured": '<circle class="g-ring g-dash" r="6.5"/>',
-        "open": '<circle class="g-ring g-strong" r="6.5"/>',
-        "claimed": '<path class="g-ring" d="M0-7 7 0 0 7-7 0Z"/>',
-        "refuted": '<path class="g-cross" d="M-4.5-4.5 4.5 4.5M4.5-4.5-4.5 4.5"/>',
+        "partial": '<circle class="g-ring" r="5"/><path class="g-half" d="M0-5A5 5 0 0 1 0 5Z"/>',
+        "conjectured": '<circle class="g-ring g-dash" r="5"/>',
+        "open": '<circle class="g-ring g-strong" r="5"/>',
+        "claimed": '<path class="g-ring" d="M0-6 6 0 0 6-6 0Z"/>',
+        "refuted": '<path class="g-cross" d="M-4-4 4 4M4-4-4 4"/>',
     }[status]
 
 
-def legend(d):
-    items = []
-    for key, (name, desc) in d["statuses"].items():
-        items.append(
-            f'<li><svg viewBox="-10 -10 20 20" aria-hidden="true">{glyph(key)}</svg>'
-            f"<span><b>{esc(name)}</b> {esc(desc)}</span></li>"
-        )
-    return '<ul class="legend">' + "".join(items) + "</ul>"
+def mark(status):
+    return f'<svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">{glyph(status)}</svg>'
 
 
-# ---------------------------------------------------------------- map svg
-def svg_map(d):
-    root, pos, W, H = layout(d)
-    parts = [f'<svg id="map" viewBox="0 0 {W:.0f} {H:.0f}" data-width="{W:.0f}" data-height="{H:.0f}" '
-             f'role="group" aria-label="Map of {esc(d["title"])}. Every node links to its own page; '
-             f'the directory lists them all.">']
-    for n in d["nodes"]:
-        if n.get("parent"):
-            a, b = pos[n["parent"]][:2], pos[n["id"]][:2]
-            parts.append(f'<path class="edge" data-to="{n["id"]}" d="{curve(a, b)}"/>')
-    centre = pos[root][:2]
-    for n in d["nodes"]:
-        for link in n.get("links", []):
-            a, b = pos[n["id"]][:2], pos[link["to"]][:2]
-            parts.append(f'<path class="cross" hidden data-a="{n["id"]}" data-b="{link["to"]}" d="{arc(a, b, centre)}"/>')
-    for n in d["nodes"]:
-        x, y, sign = pos[n["id"]]
-        topic = n.get("kind") == "topic"
-        status = "topic" if topic else n["status"]
-        frontier = (not topic) and status in d["frontier"]
-        cls = ["node", f"n-{status}"] + (["frontier"] if frontier else [])
-        if topic:
-            ty = 26 if not n.get("parent") else -15
-            text = f'<text y="{ty}" text-anchor="middle">{esc(n["label"])}</text>'
-            hit = '<circle class="hit" r="13"/>'
+def branch_order(d):
+    """Branches clockwise around the map, starting at the top."""
+    return d["layout"]["right"] + d["layout"]["left"]
+
+
+def listing(d, parent, prefix, *, on_map=False):
+    """Nested list of the results under a node; prefix leads from the page to problems/."""
+    rows = []
+    for n in result_children(d).get(parent, []):
+        node_id = n["id"]
+        url = f"{prefix}{page_path(d, node_id)}"
+        status = d["statuses"][n["status"]][0]
+        nested = listing(d, node_id, prefix, on_map=on_map)
+        if on_map:
+            rows.append(f'<li><a href="{url}" data-node="{node_id}" title="{esc(status)}">{mark(n["status"])}'
+                        f'<span>{esc(n["title"])}</span></a>{nested}</li>')
         else:
-            anchor, tx = ("start", 13) if sign > 0 else ("end", -13)
-            text = f'<text x="{tx}" y="4" text-anchor="{anchor}">{esc(n["label"])}</text>'
-            hit = '<circle class="hit" r="11"/>'
-        tip = n["title"] + ("" if topic else f' ({d["statuses"][status][0]})')
-        pip_x = -5 if topic else (13 if sign > 0 else -27)
-        parts.append(
-            f'<a class="{" ".join(cls)}" href="nodes/{n["id"]}.html" data-id="{n["id"]}" '
-            f'transform="translate({x:.1f} {y:.1f})"><title>{esc(tip)}</title>{hit}{glyph(status)}{text}'
-            f'<g class="pips" transform="translate({pip_x} {9 if not topic else 12})"></g></a>'
-        )
-    parts.append("</svg>")
-    return "".join(parts)
+            rows.append(f'<li><a href="{url}">{page_text(d, node_id, n["title"])}</a> '
+                        f'<small>{esc(status)}</small>{nested}</li>')
+    return f'<ul>{"".join(rows)}</ul>' if rows else ""
 
 
 def directory(d, *, on_map=True):
-    children = result_children(d)
-    prefix = "nodes/" if on_map else ""
-
-    def listing(parent):
-        rows = []
-        for n in children.get(parent, []):
-            node_id = n["id"]
-            attr = f' data-node="{node_id}"' if on_map else ""
-            title = esc(n["title"]) if on_map else page_text(d, n["id"], n["title"])
-            rows.append(
-                f'<li><a href="{prefix}{node_id}.html"{attr}>{title}</a> '
-                f'<small>{esc(d["statuses"][n["status"]][0])}</small>{listing(node_id)}</li>'
-            )
-        return f'<ul>{"".join(rows)}</ul>' if rows else ""
-
     groups = []
     by_id = {n["id"]: n for n in d["nodes"]}
-    for topic in d["layout"]["right"] + d["layout"]["left"]:
-        title = esc(by_id[topic]["title"])
+    for topic in branch_order(d):
+        n = by_id[topic]
         if on_map:
-            groups.append(f'<details><summary>{title}</summary>{listing(topic)}</details>')
+            count = sum(1 for m in d["nodes"] if not is_topic(m) and branch_of(d, m["id"]) is n)
+            groups.append(f'<div><h4><a href="problems/{page_path(d, topic)}">{esc(n["label"])}</a> · {count}</h4>'
+                          f'{listing(d, topic, "problems/", on_map=True)}</div>')
         else:
-            groups.append(f'<section><h2>{title}</h2>{listing(topic)}</section>')
+            groups.append(f'<section><h2><a href="{page_path(d, topic)}">{esc(n["title"])}</a></h2>{listing(d, topic, "")}</section>')
     return "".join(groups)
 
 
 # ---------------------------------------------------------------- pages
+# The center's logo, a link to its home page, as on the other project sites.
+LOGO = ('<a class="site-logo" href="https://quantumresearch.center/">'
+        '<svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/>'
+        '<rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg>'
+        '<span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a>')
+
 HEAD = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="icon" href="{base}assets/icon.svg" type="image/svg+xml">
 <script>try{{const t=localStorage.getItem('imp-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
-<link rel="stylesheet" href="{base}assets/map.css">{extra}</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="{base}assets/logo.css">
+{styles}</head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar"><a class="brand" href="{base}index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9" class="b-ring"/><path d="M-6.4-6.4 6.4 6.4" class="b-slash"/></svg><span>Quantum impossibilities</span></a>
-<button id="theme" type="button" aria-label="Toggle colour theme">◐</button></header>
 """
+
+THEME_BUTTON = '<button id="theme" type="button" aria-label="Toggle colour theme">◐</button>'
+
+
+def page_head(title, desc, base, extra=""):
+    """Head and top bar of a page under problems/."""
+    styles = f'<link rel="stylesheet" href="{base}assets/page.css">{extra}'
+    return (HEAD.format(title=esc(title), desc=esc(desc), base=base, styles=styles) +
+            f'<header class="bar">{LOGO}<a class="brand" href="{base}index.html">{NAME}</a>{THEME_BUTTON}</header>\n')
+
 
 THEME_JS = """<script>document.getElementById('theme').addEventListener('click',()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('imp-theme',r.dataset.theme)}catch(e){}});</script>"""
 
 
-def index_page(d):
-    leaves = [n for n in d["nodes"] if n.get("kind") != "topic"]
-    n_frontier = sum(1 for n in leaves if n["status"] in d["frontier"])
-    data_json = json.dumps({k: d[k] for k in ("id", "title", "nodes", "papers", "statuses", "frontier", "relations")},
-                           ensure_ascii=False).replace("</", "<\\/")
-    head = HEAD.format(title=f'{esc(d["title"])} — frontier map', desc=esc(d["subtitle"]), base="",
-                       extra='<script defer src="assets/map.js"></script>')
-    return f"""{head}<main id="main" tabindex="-1">
-<header class="intro"><div><p class="kicker">Frontier map</p><h1>{esc(d["title"])}</h1><p>{esc(d["subtitle"])}</p></div>
-<p class="count">{len(leaves)} results and questions · {n_frontier} on the frontier · compiled {esc(d["checked"])}</p></header>
-<div class="workspace">
-<aside class="tools" aria-label="Explore the map">
-<label for="search">Find a node</label><input id="search" type="search" placeholder="Try cloning, PR box, Eastin…" autocomplete="off">
-<label for="view">Show</label><select id="view"><option value="all">Everything</option><option value="frontier">Only the frontier</option><option value="unexplored">Only what I haven’t explored</option></select>
-<p id="view-status" role="status"></p>
-<h2>What the field knows</h2>{legend(d)}
-<h2>My trail</h2><ol id="trail" class="trail"></ol><p id="trail-empty" class="note">Your path appears here as you jump between nodes.</p>
-<details class="log"><summary>Save or restore my notes</summary><div>
-<p class="note">Notes, progress and trail live only in this browser. Back them up to keep them.</p>
-<button id="log" type="button">Download research log</button><button id="backup" type="button">Download backup</button>
-<label class="restore" for="restore">Restore from backup</label><input id="restore" type="file" accept="application/json">
-<p id="log-status" class="note" role="status"></p></div></details>
-<details class="directory"><summary>Browse every node</summary><div>{directory(d)}</div></details>
-</aside>
-<section class="canvas" aria-label="Frontier map">{svg_map(d)}
-<div class="controls"><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="fit" type="button">Fit map</button></div></section>
-<aside id="detail" class="detail" aria-label="Selected node" aria-live="polite"><p class="kicker">Start anywhere</p><h2>Pick a node</h2>
-<p>Filled dots are proved. Hollow rings, half-filled rings and diamonds are the frontier; crossed-out labels are statements shown to be false.</p>
-<p>Selecting a node shows what is known, what is still open, what it connects to, and where to read more.</p></aside>
+def view_options(d):
+    options = [("all", "Everything"), ("frontier", "Only the frontier"), ("unexplored", "Only what I haven’t explored")]
+    options += [(f"status:{k}", f"Status: {name}") for k, (name, _) in d["statuses"].items()]
+    return "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in options)
+
+
+def index_page(d, derived):
+    """The map page. assets/map.js draws both maps; the lists of nodes and publications work without it."""
+    results = [n for n in d["nodes"] if not is_topic(n)]
+    on_frontier = sum(1 for n in results if n["status"] in d["frontier"])
+    papers = sorted(d["papers"].items(), key=lambda kv: (kv[1]["year"], kv[1]["title"]))
+    data = {k: d[k] for k in ("id", "title", "papers", "statuses", "frontier", "relations")}
+    data["branches"] = branch_order(d)
+    data["nodes"] = [{**{k: v for k, v in n.items() if k != "trajectory"},
+                      "page": f'problems/{page_path(d, n["id"])}', "derived": n["id"] in derived} for n in d["nodes"]]
+    data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+    legend = "".join(
+        f'<li><button type="button" aria-pressed="true" data-status="{k}">{mark(k)}<span><b>{esc(name)} '
+        f'<span class="counts">{sum(1 for n in results if n["status"] == k)}</span></b><span>{esc(desc)}</span></span></button></li>'
+        for k, (name, desc) in d["statuses"].items())
+    used = {k: sum(1 for n in results if k in n.get("sources", [])) for k in d["papers"]}
+    sources = '<option value="">All sources</option>' + "".join(
+        f'<option value="{k}">{p["year"]} · {esc(p["title"])}</option>' for k, p in papers if used[k])
+    timeline = "".join(
+        f'<li><div class="yr">{p["year"]}</div><div><div class="t">{esc(p["title"])}</div><div class="a">{esc(p["authors"])}</div>'
+        '<div class="acts">'
+        + (f'<button type="button" class="chip" data-paper="{k}">Show its {used[k]} result{"s" if used[k] > 1 else ""} on the map</button>'
+           if used[k] else "")
+        + f'<a href="{esc(p["url"])}" target="_blank" rel="noopener">Source</a></div></div></li>' for k, p in papers)
+    fields = "".join(f'<span><i style="background:var(--c-{n["id"]})"></i>{esc(n["label"])}</span>'
+                     for n in d["nodes"] if n.get("folder"))
+    views = view_options(d)
+    checked = date.fromisoformat(d["checked"])
+    head = HEAD.format(title=f"{NAME} — frontier map", desc=esc(d["subtitle"]), base="",
+                       styles='<link rel="stylesheet" href="assets/map.css"><script defer src="assets/map.js"></script>')
+    return f"""{head}<header class="mast wrap">
+<nav class="home">{LOGO}{THEME_BUTTON}</nav>
+<div class="eyebrow">Frontier map · No-go theorems</div>
+<h1>{NAME}</h1>
+<p class="sub">{esc(d["subtitle"])}</p>
+<div class="meta-row"><span class="hint">Literature reviewed {checked.day} {checked:%B %Y}.</span>
+<a href="problems/index.html">All result pages</a>
+<span class="counts">{len(results)} results and questions · {on_frontier} on the frontier · {len(papers)} publications</span></div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<noscript><p>The maps need JavaScript. Every result is listed under <a href="#nodes">Browse every node</a>.</p></noscript>
+<div class="rmap">
+<div class="rmap-tools">
+<label for="q">Find on the map</label><input type="search" id="q" placeholder="Cloning, PR box, Eastin…" autocomplete="off">
+<button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="fit">Whole map</button>
+<select id="view" aria-label="Which nodes to show">{views}</select>
+<select id="source" aria-label="Source">{sources}</select>
+<span class="hint" id="shown" role="status"></span>
 </div>
-<p class="footnote">Statuses summarise the cited sources as of the compilation date; they are not re-derivations of the proofs. Each no-go theorem holds under its stated assumptions, so read the source before relying on a one-line summary. The map is a growing selection: a missing result means it has not been mapped yet. Edit <code>data/impossibilities.json</code> and run <code>python3 build.py</code> to extend it.</p>
-<p class="footnote"><a href="no-go-theorems/index.html">Browse individual theorem and result pages</a>.</p>
-<noscript><p class="footnote">Without JavaScript, every node still opens as its own page. Notes and the trail need JavaScript.</p></noscript>
+<ul id="hits" hidden></ul>
+<div class="rmap-view">
+<svg id="rmap" viewBox="-500 -500 1000 1000" role="group" aria-label="Results and open questions, coloured by branch. The oldest are at the centre and the newest at the rim. The same nodes are listed below under Browse every node."></svg>
+<p class="rmap-key"><span><i></i>Result or question, coloured by branch</span><span><i class="k-big"></i>Larger when it connects to more of the others</span><span><i class="k-open"></i>On the frontier: not fully settled</span></p>
+<p class="rmap-key rmap-fields">{fields}</p>
+</div>
+<section id="panel" aria-label="Selected node" tabindex="0"></section>
+<div class="rmap-foot">
+<p>The further from the centre, the later a node’s earliest source. Each ring marks the end of the year written on it; the rings are evenly spaced, the years between them are not. Dark lines join the selected node to the ones it connects to; thin lines follow the earlier ones further back. The connections are our own reading of the literature, not citations.</p>
+<div class="trail" id="trail" hidden></div>
+<details class="log"><summary>Save or restore my notes</summary>
+<p>Notes, progress and trail live only in this browser. Back them up to keep them.</p>
+<button id="log" type="button">Download research log</button><button id="backup" type="button">Download backup</button>
+<label for="restore">Restore from backup</label> <input id="restore" type="file" accept="application/json">
+<p id="log-status" role="status"></p></details>
+</div>
+</div>
+
+<section class="idx" id="nodes">
+<h2>Browse every node</h2>
+<p class="hint" style="margin:0">The status of every result at a glance, grouped by branch. Select a name on this map or in the list below it to read the details. Each node also has <a href="problems/index.html">its own page</a>; {len(derived)} of them include mathematical derivations.</p>
+<div class="smap">
+<div class="smap-rail">
+<div><label for="sq">Find a node</label><input type="search" id="sq" placeholder="Cloning, PR box, Eastin…" autocomplete="off"></div>
+<div><label for="sview">Show</label><select id="sview">{views}</select></div>
+<div><label for="ssource">Source</label><select id="ssource">{sources}</select></div>
+<div><h3>What the field knows</h3><ul class="legend" id="legend">{legend}</ul>
+<p class="hint" style="margin:10px 0 0">Marks in colour are the frontier. Click a status to hide or show it.</p></div>
+</div>
+<div class="stage" id="stage">
+<div class="zoom"><button type="button" id="szin" aria-label="Zoom in">+</button><button type="button" id="szout" aria-label="Zoom out">−</button><button type="button" id="sfit">Fit map</button></div>
+<svg id="smap" role="group" aria-label="Status map: every node, grouped by branch and marked by status"></svg>
+<section id="sheet" aria-label="Details of the selected node" hidden></section>
+</div>
+</div>
+<div class="cols" id="cols">{directory(d)}</div>
+</section>
+
+<section class="idx" style="border-top:1px solid var(--line)">
+<h2>Key literature</h2>
+<p class="hint" style="margin:0">The publications behind the map, oldest first. Each one can be picked out on the map.</p>
+<ul class="timeline" id="timeline">{timeline}</ul>
+</section>
+
+<footer>Statuses summarise the cited sources as of the review date; they are not re-derivations of the proofs. Each no-go theorem holds under its stated assumptions, so read the source before relying on a one-line summary. The map is a growing selection: a missing result means it has not been mapped yet.</footer>
 </main>
 <script id="map-data" type="application/json">{data_json}</script>
 {THEME_JS}
@@ -280,10 +298,10 @@ def page_text(d, node_id, text):
     return esc(text)
 
 
-def with_mathjax(page):
+def with_mathjax(page, base):
     if r"\(" not in page and r"\[" not in page:
         return page
-    script = '<script defer src="../assets/mathjax/tex-svg.js"></script>'
+    script = f'<script defer src="{base}assets/mathjax/tex-svg.js"></script>'
     return page.replace("</head>", script + "</head>", 1)
 
 
@@ -343,7 +361,7 @@ def proof_sections(d, graph, proofs):
     for node in incoming:
         routes = []
         for path in paths(node):
-            links = [f'<a href="{k}.html#derivations">{esc(results[k]["label"])}</a>' for k in path[:-1]]
+            links = [f'<a href="../{page_path(d, k)}#derivations">{esc(results[k]["label"])}</a>' for k in path[:-1]]
             chain = " → ".join(links + [esc(results[node]["label"])])
             keys = [path[0]] + [f"{a}--{b}" for a, b in zip(path, path[1:])]
             earlier = ""
@@ -373,96 +391,130 @@ def topic_guide(d, n, path):
         for p in (d["papers"][key] for key in n["sources"]))
     guide = Template(path.read_text(encoding="utf-8")).substitute(
         title=esc(n["title"]), results="\n".join(results), references=references)
-    head = HEAD.format(title=f'{esc(n["title"])} — Quantum impossibilities', desc=esc(n["statement"]),
-                       base="../", extra='<link rel="stylesheet" href="../assets/guide.css">'
-                                        '<script defer src="../assets/guide.js"></script>')
+    head = page_head(f'{n["title"]} — {NAME}', n["statement"], "../../",
+                     '<link rel="stylesheet" href="../../assets/guide.css"><script defer src="../../assets/guide.js"></script>')
     return with_mathjax(f'{head}<main id="main" tabindex="-1" class="guide">{guide}</main>\n'
-                        f'{THEME_JS}\n</body></html>\n')
+                        f'{THEME_JS}\n</body></html>\n', "../../")
 
 
-def node_page(d, n, *, page_dir="", collection_name=None, derivation=""):
+def page_shell(d, *, title, desc, base, body):
+    head = page_head(f'{title} — {NAME}', desc, base)
+    return with_mathjax(f"""{head}<main id="main" tabindex="-1" class="page">
+{body}
+<p class="note">Compiled {esc(d["checked"])}.</p></main>
+{THEME_JS}
+</body></html>
+""", base)
+
+
+def source_list(d, n):
+    items = "".join(
+        f'<li><a href="{esc(p["url"])}">{page_text(d, n["id"], p["title"])}</a>. '
+        f'{esc(p["authors"])}, {p["year"]}.</li>' for p in (d["papers"][s] for s in n.get("sources", [])))
+    return f"<h2>Sources</h2><ul>{items}</ul>" if items else ""
+
+
+def result_page(d, n, derivation=""):
+    """problems/<branch>/<id>.html"""
     by_id = {m["id"]: m for m in d["nodes"]}
-    topic = n.get("kind") == "topic"
-    status = "Branch" if topic else d["statuses"][n["status"]][0]
-    intro_path = ROOT / "data" / "introductions" / f'{n["id"]}.html'
-    if topic and intro_path.is_file():
-        return topic_guide(d, n, intro_path)
-    status_note = "" if topic else f'<p class="note">{esc(d["statuses"][n["status"]][1])}</p>'
+    branch = branch_of(d, n["id"])
+    name, meaning = d["statuses"][n["status"]]
     unknown = f'<h2>Still unknown</h2><p class="unknown">{page_text(d, n["id"], n["unknown"])}</p>' if n.get("unknown") else ""
     conns = "".join(
-        f'<li>{esc(word)}: <a href="{("../nodes/" if collection_name and by_id[to].get("kind") == "topic" else page_dir)}{to}.html">'
-        f'{page_text(d, to, by_id[to]["title"])}</a></li>'
-                    for word, to in connections(d, n["id"]))
-    trajectory = ""
+        f'<li>{esc(word)}: <a href="../{page_path(d, to)}">{page_text(d, to, by_id[to]["title"])}</a></li>'
+        for word, to in connections(d, n["id"]))
     if n.get("trajectory"):
         milestones = sorted((d["papers"][s] for s in n.get("sources", [])), key=lambda p: p["year"])
         timeline = "".join(
             f'<li><time>{paper["year"]}</time> — <a href="{esc(paper["url"])}">{page_text(d, n["id"], paper["title"])}</a>. '
             f'{esc(paper["authors"].rstrip("."))}.</li>' for paper in milestones)
-        trajectory = (f'<h2>Research trajectory</h2><p>{page_text(d, n["id"], n["trajectory"])}</p>'
-                      f'<p class="note">Milestones represented in this map’s references, in chronological order; not a complete literature survey.</p>'
-                      f'<ol class="trajectory">{timeline}</ol>')
-    srcs = "".join(
-        f'<li><a href="{esc(d["papers"][s]["url"])}">{page_text(d, n["id"], d["papers"][s]["title"])}</a>. '
-        f'{esc(d["papers"][s]["authors"])}, {d["papers"][s]["year"]}.</li>' for s in n.get("sources", []))
-    sources = f'<h2>Sources</h2><ul>{srcs}</ul>' if not n.get("trajectory") else ""
-    crumb = f' · <a href="../no-go-theorems/index.html">{esc(collection_name)}</a>' if collection_name else ""
-    head = HEAD.format(title=f'{esc(n["title"])} — {esc(d["title"])}', desc=esc(n["statement"][:160]),
-                       base="../", extra="")
-    return with_mathjax(f"""{head}<main id="main" tabindex="-1" class="page">
-<p class="kicker"><a href="../index.html#{n["id"]}">{esc(d["title"])} map</a>{crumb} · {esc(status)}</p>
-<h1>{page_text(d, n["id"], n["title"])}</h1>{status_note}
+        sources = (f'<h2>Research trajectory</h2><p>{page_text(d, n["id"], n["trajectory"])}</p>'
+                   f'<p class="note">Milestones represented in this map’s references, in chronological order; not a complete literature survey.</p>'
+                   f'<ol class="trajectory">{timeline}</ol>')
+    else:
+        sources = source_list(d, n)
+    return page_shell(d, title=n["title"], desc=n["statement"][:160], base="../../", body=f"""\
+<p class="kicker"><a href="../../index.html#{n["id"]}">Show on the map</a> · <a href="../index.html">All results</a> · <a href="index.html">{esc(branch["label"])}</a> · {esc(name)}</p>
+<h1>{page_text(d, n["id"], n["title"])}</h1><p class="note">{esc(meaning)}</p>
 <p>{page_text(d, n["id"], n["statement"])}</p>{unknown}
 {derivation}<h2>Connections</h2><ul>{conns}</ul>
-{trajectory}{sources}
-<p class="note">Compiled {esc(d["checked"])}.</p></main>
-{THEME_JS}
-</body></html>
-""")
+{sources}""")
 
 
-def theorem_directory(d):
-    """A standalone directory of all mapped results, grouped by atlas branch."""
-    head = HEAD.format(title=f'No-go theorems — {esc(d["title"])}',
-                       desc="Individual pages for the results and open questions about quantum impossibilities.",
-                       base="../", extra="")
-    count = sum(1 for n in d["nodes"] if n.get("kind") != "topic")
-    return with_mathjax(f"""{head}<main id="main" tabindex="-1" class="page">
-<p class="kicker"><a href="../index.html">{esc(d["title"])} map</a> · theorem directory</p>
+def branch_page(d, n):
+    """problems/<branch>/index.html, or the long-form guide if data/introductions/ has one."""
+    intro_path = ROOT / "data" / "introductions" / f'{n["id"]}.html'
+    if intro_path.is_file():
+        return topic_guide(d, n, intro_path)
+    return page_shell(d, title=n["title"], desc=n["statement"][:160], base="../../", body=f"""\
+<p class="kicker"><a href="../../index.html#{n["id"]}">Show on the map</a> · <a href="../index.html">All results</a> · Branch</p>
+<h1>{page_text(d, n["id"], n["title"])}</h1>
+<p>{page_text(d, n["id"], n["statement"])}</p>
+<h2>Results</h2>{listing(d, n["id"], "../")}
+{source_list(d, n)}""")
+
+
+def problems_index(d):
+    """problems/index.html: every result, grouped by branch."""
+    root = next(n for n in d["nodes"] if is_topic(n) and not n.get("parent"))
+    count = sum(1 for n in d["nodes"] if not is_topic(n))
+    return page_shell(d, title="All results", base="../",
+                      desc="Individual pages for the results and open questions about quantum impossibilities.", body=f"""\
+<p class="kicker"><a href="../index.html#{root["id"]}">Show on the map</a> · All results</p>
 <h1>No-go theorems and related results</h1>
-<p>Browse {count} individual pages from the map, grouped by topic. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
+<p>{page_text(d, root["id"], root["statement"])}</p>
+<p>Browse {count} individual pages from the map, grouped by branch. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
 {directory(d, on_map=False)}
-</main>
-{THEME_JS}
-</body></html>
-""")
+{source_list(d, root)}""")
+
+
+def redirect_page(title, url):
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
+            f'<link rel="canonical" href="{url}"><meta http-equiv="refresh" content="1; url={url}">'
+            f'<script>location.replace("{url}" + location.hash)</script></head>'
+            f'<body><p>This page moved to <a href="{url}">{url}</a>.</p></body></html>\n')
+
+
+def write_redirects(d, site):
+    """Stubs at the addresses used before problems/ existed: nodes/<id>.html and no-go-theorems/<id>.html."""
+    for folder in ("nodes", "no-go-theorems"):
+        out = site / folder
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "index.html").write_text(redirect_page("All results", "../problems/index.html"), encoding="utf-8")
+        for n in d["nodes"]:
+            if folder == "nodes" or not is_topic(n):
+                (out / f'{n["id"]}.html').write_text(
+                    redirect_page(n["title"], f'../problems/{page_path(d, n["id"])}'), encoding="utf-8")
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Build the map and its pages.")
+    parser.add_argument("--redirects", type=Path, metavar="SITE",
+                        help="also write redirects from the old page addresses into this site folder")
+    args = parser.parse_args()
+
     validate(DATA)
     graph = json.loads((ROOT / "data" / "derivations.json").read_text(encoding="utf-8"))
     proofs = json.loads((ROOT / "data" / "proofs.json").read_text(encoding="utf-8"))
     sections = proof_sections(DATA, graph, proofs)
-    (ROOT / "index.html").write_text(index_page(DATA), encoding="utf-8")
-    out = ROOT / "nodes"
-    out.mkdir(exist_ok=True)
-    for old in out.glob("*.html"):
-        old.unlink()
-    for n in DATA["nodes"]:
-        (out / f'{n["id"]}.html').write_text(
-            node_page(DATA, n, derivation=sections.get(n["id"], "")), encoding="utf-8")
-    leaves = sum(1 for n in DATA["nodes"] if n.get("kind") != "topic")
-    theorem_out = ROOT / "no-go-theorems"
-    theorem_out.mkdir(exist_ok=True)
-    for old in theorem_out.glob("*.html"):
-        old.unlink()
-    (theorem_out / "index.html").write_text(theorem_directory(DATA), encoding="utf-8")
-    for n in DATA["nodes"]:
-        if n.get("kind") != "topic":
-            (theorem_out / f'{n["id"]}.html').write_text(
-                node_page(DATA, n, collection_name="theorem directory",
-                          derivation=sections.get(n["id"], "")), encoding="utf-8")
-    print(f"Built index.html, {len(DATA['nodes'])} node pages, and {leaves} theorem pages.")
+    (ROOT / "index.html").write_text(index_page(DATA, sections), encoding="utf-8")
+
+    # Rebuild problems/ from scratch so renamed or removed nodes leave no stale pages.
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    (OUT / "index.html").write_text(problems_index(DATA), encoding="utf-8")
+    branches = [n for n in DATA["nodes"] if n.get("folder")]
+    results = [n for n in DATA["nodes"] if not is_topic(n)]
+    for n in branches:
+        (OUT / n["folder"]).mkdir()
+        (OUT / page_path(DATA, n["id"])).write_text(branch_page(DATA, n), encoding="utf-8")
+    for n in results:
+        (OUT / page_path(DATA, n["id"])).write_text(
+            result_page(DATA, n, sections.get(n["id"], "")), encoding="utf-8")
+    if args.redirects:
+        write_redirects(DATA, args.redirects)
+    print(f"Built index.html and {len(results)} result pages in {len(branches)} branch folders.")
 
 
 if __name__ == "__main__":

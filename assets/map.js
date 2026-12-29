@@ -1,236 +1,352 @@
-// Quantum impossibilities: interaction for the static SVG map built by build.py.
+// Quantum impossibilities: the round map, the status map and the details of the selected node.
+// The page itself, with its lists of nodes and publications, is written by build.py.
 (() => {
-  const data = JSON.parse(document.getElementById('map-data').textContent);
-  const byId = Object.fromEntries(data.nodes.map(n => [n.id, n]));
-  const svg = document.getElementById('map');
-  const detail = document.getElementById('detail');
-  const $ = id => document.getElementById(id);
-  const nodeEls = Object.fromEntries([...svg.querySelectorAll('.node')].map(el => [el.dataset.id, el]));
-  const statusName = n => (n.status ? data.statuses[n.status][0] : 'Branch');
-  const depth = {skimmed: 1, studied: 2, mastered: 3};
+const data = JSON.parse(document.getElementById('map-data').textContent);
+const $ = id => document.getElementById(id);
+const byId = Object.fromEntries(data.nodes.map(n => [n.id, n]));
+const papers = data.papers, statuses = data.statuses, frontier = new Set(data.frontier);
+const root = data.nodes.find(n => n.kind === 'topic' && !n.parent);
+const branches = data.branches.map(id => byId[id]);
+const results = data.nodes.filter(n => n.kind !== 'topic');
+const branchOf = n => { while (n.kind !== 'topic') n = byId[n.parent]; return n; };
+const inBranch = Object.fromEntries(branches.map(b => [b.id, results.filter(n => branchOf(n) === b)]));
+const yearOf = n => Math.min(...n.sources.map(s => papers[s].year));
+const colour = n => `var(--c-${branchOf(n).id})`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const markSvg = s => document.querySelector(`#legend [data-status="${s}"] svg`).outerHTML;
+const NS = 'http://www.w3.org/2000/svg';
+const make = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
 
-  // ---- per-browser state: trail, progress, notes
-  const key = `nogo-atlas-${data.id}`;
-  const blank = () => ({trail: [], progress: {}, notes: {}});
-  let store = blank();
-  try { store = {...store, ...JSON.parse(localStorage.getItem(key) || '{}')}; } catch {}
-  const save = () => { try { localStorage.setItem(key, JSON.stringify(store)); } catch {} };
-  let current = null;
+// ---- per-browser state: trail, progress, notes
+const key = `nogo-atlas-${data.id}`, depth = {skimmed: 1, studied: 2, mastered: 3};
+const blank = () => ({trail: [], progress: {}, notes: {}});
+let store = blank();
+try { store = {...store, ...JSON.parse(localStorage.getItem(key) || '{}')}; } catch {}
+const save = () => { try { localStorage.setItem(key, JSON.stringify(store)); } catch {} };
 
-  const el = (tag, props = {}, ...kids) => {
-    const node = Object.assign(document.createElement(tag), props);
-    node.append(...kids);
-    return node;
-  };
+// ---- connections in both directions, each with the word that describes it
+const joined = Object.fromEntries(results.map(n => [n.id, new Map()]));
+const join = (a, word, b) => { if (joined[a] && joined[b] && !joined[a].has(b)) joined[a].set(b, word); };
+for (const n of results) {
+  for (const l of n.links || []) { const [there, back] = data.relations[l.rel]; join(n.id, there, l.to); join(l.to, back, n.id); }
+  join(n.id, 'Part of', n.parent); join(n.parent, 'Includes', n.id);
+}
+const near = id => [...joined[id].keys()];
 
-  const connections = id => {
-    const n = byId[id], rows = [];
-    if (n.parent) rows.push(['Part of', n.parent]);
-    for (const l of n.links || []) rows.push([data.relations[l.rel][0], l.to]);
-    for (const o of data.nodes) {
-      if (o.parent === id) rows.push(['Includes', o.id]);
-      for (const l of o.links || []) if (l.to === id) rows.push([data.relations[l.rel][1], o.id]);
-    }
-    return rows;
-  };
-
-  function renderPips(id) {
-    const g = nodeEls[id].querySelector('.pips');
-    g.replaceChildren();
-    for (let i = 0; i < (depth[store.progress[id]] || 0); i++) {
-      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      r.setAttribute('x', i * 4.5); r.setAttribute('width', 3); r.setAttribute('height', 3);
-      g.append(r);
-    }
-  }
-
-  function renderDetail(id) {
-    const n = byId[id];
-    const parts = [
-      el('p', {className: 'note'}, el('a', {href: `nodes/${id}.html`, textContent: 'Open as a page'})),
-      el('p', {className: 'kicker', textContent: statusName(n)}),
-      el('h2', {textContent: n.title}),
-      el('p', {textContent: n.statement}),
-    ];
-    if (n.unknown) parts.push(el('h3', {textContent: 'Still unknown'}), el('p', {className: 'unknown', textContent: n.unknown}));
-
-    parts.push(el('h3', {textContent: 'Connections'}));
-    const conns = el('ul');
-    for (const [word, to] of connections(id)) {
-      const b = el('button', {type: 'button', className: 'jump', textContent: byId[to].title});
-      b.addEventListener('click', () => { location.hash = to; });
-      conns.append(el('li', {}, el('small', {textContent: word}), b));
-    }
-    parts.push(conns);
-
-    parts.push(el('h3', {textContent: 'Sources'}));
-    const papers = el('ul');
-    for (const s of n.sources || []) {
-      const p = data.papers[s];
-      papers.append(el('li', {}, el('a', {href: p.url, textContent: p.title, target: '_blank', rel: 'noopener'}),
-        el('small', {textContent: `${p.authors}, ${p.year}`})));
-    }
-    parts.push(papers);
-
-    parts.push(el('h3', {textContent: 'My progress'}));
-    const prog = el('select', {id: 'progress'});
-    for (const [v, t] of [['', 'Unexplored'], ['skimmed', 'Skimmed'], ['studied', 'Studied the proof'], ['mastered', 'Could teach it']]) prog.append(el('option', {value: v, textContent: t}));
-    prog.value = store.progress[id] || '';
-    prog.addEventListener('change', () => {
-      if (prog.value) store.progress[id] = prog.value; else delete store.progress[id];
-      save(); renderPips(id); applyView();
-    });
-    const notes = el('textarea', {id: 'notes', value: store.notes[id] || '', placeholder: 'Key idea of the proof? Which assumption does the work? What to read next?'});
-    notes.addEventListener('input', () => {
-      if (notes.value) store.notes[id] = notes.value; else delete store.notes[id];
-      save();
-    });
-    parts.push(el('label', {htmlFor: 'progress', textContent: 'How far I’ve got'}), prog,
-      el('label', {htmlFor: 'notes', textContent: 'My notes, saved in this browser'}), notes);
-    detail.replaceChildren(...parts);
-    detail.scrollTop = 0;
-  }
-
-  function renderTrail() {
-    const ids = store.trail.filter(id => byId[id]).slice(-60).reverse();
-    $('trail').replaceChildren(...ids.map(id => {
-      const b = el('button', {type: 'button', textContent: byId[id].label});
-      b.addEventListener('click', () => { location.hash = id; });
-      return el('li', {}, b);
-    }));
-    $('trail-empty').hidden = ids.length > 0;
-  }
-
-  function select(id) {
-    current = id;
-    const linked = new Set(connections(id).map(r => r[1]));
-    for (const [nid, node] of Object.entries(nodeEls)) {
-      node.classList.toggle('selected', nid === id);
-      node.classList.toggle('connected', linked.has(nid));
-    }
-    for (const p of svg.querySelectorAll('.cross')) p.toggleAttribute('hidden', p.dataset.a !== id && p.dataset.b !== id);
-    renderDetail(id);
-    reveal(id);
-    if (store.trail[store.trail.length - 1] !== id) {
-      store.trail = [...store.trail, id].slice(-500);
-      save(); renderTrail();
-    }
-  }
-
-  function applyView() {
-    const view = $('view').value;
-    const q = $('search').value.trim().toLowerCase();
-    let shown = 0;
-    for (const n of data.nodes) {
-      const topic = n.kind === 'topic';
-      const visible = topic ? !q : (
-        (view === 'all' || (view === 'frontier' && data.frontier.includes(n.status)) || (view === 'unexplored' && !store.progress[n.id]))
-        && (!q || `${n.title} ${n.label} ${n.statement}`.toLowerCase().includes(q)));
-      nodeEls[n.id].classList.toggle('dim', !visible);
-      if (!topic && visible) shown++;
-    }
-    for (const e of svg.querySelectorAll('.edge')) e.classList.toggle('dim', nodeEls[e.dataset.to].classList.contains('dim'));
-    $('view-status').textContent = view === 'all' && !q ? '' : `${shown} shown`;
-  }
-
-  // ---- pan and zoom by moving the viewBox, so text stays sharp
-  const full = {w: +svg.dataset.width, h: +svg.dataset.height};
-  let box = {x: 0, y: 0, ...full};
-  const paint = () => svg.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
-  const position = id => { const m = nodeEls[id].transform.baseVal.getItem(0).matrix; return [m.e, m.f]; };
-  const reveal = id => {
-    const [x, y] = position(id);
-    const inside = x > box.x + box.w * .1 && x < box.x + box.w * .9 && y > box.y + box.h * .1 && y < box.y + box.h * .9;
-    if (!inside) { box.x = x - box.w / 2; box.y = y - box.h / 2; paint(); }
-  };
-  const closeUp = id => {
-    const [x, y] = position(id), w = 560, h = w * svg.clientHeight / svg.clientWidth;
-    box = {x: x - w / 2, y: y - h / 2, w, h};
-    paint();
-  };
-  const zoom = (f, cx = box.x + box.w / 2, cy = box.y + box.h / 2) => {
-    const w = Math.min(full.w * 2, Math.max(full.w / 8, box.w * f)), s = w / box.w;
-    box = {x: cx - (cx - box.x) * s, y: cy - (cy - box.y) * s, w, h: box.h * s};
-    paint();
-  };
-  const toMap = e => {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    return [p.x, p.y];
-  };
-  svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, ...toMap(e)); }, {passive: false});
-  let drag = null, moved = false;
-  svg.addEventListener('pointerdown', e => { if (e.button === 0) { drag = {start: toMap(e), id: e.pointerId, x: e.clientX, y: e.clientY}; moved = false; } });
-  svg.addEventListener('pointermove', e => {
-    if (!drag) return;
-    if (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
-    if (!moved) { moved = true; svg.setPointerCapture(drag.id); svg.classList.add('dragging'); }
-    const [x, y] = toMap(e);
-    box.x -= x - drag.start[0]; box.y -= y - drag.start[1];
-    paint();
+// ---- the round map: years from the centre outwards, branches around it
+const R = 460, FULL = [-500, -500, 1000, 1000];
+const svg = $('rmap'), panel = $('panel');
+const small = svg.clientWidth < 480 ? 1.6 : svg.clientWidth < 700 ? 1.2 : 1;   // dots stay visible when the map is drawn small
+const size = n => small * (4.6 + Math.sqrt(joined[n.id].size) * 1.7);
+const Y0 = Math.min(...results.map(yearOf)), Y1 = Math.max(...results.map(yearOf));
+const rings = [1969, 1989, 1999]; while (rings.at(-1) + 5 < Y1) rings.push(rings.at(-1) + 5); rings.push(Y1);
+const rim = i => R * (i + 1.3) / (rings.length + .3);           // outer edge of band i; the rings are evenly spaced, not the years
+const GAP = .06, sectors = [];
+{ const weight = b => Math.max(inBranch[b.id].length, 7), all = branches.reduce((a, b) => a + weight(b), 0);
+  let t = 0; for (const b of branches) { const w = (2 * Math.PI - GAP * branches.length) * weight(b) / all; sectors.push([b, t, t + w]); t += w + GAP; } }
+// Each dot stays in its branch's sector and its band of years; dots that touch push each other apart.
+const pos = {};
+const place = p => { p.x = p.r * Math.sin(p.t); p.y = -p.r * Math.cos(p.t); };
+for (const [b, t0, t1] of sectors) for (let i = 0; i < rings.length; i++) {
+  const from = i ? rings[i - 1] + 1 : Y0, to = rings[i];
+  const mine = inBranch[b.id].filter(n => yearOf(n) >= from && yearOf(n) <= to);
+  mine.forEach((n, j) => {
+    const lo = i ? rim(i - 1) + 8 : 10, hi = rim(i) - 8;
+    pos[n.id] = {t: t0 + (t1 - t0) * (j + .5) / mine.length, r: lo + (hi - lo) * (yearOf(n) - from + .5) / (to - from + 1), a: t0, b: t1, lo, hi};
+    place(pos[n.id]);
   });
-  const endDrag = () => { drag = null; svg.classList.remove('dragging'); };
-  svg.addEventListener('pointerup', endDrag);
-  svg.addEventListener('pointercancel', endDrag);
-  svg.addEventListener('click', e => {
-    const node = e.target.closest('.node');
-    if (!node) return;
-    e.preventDefault();
-    if (moved) { moved = false; return; }
-    if (location.hash === `#${node.dataset.id}`) select(node.dataset.id); else location.hash = node.dataset.id;
-  });
-  $('zoom-in').addEventListener('click', () => zoom(1 / 1.3));
-  $('zoom-out').addEventListener('click', () => zoom(1.3));
-  $('fit').addEventListener('click', () => { box = {x: 0, y: 0, ...full}; paint(); });
+}
+for (let step = 0; step < 300; step++) for (let i = 0; i < results.length; i++) for (let j = i + 1; j < results.length; j++) {
+  const p = pos[results[i].id], q = pos[results[j].id], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || .01;
+  const push = (size(results[i]) + size(results[j]) + 9 - d) / 2; if (push <= 0) continue;
+  for (const [o, sign] of [[p, -1], [q, 1]]) {
+    o.x += sign * push * dx / d; o.y += sign * push * dy / d;
+    const r = Math.min(o.hi, Math.max(o.lo, Math.hypot(o.x, o.y))), mid = (o.a + o.b) / 2, pad = Math.min((o.b - o.a) / 2, 10 / r);
+    let t = Math.atan2(o.x, -o.y); while (t < mid - Math.PI) t += 2 * Math.PI; while (t > mid + Math.PI) t -= 2 * Math.PI;
+    o.r = r; o.t = Math.min(o.b - pad, Math.max(o.a + pad, t)); place(o);
+  }
+}
 
-  // ---- tools
-  for (const a of document.querySelectorAll('[data-node]')) a.addEventListener('click', e => { e.preventDefault(); location.hash = a.dataset.node; });
-  $('view').addEventListener('change', applyView);
-  $('search').addEventListener('input', applyView);
-  $('search').addEventListener('keydown', e => {
-    if (e.key !== 'Enter') return;
-    const first = data.nodes.find(n => n.kind !== 'topic' && !nodeEls[n.id].classList.contains('dim'));
-    if (first) location.hash = first.id;
-  });
-  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (byId[id] && id !== current) select(id); };
-  addEventListener('hashchange', fromHash);
+rings.forEach((y, i) => {
+  make('circle', {r: rim(i), class: 'ring'}, svg);
+  make('text', {x: 0, y: -rim(i) - 3, class: 'year'}, svg).textContent = y;
+});
+const defs = make('defs', {}, svg);
+for (const [b, t0, t1] of sectors) {                             // branch names along the outside; the lower half reads left to right
+  const mid = (t0 + t1) / 2, low = Math.cos(mid) < 0, rr = R * 1.035 + (low ? 13 : 0), pad = Math.max(0, .42 - (t1 - t0) / 2), from = t0 - pad, to = t1 + pad;
+  const p = t => `${rr * Math.sin(t)} ${-rr * Math.cos(t)}`, big = to - from > Math.PI ? 1 : 0;
+  make('path', {id: 'arc-' + b.id, d: low ? `M${p(to)}A${rr} ${rr} 0 ${big} 0 ${p(from)}` : `M${p(from)}A${rr} ${rr} 0 ${big} 1 ${p(to)}`}, defs);
+  const link = make('a', {href: b.page, 'data-node': b.id}, svg);
+  make('textPath', {href: '#arc-' + b.id, startOffset: '50%'}, make('text', {class: 'field', style: `fill:${colour(b)}`}, link)).textContent = b.label;
+}
+const line = (a, b) => { const p = pos[a], q = pos[b];            // bend each line a little toward the centre
+  return `M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${((p.x + q.x) * .45).toFixed(1)} ${((p.y + q.y) * .45).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`; };
+make('path', {class: 'web', d: results.flatMap(n => near(n.id).filter(r => r > n.id).map(r => line(n.id, r))).join('')}, svg);
+const farLines = make('path', {class: 'far'}, svg), nearLines = make('path', {class: 'near'}, svg);
+const dots = {}, ticks = {};
+for (const n of results) {
+  const p = pos[n.id], s = size(n);
+  dots[n.id] = make('circle', {cx: p.x, cy: p.y, r: s, class: 'dot', style: `fill:${colour(n)}`}, svg);
+  if (frontier.has(n.status)) { const r = p.r + s + 3.5 * small; ticks[n.id] = make('circle', {cx: r * Math.sin(p.t), cy: -r * Math.cos(p.t), r: 2.8 * small, class: 'open'}, svg); }
+}
+const halo = make('circle', {class: 'halo', r: 0}, svg), nameTag = make('text', {class: 'name'}, svg);
+let current = null, view = [...FULL];
+function showName(id = current) {                                // the short name of the dot under the pointer, or of the selected one
+  if (!pos[id]) { nameTag.textContent = ''; return; }
+  const p = pos[id], left = p.x > view[0] + view[2] * .55, k = view[2] / FULL[2];
+  nameTag.textContent = byId[id].label; nameTag.style.fontSize = `${16 * small * k}px`;
+  nameTag.setAttribute('text-anchor', left ? 'end' : 'start');
+  nameTag.setAttribute('x', p.x + (left ? -1 : 1) * (size(byId[id]) + 8)); nameTag.setAttribute('y', p.y + 5 * k);
+}
 
-  const download = (name, type, text) => {
-    const url = URL.createObjectURL(new Blob([text], {type}));
-    el('a', {href: url, download: name}).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+// ---- the status map: branches around the centre, one named mark per node
+const smap = $('smap'), sheet = $('sheet'), SR = 420, HUB = SR * .45, SFULL = [-730, -730, 1460, 1460];
+let sview = [...SFULL];
+const at = (t, r) => [r * Math.sin(t), -r * Math.cos(t)], xy = p => p.map(v => v.toFixed(1)).join(' ');
+const slinks = {}, snodes = {}, sang = {}, pips = {};
+const linkLayer = make('g', {}, smap), smark = make('path', {class: 'rel'}, smap), nodeLayer = make('g', {}, smap);
+{
+  const GAPS = 1.6, unit = 2 * Math.PI / (results.length + (GAPS - 1) * branches.length);
+  let t = 0; const hubs = [];
+  for (const b of branches) {
+    const mine = inBranch[b.id];
+    mine.forEach((n, j) => { sang[n.id] = t; t += unit * (j === mine.length - 1 ? GAPS : 1); });
+    const mid = (sang[mine[0].id] + sang[mine.at(-1).id]) / 2; hubs.push([b, mid]);
+    const trunk = make('path', {class: 'link', d: `M0 0L${xy(at(mid, HUB))}`}, linkLayer), m = (HUB + SR) / 2;
+    for (const n of mine) slinks[n.id] = [trunk, make('path', {class: 'link', d: `M${xy(at(mid, HUB))}C${xy(at(mid, m))} ${xy(at(sang[n.id], m))} ${xy(at(sang[n.id], SR))}`}, linkLayer)];
+  }
+  for (const n of results) {
+    const a = sang[n.id], left = a > Math.PI, deg = a * 180 / Math.PI - 90;
+    const g = snodes[n.id] = make('a', {href: n.page, 'data-node': n.id, class: `leaf ${n.status} ${frontier.has(n.status) ? 'frontier' : ''}`, transform: `translate(${xy(at(a, SR))})`, 'aria-label': `${n.title} (${statuses[n.status][0]})`}, nodeLayer);
+    g.innerHTML = document.querySelector(`#legend [data-status="${n.status}"] svg`).innerHTML;
+    make('text', {dy: '.34em', x: left ? -12 : 12, 'text-anchor': left ? 'end' : 'start', transform: `rotate(${(left ? deg + 180 : deg).toFixed(2)})`}, g).textContent = n.label;
+    pips[n.id] = make('g', {class: 'pips', transform: `rotate(${deg.toFixed(2)})`}, g);
+  }
+  for (const [b, mid] of [...hubs, [root, null]]) {
+    const h = make('a', {href: b.page, 'data-node': b.id, class: 'hub', transform: `translate(${xy(b === root ? [0, 0] : at(mid, HUB))})`}, nodeLayer);
+    make('circle', {r: b === root ? 8 : 6, style: 'fill:var(--ink)'}, h);
+    make('text', {y: b === root ? 30 : -14, 'text-anchor': b === root ? 'middle' : mid > Math.PI ? 'end' : 'start'}, h).textContent = b.label;
+  }
+}
+function drawPips(id) {                                          // one to three small dots: how far the reader has got
+  pips[id].replaceChildren();
+  for (let i = 0; i < (depth[store.progress[id]] || 0); i++) make('circle', {cx: -13 - i * 6, r: 2}, pips[id]);
+}
+
+// ---- details
+/* What a node leads back to: all its connections, then from the earlier ones on to still earlier ones. */
+function trace(id) {
+  const lit = new Set([id, ...near(id)]), back = [], done = new Set([id]), queue = near(id).filter(r => yearOf(byId[r]) < yearOf(byId[id]));
+  while (queue.length) {
+    const a = queue.shift(); if (done.has(a)) continue; done.add(a);
+    for (const b of near(a)) if (yearOf(byId[b]) < yearOf(byId[a])) { back.push([a, b]); lit.add(b); queue.push(b); }
+  }
+  return [lit, back];
+}
+const row = (id, word) => `<li><a href="${esc(byId[id].page)}" data-node="${id}"><span class="yr">${yearOf(byId[id])}</span><span>${word ? `<small>${esc(word)}</small> ` : ''}${esc(byId[id].title)}</span></a></li>`;
+const rows = (title, ids, words) => ids.length ? `<h3>${title}</h3><ul>${ids.map(i => row(i, words?.get(i))).join('')}</ul>` : '';
+const sourceList = n => `<h3>${n.sources.length > 1 ? 'Sources' : 'Source'}</h3>${n.sources.map(s => papers[s]).map(p => `<p>${esc(p.authors)} (${p.year}). <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>.</p>`).join('')}`;
+
+function light(lit, id) {
+  for (const k in dots) { dots[k].classList.toggle('lit', lit.has(k)); ticks[k]?.classList.toggle('lit', lit.has(k)); }
+  svg.classList.add('traced');
+  for (const k in snodes) { snodes[k].classList.toggle('sel', k === id); slinks[k].forEach(l => l.classList.remove('hl')); }
+}
+
+function openBranch(b) {
+  const mine = b === root ? results : inBranch[b.id];
+  light(new Set(mine.map(n => n.id)), null);
+  nearLines.setAttribute('d', ''); farLines.setAttribute('d', ''); smark.setAttribute('d', ''); halo.setAttribute('r', 0); showName();
+  if (b !== root) mine.forEach(n => slinks[n.id].forEach(l => l.classList.add('hl')));
+  const body = `<header><p class="kind">${b === root ? '' : `<i style="background:${colour(b)}"></i>`}Branch · ${mine.length} results</p><h2>${esc(b.title)}</h2></header>
+   <div class="pages"><a href="${esc(b.page)}">Open as a page →</a></div><p>${esc(b.statement)}</p>`;
+  const list = b === root
+    ? `<h3>Branches</h3><ul>${branches.map(c => `<li><a href="${esc(c.page)}" data-node="${c.id}"><span class="yr">${inBranch[c.id].length}</span><span>${esc(c.title)}</span></a></li>`).join('')}</ul>`
+    : rows('Results', mine.map(n => n.id));
+  panel.innerHTML = body + list + sourceList(b);
+  fillSheet(body + list);
+}
+
+function openResult(n) {
+  const id = n.id, [lit, back] = trace(id);
+  light(lit, id);
+  nearLines.setAttribute('d', near(id).map(r => line(id, r)).join(''));
+  farLines.setAttribute('d', back.map(l => line(...l)).join(''));
+  halo.setAttribute('cx', pos[id].x); halo.setAttribute('cy', pos[id].y); halo.setAttribute('r', size(n) + 4); showName();
+  slinks[id].forEach(l => l.classList.add('hl'));
+  smark.setAttribute('d', near(id).map(r => { const p = at(sang[id], SR), q = at(sang[r], SR); return `M${xy(p)}Q${xy([(p[0] + q[0]) * .15, (p[1] + q[1]) * .15])} ${xy(q)}`; }).join(''));
+
+  const [name, meaning] = statuses[n.status], y = yearOf(n), newest = (a, b) => yearOf(byId[b]) - yearOf(byId[a]);
+  const earlier = near(id).filter(r => yearOf(byId[r]) < y).sort(newest), later = near(id).filter(r => yearOf(byId[r]) >= y).sort(newest);
+  const body = `<header><p class="kind"><i style="background:${colour(n)}"></i>${esc(branchOf(n).label)}</p>
+    <h2>${esc(n.title)}</h2><p>${markSvg(n.status)} <b>${esc(name)}.</b> ${esc(meaning)}</p></header>
+   <div class="pages"><a href="${esc(n.page)}">${n.derived ? 'Result page with derivation' : 'Result page'} →</a></div>
+   <h3>${frontier.has(n.status) ? 'The statement' : 'What is known'}</h3><p>${esc(n.statement)}</p>
+   ${n.unknown ? `<div class="still"><h3>Still unknown</h3><p>${esc(n.unknown)}</p></div>` : ''}
+   ${sourceList(n)}
+   ${rows('Connects to earlier work', earlier, joined[id])}
+   ${rows(earlier.length ? 'Connects to work of the same year or later' : 'Connects to', later, joined[id])}`;
+  panel.innerHTML = `${body}
+   <h3>My progress</h3><label for="progress">How far I’ve got</label>
+   <select id="progress"><option value="">Unexplored</option><option value="skimmed">Skimmed</option><option value="studied">Studied the proof</option><option value="mastered">Could teach it</option></select>
+   <label for="notes">My notes, saved in this browser</label>
+   <textarea id="notes" placeholder="Key idea of the proof? Which assumption does the work? What to read next?"></textarea>`;
+  const prog = $('progress'), notes = $('notes');
+  prog.value = store.progress[id] || ''; notes.value = store.notes[id] || '';
+  prog.onchange = () => { if (prog.value) store.progress[id] = prog.value; else delete store.progress[id]; save(); drawPips(id); applyFilter(true); filterStatus(); };
+  notes.oninput = () => { if (notes.value) store.notes[id] = notes.value; else delete store.notes[id]; save(); };
+  fillSheet(body);
+}
+
+function fillSheet(body) {
+  sheet.innerHTML = `<button type="button" class="close" aria-label="Close">×</button>${body}`;
+  sheet.scrollTop = 0;
+  sheet.querySelector('.close').onclick = () => { sheet.hidden = true; snodes[current]?.focus({preventScroll: true}); };
+}
+function open(id, quiet) {                                       // quiet: the node shown on arrival is not added to the trail
+  const n = byId[id]; if (!n) return; current = id;
+  if (!quiet && store.trail.at(-1) !== id) { store.trail = [...store.trail, id].slice(-500); save(); renderTrail(); }
+  if (n.kind === 'topic') openBranch(n); else openResult(n);
+  panel.scrollTop = 0;
+  applyFilter(true); filterStatus();
+}
+const go = id => { if (location.hash === `#${id}`) open(id); else location.hash = id; };
+const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
+addEventListener('hashchange', () => { if (byId[hashId()]) open(hashId()); });
+
+// Every link that carries data-node opens the node here; with a modifier key it opens the node's page as usual.
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('[data-node]');
+  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  const id = a.getAttribute('data-node');
+  if (smap.contains(a) || $('cols').contains(a)) sheet.hidden = false;
+  if ($('cols').contains(a)) $('stage').scrollIntoView({behavior: 'smooth', block: 'center'});
+  if (a.closest('#hits')) { $('hits').hidden = true; $('q').value = ''; }
+  go(id);
+});
+for (const type of ['mouseover', 'focusin']) panel.addEventListener(type, e => { const a = e.target.closest('[data-node]'); showName(a && pos[a.dataset.node] ? a.dataset.node : current); });
+panel.addEventListener('mouseleave', () => showName());
+
+function renderTrail() {
+  const ids = [...new Set(store.trail.filter(id => byId[id]).reverse())].slice(0, 10).reverse();
+  $('trail').hidden = !ids.length;
+  $('trail').innerHTML = `<span>My trail:</span>${ids.map(id => `<a href="${esc(byId[id].page)}" data-node="${id}">${esc(byId[id].label)}</a>`).join('')}<button type="button" id="clear">clear</button>`;
+  $('clear').onclick = () => { store.trail = []; save(); renderTrail(); };
+}
+
+// ---- filters and search
+const outside = (n, view, source) => (view === 'frontier' && !frontier.has(n.status)) || (view === 'unexplored' && !!store.progress[n.id])
+  || (view.startsWith('status:') && view !== `status:${n.status}`) || (!!source && !n.sources.includes(source));
+const faded = new Set();
+function applyFilter(keepTrace) {                                // choosing a filter shows its nodes alone; opening one draws the lines again
+  const v = $('view').value, source = $('source').value, on = v !== 'all' || !!source;
+  faded.clear();
+  for (const n of results) if (outside(n, v, source)) faded.add(n.id);
+  for (const k in dots) { dots[k].classList.toggle('dim', faded.has(k)); ticks[k]?.classList.toggle('dim', faded.has(k)); }
+  if (on && keepTrace !== true) { svg.classList.remove('traced'); nearLines.setAttribute('d', ''); farLines.setAttribute('d', ''); }
+  else if (!on && keepTrace !== true && current) open(current, true);
+  $('shown').textContent = on ? `${results.length - faded.size} of ${results.length} shown` : '';
+}
+const terms = input => input.value.toLowerCase().split(/\s+/).filter(Boolean);
+const text = n => `${n.title} ${n.label} ${n.statement} ${n.unknown || ''} ${n.sources.map(s => `${papers[s].authors} ${papers[s].title}`).join(' ')}`.toLowerCase();
+const hiddenStatus = new Set();
+function filterStatus() {
+  const words = terms($('sq'));
+  for (const n of results) { const t = text(n);
+    snodes[n.id].classList.toggle('dim', hiddenStatus.has(n.status) || outside(n, $('sview').value, $('ssource').value) || !words.every(w => t.includes(w))); }
+}
+$('view').addEventListener('change', () => applyFilter());
+$('source').addEventListener('change', () => applyFilter());
+for (const id of ['sq', 'sview', 'ssource']) $(id).addEventListener('input', filterStatus);
+for (const b of document.querySelectorAll('#legend button')) b.onclick = () => {
+  const on = hiddenStatus.delete(b.dataset.status); if (!on) hiddenStatus.add(b.dataset.status);
+  b.setAttribute('aria-pressed', on); filterStatus();
+};
+$('q').addEventListener('input', () => {
+  const words = terms($('q')), named = n => words.every(w => `${n.title} ${n.label}`.toLowerCase().includes(w));
+  const found = results.filter(n => { const t = text(n); return words.every(w => t.includes(w)); }).sort((a, b) => named(b) - named(a));
+  $('hits').innerHTML = found.length
+    ? found.slice(0, 8).map(n => `<li><a href="${esc(n.page)}" data-node="${n.id}">${esc(n.title)} (${yearOf(n)})</a></li>`).join('') + (found.length > 8 ? `<li class="hint">${found.length - 8} more. Add a word to narrow the search.</li>` : '')
+    : '<li class="hint">Nothing on the map matches.</li>';
+  $('hits').hidden = !words.length;
+});
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('hits').querySelector('a')?.click(); });
+for (const b of document.querySelectorAll('#timeline button')) b.onclick = () => { $('view').value = 'all'; $('source').value = b.dataset.paper; applyFilter(); document.querySelector('.rmap').scrollIntoView({behavior: 'smooth'}); };
+
+// ---- zoom with the buttons or ctrl + wheel, and drag a zoomed map
+function zoomable(el, full, least, get, set) {
+  let from = null, moved = false;
+  const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(el.getScreenCTM().inverse());
+  const show = box => { set(box); el.setAttribute('viewBox', box.join(' ')); el.classList.toggle('zoomed', box[2] < full[2]); };
+  const zoom = (by, x, y) => {
+    const v = get(), w = Math.min(full[2], Math.max(least, v[2] * by)), k = w / v[2];
+    x ??= v[0] + v[2] / 2; y ??= v[1] + v[3] / 2;
+    show(w === full[2] ? [...full] : [x - (x - v[0]) * k, y - (y - v[1]) * k, w, w]);
   };
-  $('backup').addEventListener('click', () => download(`${data.id}-notes.json`, 'application/json', JSON.stringify(store, null, 2)));
-  $('log').addEventListener('click', () => {
-    const lines = [`# ${data.title}: research log`, '', '## Trail', ''];
-    store.trail.forEach((id, i) => { if (byId[id]) lines.push(`${i + 1}. ${byId[id].title}`); });
-    lines.push('', '## Notes', '');
-    for (const id of Object.keys(store.notes)) {
-      const n = byId[id];
-      if (!n) continue;
-      lines.push(`### ${n.title}`, '', `Field: ${statusName(n)}. Me: ${store.progress[id] || 'unexplored'}.`, '', store.notes[id], '');
-    }
-    download(`${data.id}-research-log.md`, 'text/markdown', lines.join('\n'));
+  el.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const p = point(e); zoom(e.deltaY > 0 ? 1.2 : .83, p.x, p.y); }, {passive: false});
+  el.addEventListener('dragstart', e => e.preventDefault());
+  el.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY, ...get()]; moved = false; });
+  el.addEventListener('pointermove', e => {
+    if (!from) return;
+    const dx = e.clientX - from[0], dy = e.clientY - from[1];
+    if (Math.hypot(dx, dy) > 5) moved = true;
+    if (moved && get()[2] < full[2]) { const k = 1 / el.getScreenCTM().a; show([from[2] - dx * k, from[3] - dy * k, from[4], from[5]]); }
   });
-  $('restore').addEventListener('change', async e => {
-    const status = $('log-status');
-    try {
-      const parsed = JSON.parse(await e.target.files[0].text());
-      const ok = Array.isArray(parsed.trail) && parsed.progress && typeof parsed.progress === 'object' && parsed.notes && typeof parsed.notes === 'object';
-      if (!ok) throw new Error('bad backup');
-      store = {...blank(), ...parsed};
-      save();
-      Object.keys(byId).forEach(renderPips);
-      renderTrail(); applyView();
-      if (current) renderDetail(current);
-      status.textContent = 'Notes restored.';
-    } catch {
-      status.textContent = 'That file is not a backup from this map. Nothing changed.';
-    }
-  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(type, () => { from = null; });
+  el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  show([...full]);
+  return {zoom, point, reset: () => show([...full]), dragging: () => !!from};
+}
+const round = zoomable(svg, FULL, 200, () => view, v => { view = v; showName(); });
+$('zin').onclick = () => round.zoom(.62, ...(pos[current] && view[2] === FULL[2] ? [pos[current].x, pos[current].y] : []));
+$('zout').onclick = () => round.zoom(1.6);
+$('fit').onclick = round.reset;
+const wheel = zoomable(smap, SFULL, 300, () => sview, v => { sview = v; });
+$('szin').onclick = () => wheel.zoom(.7);
+$('szout').onclick = () => wheel.zoom(1.43);
+$('sfit').onclick = wheel.reset;
 
-  Object.keys(byId).forEach(renderPips);
-  renderTrail();
-  applyView();
-  if (svg.clientWidth < 620) closeUp(byId[location.hash.slice(1)] ? location.hash.slice(1) : data.nodes[0].id);
-  fromHash();
+/* Selecting takes the nearest dot, so that small dots are easy to hit. */
+function nearest(e) {
+  const p = round.point(e); let best = null, least = 16 / svg.getScreenCTM().a;
+  for (const n of results) { if (faded.has(n.id)) continue; const d = Math.hypot(pos[n.id].x - p.x, pos[n.id].y - p.y) - size(n) * .5; if (d < least) { least = d; best = n.id; } }
+  return best;
+}
+svg.addEventListener('pointermove', e => { if (round.dragging()) return; const id = nearest(e); svg.style.cursor = id ? 'pointer' : ''; showName(id || current); });
+svg.addEventListener('pointerleave', () => showName());
+svg.addEventListener('click', e => { if (e.target.closest('[data-node]')) return; const id = nearest(e); if (id) go(id); });
+
+// ---- save and restore
+const download = (name, type, content) => {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  Object.assign(document.createElement('a'), {href: url, download: name}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('backup').onclick = () => download(`${data.id}-notes.json`, 'application/json', JSON.stringify(store, null, 2));
+$('log').onclick = () => {
+  const lines = [`# ${data.title}: research log`, '', '## Trail', ''];
+  store.trail.forEach((id, i) => { if (byId[id]) lines.push(`${i + 1}. ${byId[id].title}`); });
+  lines.push('', '## Notes', '');
+  for (const id of Object.keys(store.notes)) {
+    const n = byId[id]; if (!n) continue;
+    lines.push(`### ${n.title}`, '', `Field: ${n.status ? statuses[n.status][0] : 'Branch'}. Me: ${store.progress[id] || 'unexplored'}.`, '', store.notes[id], '');
+  }
+  download(`${data.id}-research-log.md`, 'text/markdown', lines.join('\n'));
+};
+$('restore').onchange = async e => {
+  try {
+    const parsed = JSON.parse(await e.target.files[0].text());
+    const ok = Array.isArray(parsed.trail) && parsed.progress && typeof parsed.progress === 'object' && parsed.notes && typeof parsed.notes === 'object';
+    if (!ok) throw new Error('bad backup');
+    store = {...blank(), ...parsed}; save();
+    results.forEach(n => drawPips(n.id)); renderTrail(); open(current, true);
+    $('log-status').textContent = 'Notes restored.';
+  } catch { $('log-status').textContent = 'That file is not a backup from this map. Nothing changed.'; }
+};
+
+results.forEach(n => drawPips(n.id));
+renderTrail();
+// Open the node named in the address, else the one with the most connections, so the page shows at once what selecting does.
+if (byId[hashId()]) open(hashId()); else open([...results].sort((a, b) => joined[b.id].size - joined[a.id].size)[0].id, true);
 })();

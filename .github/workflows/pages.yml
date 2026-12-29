@@ -27,7 +27,9 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r index.html assets nodes no-go-theorems _site/
+          cp -r index.html assets problems _site/
+          # Pages used to be under nodes/ and no-go-theorems/: keep the old addresses working.
+          python3 build.py --redirects _site
           touch _site/.nojekyll
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

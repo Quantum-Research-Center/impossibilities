@@ -1,7 +1,7 @@
 <header class="guide-hero">
   <div class="hero-inner">
     <div class="hero-text">
-      <a class="back" href="../index.html#gpt"><span aria-hidden="true">←</span> Frontier map</a>
+      <a class="back" href="../../index.html#gpt"><span aria-hidden="true">←</span> Frontier map</a>
       <h1>$title</h1>
       <p>Why can’t we copy an unknown quantum state? Which correlations can distant observers produce? Generalised probabilistic theories (GPTs) let us ask which limits survive when we change the rules of physics.</p>
     </div>
@@ -200,7 +200,7 @@
       <details class="theory" id="spekkens">
         <summary><strong>Spekkens’ toy theory</strong>Equivalence to stabiliser theory depends on dimension</summary>
         <p>In <a href="https://arxiv.org/abs/quant-ph/0401052">Spekkens’ model</a>, a toy bit has four underlying classical configurations. Even the most informative preparation leaves two equally likely. The six possible pairs give the same octahedron as a stabiliser qubit once we <a href="https://arxiv.org/abs/1302.2632">allow convex mixtures</a>.</p>
-        <p>This agreement breaks down for two qubits. Pauli measurements exhibit <a href="kochen-specker.html">contextuality</a> that the toy model cannot reproduce. In odd dimensions, <a href="https://arxiv.org/abs/1701.07801">Catani and Browne</a> proved an equivalence between the generalised toy theory and <a href="#stabiliser">stabiliser quantum mechanics</a>, including measurement updates.</p>
+        <p>This agreement breaks down for two qubits. Pauli measurements exhibit <a href="../hidden-variables/kochen-specker.html">contextuality</a> that the toy model cannot reproduce. In odd dimensions, <a href="https://arxiv.org/abs/1701.07801">Catani and Browne</a> proved an equivalence between the generalised toy theory and <a href="#stabiliser">stabiliser quantum mechanics</a>, including measurement updates.</p>
       </details>
 
       <h3>Polygons and rules for combining systems</h3>
@@ -245,7 +245,7 @@
           <div><span>Quantum</span><i style="--score:70.7107%"></i><b>\(2\sqrt{2}\)</b></div>
           <div><span>No-signalling</span><i style="--score:100%"></i><b>\(4\)</b></div>
         </figure>
-        <p>The gap between <a href="tsirelson-bound.html">the quantum limit</a> and four gives us a precise question. Which extra physical constraint excludes the stronger correlations?</p>
+        <p>The gap between <a href="../hidden-variables/tsirelson-bound.html">the quantum limit</a> and four gives us a precise question. Which extra physical constraint excludes the stronger correlations?</p>
       </div>
       <div class="contribution">
         <h3>Reconstructing quantum theory</h3>
@@ -373,7 +373,7 @@
 <div class="equation">\[
  \sum_b p(a,b\mid s,t)=(e_{a\mid s}\otimes u_B)(\omega_{AB}).
 \]</div>
-<p>This <a href="no-signalling.html">no-signalling</a> condition still permits correlations beyond quantum theory. In box world a <a href="pr-box.html">Popescu–Rohrlich box</a> takes binary inputs and returns uniformly random bits satisfying \(a\oplus b=st\), where \(\oplus\) means addition modulo two. Each party sees a fair coin, yet their joint outcomes exceed <a href="tsirelson-bound.html">Tsirelson’s bound</a>. Which further assumptions recover the quantum set is an <a href="physical-principle.html">open question</a>.</p>
+<p>This <a href="../forbidden-operations/no-signalling.html">no-signalling</a> condition still permits correlations beyond quantum theory. In box world a <a href="pr-box.html">Popescu–Rohrlich box</a> takes binary inputs and returns uniformly random bits satisfying \(a\oplus b=st\), where \(\oplus\) means addition modulo two. Each party sees a fair coin, yet their joint outcomes exceed <a href="../hidden-variables/tsirelson-bound.html">Tsirelson’s bound</a>. Which further assumptions recover the quantum set is an <a href="physical-principle.html">open question</a>.</p>
 
 <h3 id="bell-example">A two-dimensional slice of Bell correlations</h3>
 <p>Alice and Bob each choose one of two tests, labelled \(0\) and \(1\). For each pair of choices, let \(E_{st}\) be the probability of agreement minus the probability of disagreement. Consider fair individual outcomes and the following two-parameter family.</p>
@@ -434,7 +434,7 @@
 <details class="bell-proof">
   <summary>Why a diamond, a disk and a square?</summary>
   <p><strong>Local.</strong> In a deterministic strategy Bob’s two answers are either equal or opposite. Thus at most one of \((E_{00}+E_{01})/2\) and \((E_{10}-E_{11})/2\) is nonzero, and its magnitude is one. Mixing strategies fills the diamond. Its four vertices arise by making Alice’s other test an independent fair coin and using a shared random sign for the correlated tests.</p>
-  <p><strong>Quantum.</strong> Represent the correlators as inner products \(E_{st}=a_s\cdot b_t\) of real unit vectors, as in <a href="tsirelson-bound.html">Tsirelson’s bound</a>. Put \(c_\pm=(b_0\pm b_1)/2\). Then \(u=a_0\cdot c_+\) and \(v=a_1\cdot c_-\). Cauchy–Schwarz and the parallelogram identity give</p>
+  <p><strong>Quantum.</strong> Represent the correlators as inner products \(E_{st}=a_s\cdot b_t\) of real unit vectors, as in <a href="../hidden-variables/tsirelson-bound.html">Tsirelson’s bound</a>. Put \(c_\pm=(b_0\pm b_1)/2\). Then \(u=a_0\cdot c_+\) and \(v=a_1\cdot c_-\). Cauchy–Schwarz and the parallelogram identity give</p>
   <div class="equation">\[
     u^2+v^2\le\|c_+\|^2+\|c_-\|^2=1.
   \]</div>
@@ -458,7 +458,7 @@
 
 <section id="results">
   <h2>Related results</h2>
-  <p>Explore the theorems and questions in this branch of the <a href="impossibilities.html">impossibilities map</a>.</p>
+  <p>Explore the theorems and questions in this branch of the <a href="../index.html">impossibilities map</a>.</p>
   <ul class="result-links">
 $results
   </ul>

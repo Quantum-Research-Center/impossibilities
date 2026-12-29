@@ -105,6 +105,7 @@
     {
       "id": "operations",
       "kind": "topic",
+      "folder": "forbidden-operations",
       "parent": "impossibilities",
       "label": "Forbidden operations",
       "title": "Forbidden operations",
@@ -279,6 +280,7 @@
     {
       "id": "realism",
       "kind": "topic",
+      "folder": "hidden-variables",
       "parent": "impossibilities",
       "label": "Hidden variables & realism",
       "title": "Hidden variables and realism",
@@ -471,6 +473,7 @@
     {
       "id": "crypto",
       "kind": "topic",
+      "folder": "cryptography",
       "parent": "impossibilities",
       "label": "Cryptography",
       "title": "Cryptography",
@@ -634,6 +637,7 @@
     {
       "id": "computation",
       "kind": "topic",
+      "folder": "computation-and-codes",
       "parent": "impossibilities",
       "label": "Computation & codes",
       "title": "Computation, complexity and error correction",
@@ -830,6 +834,7 @@
     {
       "id": "information",
       "kind": "topic",
+      "folder": "communication-and-channels",
       "parent": "impossibilities",
       "label": "Communication & channels",
       "title": "Communication and channels",
@@ -942,6 +947,7 @@
     {
       "id": "physics",
       "kind": "topic",
+      "folder": "measurement-and-thermodynamics",
       "parent": "impossibilities",
       "label": "Measurement & thermodynamics",
       "title": "Measurement and thermodynamics",
@@ -1026,6 +1032,7 @@
     {
       "id": "gpt",
       "kind": "topic",
+      "folder": "generalised-probabilistic-theories",
       "parent": "impossibilities",
       "label": "Generalised probabilistic theories",
       "title": "Generalised probabilistic theories",
