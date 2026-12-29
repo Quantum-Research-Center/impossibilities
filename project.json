@@ -1,0 +1,20 @@
+{
+  "title": "Quantum impossibilities",
+  "objective": "To understand and unify the no-go theorems of quantum theory. No-cloning, Bell’s theorem and the impossibility of bit commitment were proved separately, yet they may be different faces of a few common principles.",
+  "description": "An interactive map of impossibility results in quantum computing, quantum information and generalised probabilistic theories, from no-cloning and Bell's theorem to quantum bit commitment and the computability of channel capacity. Each result is marked as established, partly settled, conjectured, open or refuted.",
+  "question": "Which tasks does quantum theory forbid, and how firmly is each limit established?",
+  "places": [
+    "no-cloning-theorem",
+    "optimal-universal-cloning",
+    "no-broadcasting-theorem",
+    "no-signalling-principle",
+    "bells-theorem",
+    "tsirelsons-bound",
+    "kochenspecker-theorem",
+    "pbr-theorem",
+    "frauchiger-renner-no-go",
+    "bcf-position-verification-no-go",
+    "wiesner-no-cloning-money",
+    "no-2d-self-correction"
+  ]
+}
