@@ -31,6 +31,11 @@ jobs:
           # Pages used to be under nodes/ and no-go-theorems/: keep the old addresses working.
           python3 build.py --redirects _site
           touch _site/.nojekyll
+      # The bar, breadcrumb and appearance setting of quantumresearch.center, on every page that is not a redirect.
+      # The site builds both files (scripts/project_bar.py in its repository) and a change there needs no deploy here.
+      - name: Add the site's bar
+        run: |
+          grep -rLZiE --include='*.html' 'http-equiv="?refresh' _site | xargs -0 sed -i 's#</head>#<link rel="stylesheet" href="/assets/project-bar.css"><script src="/assets/project-bar.js" data-project="Quantum impossibilities"></script></head>#'
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
