@@ -1,0 +1,19 @@
+{
+ "title": "One limit behind cloning and joint measurement",
+ "domain": "Approximate no-go theorems",
+ "question": "Which bounds on approximate cloning follow from bounds on joint measurement alone, and which do not?",
+ "why": "A perfect copy would let every observable be measured at once, so the two impossibilities are linked. How tightly, the exact theorems do not say.",
+ "first": "Compare the shrinking factor of the best qubit cloner with the largest common sharpness of all spin observables.",
+ "done": "The implication stated as an inequality in every dimension where the joint-measurement threshold is known, with the cases where it is strict.",
+ "stage": "question",
+ "opened": "2026-12-31",
+ "updated": "2026-12-31",
+ "results": [],
+ "open": [],
+ "log": [
+  {
+   "date": "2026-12-31",
+   "text": "The question was chosen and the branch opened."
+  }
+ ]
+}
