@@ -56,8 +56,15 @@ The map uses [`data/impossibilities.json`](data/impossibilities.json).
 - `papers`: authors, year, title and URL.
 - `layout`: the order of the branches around the map, clockwise from the top: `right`, then `left`. Give a new branch a colour
   `--c-<id>` in `assets/map.css`.
-- `notation` maps plain text in each node to TeX for the individual pages and theorem directory.
-  The map keeps its plain-text labels and search terms.
+
+### Maths
+
+Formulas and variables in the JSON files are TeX between `\\(` and `\\)` (the backslash is doubled in JSON), and MathJax sets them
+on every page, in the map's labels and in its panels. Search, page titles and the downloaded log use their text form.
+The build stops at maths outside TeX.
+
+Every page loads MathJax 3.2.2 from `assets/mathjax/tex-svg.js` and the settings of quantumresearch.center. The copy is the
+unmodified `es5/tex-svg.js` bundle from the `mathjax` npm package, distributed under the [Apache 2.0 license](assets/mathjax/LICENSE).
 
 ### Mathematical derivations
 
@@ -74,10 +81,6 @@ from the corresponding edge, which supplies its scope and references. Each proof
 one per line. Write inline math as `\\(x_i\\)` in JSON. For a display, use an array such as
 `["x = \\frac{1}{2}"]`. The builder supplies the display delimiters and aligns multi-line
 equations at `&` when present. Double backslashes in JSON represent a single TeX backslash.
-
-Pages with formulas load MathJax 3.2.2 from `assets/mathjax/tex-svg.js` for offline typesetting.
-This is the unmodified `es5/tex-svg.js` bundle from the `mathjax` npm package, distributed under
-the [Apache 2.0 license](assets/mathjax/LICENSE).
 
 Rebuild with
 

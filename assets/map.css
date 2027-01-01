@@ -97,11 +97,12 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
 #smap .link{stroke:var(--muted);fill:none;stroke-width:1;opacity:.4}
 #smap .link.hl{stroke:var(--accent);stroke-width:1.8;opacity:1}
 #smap .rel{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3;pointer-events:none}
+#smap .maths,#rmap .maths{fill:var(--ink)}
 #smap text{font-family:var(--f-body);font-size:16.5px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 #smap .hub text{font-family:var(--f-display);font-size:18px;font-weight:600}
 #smap .leaf{cursor:pointer}
-#smap .leaf:hover text{fill:var(--accent)}
-#smap .leaf.sel text{fill:var(--picked)}
+#smap .leaf:hover :is(text,.maths){fill:var(--accent)}
+#smap .leaf.sel :is(text,.maths){fill:var(--picked)}
 #smap .leaf:focus{outline:none}
 #smap .leaf:focus-visible text{text-decoration:underline}
 #smap .leaf.frontier text,#smap .leaf.sel text{font-weight:600}

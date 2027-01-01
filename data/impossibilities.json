@@ -70,26 +70,6 @@
       "physics"
     ]
   },
-  "notation": {
-    "no-cloning": {"|ψ⟩|0⟩": "|\\psi\\rangle|0\\rangle", "|ψ⟩|ψ⟩": "|\\psi\\rangle|\\psi\\rangle", "ψ": "\\psi"},
-    "optimal-cloning": {"5/6": "\\tfrac{5}{6}"},
-    "universal-not": {"2/3": "\\tfrac{2}{3}"},
-    "realism": {"ψ": "\\psi"},
-    "bell": {"|S| ≤ 2": "|S| \\le 2"},
-    "tsirelson-bound": {"2√2": "2\\sqrt{2}"},
-    "pbr": {"ψ": "\\psi"},
-    "strong-coin-flipping": {"1/√2 − 1/2 ≈ 0.207": "\\frac{1}{\\sqrt{2}}-\\frac{1}{2}\\approx 0.207", "1/√2 − 1/2": "\\frac{1}{\\sqrt{2}}-\\frac{1}{2}"},
-    "bbbv": {"Ω(√N)": "\\Omega(\\sqrt{N})", "√N": "\\sqrt{N}", "N": "N"},
-    "bravyi-konig": {"D": "D"},
-    "tsirelson-problem": {"MIP* = RE": "\\mathrm{MIP}^{*} = \\mathrm{RE}", "MIP*=RE": "\\mathrm{MIP}^{*} = \\mathrm{RE}"},
-    "holevo": {"n": "n"},
-    "nayak": {"n ≥ (1 − H(p)) m": "n \\ge (1-H(p))\\,m", "m": "m", "n": "n", "p": "p"},
-    "noisy-metrology": {"1/N": "1/N", "1/√N": "1/\\sqrt{N}"},
-    "comm-complexity": {"(3+√6)/6 ≈ 0.908": "\\frac{3+\\sqrt{6}}{6}\\approx 0.908"},
-    "info-causality": {"m": "m", "2√2": "2\\sqrt{2}"},
-    "almost-quantum": {"1+AB": "1+AB"},
-    "higher-order": {"k": "k"}
-  },
   "nodes": [
     {
       "id": "impossibilities",
@@ -120,7 +100,7 @@
       "status": "established",
       "label": "No-cloning",
       "title": "An unknown quantum state cannot be copied",
-      "statement": "No unitary or measurement-based process maps |ψ⟩|0⟩ to |ψ⟩|ψ⟩ for every state ψ. Two states can be cloned by the same device only if they are identical or orthogonal.",
+      "statement": "No unitary or measurement-based process maps \\(|\\psi\\rangle|0\\rangle\\) to \\(|\\psi\\rangle|\\psi\\rangle\\) for every state \\(\\psi\\). Two states can be cloned by the same device only if they are identical or orthogonal.",
       "sources": [
         "wootters1982",
         "dieks1982"
@@ -132,8 +112,8 @@
       "parent": "no-cloning",
       "status": "established",
       "label": "Optimal approximate cloning",
-      "title": "Universal approximate cloning of a qubit reaches fidelity 5/6 and no more",
-      "statement": "No-cloning forbids perfect copies, but an imperfect universal cloner exists. For one qubit to two copies, the optimal state-independent fidelity is 5/6.",
+      "title": "Universal approximate cloning of a qubit reaches fidelity \\(\\tfrac{5}{6}\\) and no more",
+      "statement": "No-cloning forbids perfect copies, but an imperfect universal cloner exists. For one qubit to two copies, the optimal state-independent fidelity is \\(\\tfrac{5}{6}\\).",
       "sources": [
         "buzek1996"
       ],
@@ -241,7 +221,7 @@
       "status": "established",
       "label": "No universal NOT",
       "title": "No physical operation flips every unknown qubit",
-      "statement": "Mapping every qubit state to its orthogonal complement is anti-unitary, so it is not a physical operation. The best universal approximation has fidelity 2/3.",
+      "statement": "Mapping every qubit state to its orthogonal complement is anti-unitary, so it is not a physical operation. The best universal approximation has fidelity \\(\\tfrac{2}{3}\\).",
       "sources": [
         "buzek1999"
       ],
@@ -284,7 +264,7 @@
       "parent": "impossibilities",
       "label": "Hidden variables & realism",
       "title": "Hidden variables and realism",
-      "statement": "Can quantum predictions be explained by underlying classical variables? These theorems rule out whole classes of such models: local ones, noncontextual ones, ψ-epistemic ones, and models in which observed facts are absolute for every observer.",
+      "statement": "Can quantum predictions be explained by underlying classical variables? These theorems rule out whole classes of such models: local ones, noncontextual ones, \\(\\psi\\)-epistemic ones, and models in which observed facts are absolute for every observer.",
       "sources": [
         "bell1964"
       ]
@@ -295,7 +275,7 @@
       "status": "established",
       "label": "Bell's theorem",
       "title": "No local hidden-variable model reproduces quantum correlations",
-      "statement": "Local hidden-variable models obey Bell inequalities such as CHSH (|S| ≤ 2); entangled quantum states violate them. Loophole-free experiments since 2015 confirm the violation.",
+      "statement": "Local hidden-variable models obey Bell inequalities such as CHSH (\\(|S| \\le 2\\)); entangled quantum states violate them. Loophole-free experiments since 2015 confirm the violation.",
       "sources": [
         "bell1964",
         "chsh1969",
@@ -308,8 +288,8 @@
       "parent": "realism",
       "status": "established",
       "label": "Tsirelson's bound",
-      "title": "Quantum correlations cannot exceed 2√2 in the CHSH game",
-      "statement": "Quantum theory violates CHSH but only up to 2√2, short of the algebraic maximum of 4. The gap between the two is where generalised theories live.",
+      "title": "Quantum correlations cannot exceed \\(2\\sqrt{2}\\) in the CHSH game",
+      "statement": "Quantum theory violates CHSH but only up to \\(2\\sqrt{2}\\), short of the algebraic maximum of \\(4\\). The gap between the two is where generalised theories live.",
       "sources": [
         "tsirelson1980"
       ],
@@ -394,7 +374,7 @@
       "status": "established",
       "label": "PBR theorem",
       "title": "The quantum state is not merely knowledge about an underlying reality",
-      "statement": "Under preparation independence, any model reproducing quantum predictions must assign distinct pure states disjoint distributions over ontic states. ψ-epistemic models of this kind are ruled out.",
+      "statement": "Under preparation independence, any model reproducing quantum predictions must assign distinct pure states disjoint distributions over ontic states. \\(\\psi\\)-epistemic models of this kind are ruled out.",
       "sources": [
         "pbr2012"
       ],
@@ -518,8 +498,8 @@
       "parent": "crypto",
       "status": "established",
       "label": "Strong coin flipping bound",
-      "title": "Strong coin flipping cannot have bias below 1/√2 − 1/2",
-      "statement": "Kitaev showed that in any quantum strong coin flipping protocol some party can bias the outcome by at least 1/√2 − 1/2 ≈ 0.207. Protocols reaching this bound exist.",
+      "title": "Strong coin flipping cannot have bias below \\(\\frac{1}{\\sqrt{2}}-\\frac{1}{2}\\)",
+      "statement": "Kitaev showed that in any quantum strong coin flipping protocol some party can bias the outcome by at least \\(\\frac{1}{\\sqrt{2}}-\\frac{1}{2} \\approx 0.207\\). Protocols reaching this bound exist.",
       "sources": [
         "chailloux2009"
       ],
@@ -652,8 +632,8 @@
       "parent": "computation",
       "status": "established",
       "label": "Grover is optimal",
-      "title": "Unstructured search needs Ω(√N) quantum queries",
-      "statement": "Any quantum algorithm that finds a marked item among N with only black-box access needs order √N queries, so Grover's algorithm is optimal and black-box search admits only a quadratic speedup.",
+      "title": "Unstructured search needs \\(\\Omega(\\sqrt{N})\\) quantum queries",
+      "statement": "Any quantum algorithm that finds a marked item among \\(N\\) with only black-box access needs order \\(\\sqrt{N}\\) queries, so Grover's algorithm is optimal and black-box search admits only a quadratic speedup.",
       "sources": [
         "bbbv1997"
       ],
@@ -663,7 +643,7 @@
       "id": "np-bqp",
       "parent": "computation",
       "status": "conjectured",
-      "label": "NP ⊄ BQP",
+      "label": "\\(\\mathrm{NP} \\not\\subset \\mathrm{BQP}\\)",
       "title": "Quantum computers cannot solve NP-complete problems efficiently",
       "statement": "Relative to an oracle, NP is not contained in BQP. Most researchers expect the same without oracles.",
       "unknown": "Proving it would separate P from NP, so it is far out of reach of current techniques.",
@@ -713,8 +693,8 @@
       "parent": "computation",
       "status": "established",
       "label": "Bravyi–König",
-      "title": "Local constant-depth circuits on D-dimensional topological codes are limited",
-      "statement": "On a D-dimensional topological stabilizer code, logical gates implementable by constant-depth local circuits lie in the D-th level of the Clifford hierarchy. In 2D this excludes non-Clifford gates.",
+      "title": "Local constant-depth circuits on \\(D\\)-dimensional topological codes are limited",
+      "statement": "On a \\(D\\)-dimensional topological stabilizer code, logical gates implementable by constant-depth local circuits lie in the \\(D\\)-th level of the Clifford hierarchy. In 2D this excludes non-Clifford gates.",
       "sources": [
         "bravyi2013"
       ],
@@ -724,7 +704,7 @@
           "rel": "related"
         }
       ],
-      "trajectory": "The 2013 Bravyi–König classification extended locality-based restrictions on fault-tolerant gates to D-dimensional topological stabilizer codes. It placed transversal-gate limits in a hierarchy whose level depends on spatial dimension, complementing Eastin–Knill with a geometric and circuit-depth perspective."
+      "trajectory": "The 2013 Bravyi–König classification extended locality-based restrictions on fault-tolerant gates to \\(D\\)-dimensional topological stabilizer codes. It placed transversal-gate limits in a hierarchy whose level depends on spatial dimension, complementing Eastin–Knill with a geometric and circuit-depth perspective."
     },
     {
       "id": "self-correcting-2d",
@@ -788,7 +768,7 @@
       "status": "refuted",
       "label": "Tsirelson's problem",
       "title": "Commuting-operator and tensor-product correlations always coincide",
-      "statement": "MIP* = RE shows that the set of quantum correlations from tensor-product strategies and the set from commuting-operator strategies differ. This also refutes Connes' embedding conjecture.",
+      "statement": "\\(\\mathrm{MIP}^{*} = \\mathrm{RE}\\) shows that the set of quantum correlations from tensor-product strategies and the set from commuting-operator strategies differ. This also refutes Connes' embedding conjecture.",
       "sources": [
         "ji2020"
       ],
@@ -798,7 +778,7 @@
           "rel": "related"
         }
       ],
-      "trajectory": "The Tsirelson problem asked whether tensor-product and commuting-operator models yield the same correlations. The 2020 MIP*=RE result answered no and also resolved the Connes embedding problem, transforming a long-standing operator-algebra question into a consequence of quantum complexity theory."
+      "trajectory": "The Tsirelson problem asked whether tensor-product and commuting-operator models yield the same correlations. The 2020 \\(\\mathrm{MIP}^{*} = \\mathrm{RE}\\) result answered no and also resolved the Connes embedding problem, transforming a long-standing operator-algebra question into a consequence of quantum complexity theory."
     },
     {
       "id": "qpcp",
@@ -848,7 +828,7 @@
       "parent": "information",
       "status": "established",
       "label": "Holevo bound",
-      "title": "n qubits carry at most n bits of accessible classical information",
+      "title": "\\(n\\) qubits carry at most \\(n\\) bits of accessible classical information",
       "statement": "The mutual information between a classical message encoded in a quantum ensemble and any measurement outcome is at most the Holevo quantity, which is at most log of the dimension.",
       "sources": [
         "holevo1973"
@@ -861,7 +841,7 @@
       "status": "established",
       "label": "Nayak's bound",
       "title": "Quantum random access codes cannot compress much",
-      "statement": "Encoding m bits into n qubits so that any single bit can be recovered with probability p needs n ≥ (1 − H(p)) m.",
+      "statement": "Encoding \\(m\\) bits into \\(n\\) qubits so that any single bit can be recovered with probability \\(p\\) needs \\(n \\ge (1-H(p))\\,m\\).",
       "sources": [
         "nayak1999"
       ],
@@ -1022,7 +1002,7 @@
       "status": "established",
       "label": "Noise limits metrology",
       "title": "Generic noise limits quantum metrology to a constant-factor gain",
-      "statement": "Noiseless entangled probes reach the Heisenberg scaling 1/N. Under generic uncorrelated noise, precision returns to the standard 1/√N scaling, and entanglement improves only the constant.",
+      "statement": "Noiseless entangled probes reach the Heisenberg scaling \\(1/N\\). Under generic uncorrelated noise, precision returns to the standard \\(1/\\sqrt{N}\\) scaling, and entanglement improves only the constant.",
       "sources": [
         "escher2011",
         "demkowicz2012"
@@ -1068,7 +1048,7 @@
       "status": "established",
       "label": "PR boxes",
       "title": "No-signalling alone does not single out quantum correlations",
-      "statement": "The Popescu–Rohrlich box reaches the CHSH value 4 without allowing signalling. Relativistic causality alone does not explain Tsirelson's bound.",
+      "statement": "The Popescu–Rohrlich box reaches the CHSH value \\(4\\) without allowing signalling. Relativistic causality alone does not explain Tsirelson's bound.",
       "sources": [
         "popescu1994"
       ],
@@ -1090,7 +1070,7 @@
       "status": "established",
       "label": "Trivial communication complexity",
       "title": "PR boxes make communication complexity trivial",
-      "statement": "With perfect PR boxes, any distributed Boolean function can be computed with one bit of communication. Noisy boxes with CHSH success probability above (3+√6)/6 ≈ 0.908 already do this probabilistically.",
+      "statement": "With perfect PR boxes, any distributed Boolean function can be computed with one bit of communication. Noisy boxes with CHSH success probability above \\(\\frac{3+\\sqrt{6}}{6} \\approx 0.908\\) already do this probabilistically.",
       "sources": [
         "vandam2005",
         "brassard2006"
@@ -1109,7 +1089,7 @@
       "status": "established",
       "label": "Information causality",
       "title": "Information causality rules out correlations beyond Tsirelson's bound",
-      "statement": "Sending m classical bits should give no more than m bits of information about the sender's data, even with pre-shared correlations. Quantum theory obeys this; any CHSH violation above 2√2 breaks it.",
+      "statement": "Sending \\(m\\) classical bits should give no more than \\(m\\) bits of information about the sender's data, even with pre-shared correlations. Quantum theory obeys this; any CHSH violation above \\(2\\sqrt{2}\\) breaks it.",
       "sources": [
         "pawlowski2009"
       ],
@@ -1182,7 +1162,7 @@
       "status": "established",
       "label": "Almost-quantum correlations",
       "title": "A supra-quantum set satisfies the known reasonable principles",
-      "statement": "The almost-quantum set, level 1+AB of the NPA hierarchy, is strictly larger than the quantum set but obeys no-signalling, macroscopic locality, local orthogonality and several other principles.",
+      "statement": "The almost-quantum set, level \\(1+AB\\) of the NPA hierarchy, is strictly larger than the quantum set but obeys no-signalling, macroscopic locality, local orthogonality and several other principles.",
       "sources": [
         "navascues2015"
       ],
@@ -1299,7 +1279,7 @@
       "status": "established",
       "label": "No third-order interference",
       "title": "Quantum theory has interference only between pairs of paths",
-      "statement": "Sorkin's hierarchy measures interference among k paths. Quantum theory has second-order but no third- or higher-order interference. Together with other postulates, this property characterises quantum theory among GPTs.",
+      "statement": "Sorkin's hierarchy measures interference among \\(k\\) paths. Quantum theory has second-order but no third- or higher-order interference. Together with other postulates, this property characterises quantum theory among GPTs.",
       "sources": [
         "sorkin1994",
         "barnum2014"
@@ -1635,7 +1615,7 @@
     "ji2020": {
       "authors": "Z. Ji, A. Natarajan, T. Vidick, J. Wright, H. Yuen",
       "year": 2020,
-      "title": "MIP* = RE",
+      "title": "\\(\\mathrm{MIP}^{*} = \\mathrm{RE}\\)",
       "url": "https://arxiv.org/abs/2001.04383"
     },
     "aharonov2013": {

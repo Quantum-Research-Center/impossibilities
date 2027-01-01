@@ -66,7 +66,7 @@
           <text x="387" y="156">Mixed state</text>
         </g>
         <g font-family="Georgia, serif" font-style="italic" font-size="18" fill="currentColor">
-          <text x="50" y="265">x</text><text x="392" y="226">y</text><text x="228" y="22">z</text>
+          <text x="50" y="265" data-tex="x">x</text><text x="392" y="226" data-tex="y">y</text><text x="228" y="22" data-tex="z">z</text>
         </g>
       </svg>
       <figcaption>The Bloch ball <span>·</span> Qubit state space</figcaption>
@@ -341,10 +341,10 @@
     </g>
     <circle cx="142" cy="124" r="6" fill="var(--heading)" stroke="var(--card)" stroke-width="2"/>
     <g fill="var(--heading)" text-anchor="middle" font-size="14">
-      <text x="17" y="27">01</text><text x="264" y="27">11</text>
-      <text x="17" y="231">00</text><text x="264" y="231">10</text>
-      <text x="142" y="108" font-style="italic">c</text>
-      <text x="142" y="250">X</text><text x="19" y="129">Z</text>
+      <text x="17" y="27" text-anchor="middle" data-tex="01">01</text><text x="264" y="27" text-anchor="middle" data-tex="11">11</text>
+      <text x="17" y="231" text-anchor="middle" data-tex="00">00</text><text x="264" y="231" text-anchor="middle" data-tex="10">10</text>
+      <text x="142" y="108" font-style="italic" text-anchor="middle" data-tex="c">c</text>
+      <text x="142" y="250" text-anchor="middle" data-tex="X">X</text><text x="19" y="129" text-anchor="middle" data-tex="Z">Z</text>
     </g>
   </svg>
   <figcaption>The shaded disk shows the qubit probabilities. Both mixtures give \(c\).
@@ -397,10 +397,10 @@
         <path class="guides" d="M150 43.934H256.066V150"/>
       </g>
       <g text-anchor="middle" fill="var(--ink)" font-size="14">
-        <text x="-17" y="155">−1</text><text x="316" y="155">1</text>
-        <text x="150" y="-12">1</text><text x="150" y="323">−1</text>
-        <text x="139" y="167">0</text>
-        <text class="axis" x="263" y="139">u</text><text class="axis" x="165" y="39">v</text>
+        <text x="-17" y="155" text-anchor="middle" data-tex="-1">−1</text><text x="316" y="155" text-anchor="middle" data-tex="1">1</text>
+        <text x="150" y="-12" text-anchor="middle" data-tex="1">1</text><text x="150" y="323" text-anchor="middle" data-tex="-1">−1</text>
+        <text x="139" y="167" text-anchor="middle" data-tex="0">0</text>
+        <text class="axis" x="263" y="139" text-anchor="middle" data-tex="u">u</text><text class="axis" x="165" y="39" text-anchor="middle" data-tex="v">v</text>
       </g>
       <g class="marker" transform="translate(256.066 43.934)">
         <circle r="13" fill="var(--heading)" opacity=".16"/>
@@ -414,8 +414,8 @@
         <li><i class="ns-region"></i>No-signalling square <span>\(|u|,|v|\le 1\)</span></li>
       </ul>
       <div class="bell-controls" hidden>
-        <label>u <input type="range" min="-1" max="1" step="any" value="0.7071067811865476" aria-label="Correlation u"><output>0.707</output></label>
-        <label>v <input type="range" min="-1" max="1" step="any" value="0.7071067811865476" aria-label="Correlation v"><output>0.707</output></label>
+        <label>\(u\) <input type="range" min="-1" max="1" step="any" value="0.7071067811865476" aria-label="Correlation u"><output>0.707</output></label>
+        <label>\(v\) <input type="range" min="-1" max="1" step="any" value="0.7071067811865476" aria-label="Correlation v"><output>0.707</output></label>
       </div>
       <div class="bell-score" aria-live="polite"><span>Max. CHSH score <b>2.828</b></span>
         <strong>Quantum, beyond local</strong>

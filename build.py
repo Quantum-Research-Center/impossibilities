@@ -25,6 +25,55 @@ DATA = json.loads((ROOT / "data" / "impossibilities.json").read_text(encoding="u
 NAME = "Quantum impossibilities"
 
 esc = html.escape
+# The maths setting of quantumresearch.center, with the copy of MathJax in assets/.
+MATHJAX = ('<script defer src="https://quantumresearch.center/assets/mathjax-config.js"></script>'
+           '<script defer src="{base}assets/mathjax/tex-svg.js"></script>')
+
+
+# ---------------------------------------------------------------- maths
+# Strings in data/ hold maths as TeX in \( \), and MathJax sets it on every page.
+TEX = re.compile(r"\\\(.*?\\\)")
+BARE = re.compile(r"[√∑∏∫⊗⊕≤≥≠≈≅≡∈∞±×→∀∃∧∨⊢⊄▷ℕℤℝℂΑ-ω¼½¾²³¹⁰-₟⟨⟩|^]|[<>]=|<:|->|\$|\b\d/\d|(?<![\w’'.-])[b-gj-ln-rt-z](?!\.?[\w’'-])")
+SIGNS = {"alpha": "α", "beta": "β", "eta": "η", "lambda": "λ", "pi": "π", "psi": "ψ", "Pi": "Π", "Sigma": "Σ", "Omega": "Ω",
+         "forall": "∀", "exists": "∃", "to": "→", "infty": "∞", "pm": "±", "cong": "≅", "le": "≤", "ge": "≥", "approx": "≈",
+         "triangleright": "▷", "ast": "*", "rangle": "⟩"}
+SCRIPTS = {"^": str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻"), "_": str.maketrans("0123456789-", "₀₁₂₃₄₅₆₇₈₉₋")}
+
+
+def plain(text):
+    r"""Text form of a string with TeX, where HTML cannot go: \(2\sqrt{2}\) -> 2√2. assets/map.js has the same function."""
+    def maths(m):
+        t = m[0][2:-2].replace(r"\mathbb{N}", "ℕ").replace(r"\mathbb{Z}", "ℤ").replace(r"\not\subset", "⊄")
+        t = re.sub(r"\\(?:mathrm|mathsf)\{(\w+)\}", r"\1", t)
+        t = re.sub(r"\\sqrt\{(\w+)\}", r"√\1", t)
+        t = re.sub(r"\\t?frac\{(.*?)\}\{(.*?)\}", lambda f: f"({f[1]})/{f[2]}" if "+" in f[1] else f"{f[1]}/{f[2]}", t)
+        t = re.sub(r"\\([A-Za-z]+) ?", lambda n: SIGNS.get(n[1], n[1]), t)
+        t = re.sub(r"([_^])\{?(-|\d+)\}?", lambda s: s[2].translate(SCRIPTS[s[1]]), t)
+        return re.sub(r"[\\{}_^]", "", re.sub(r"\\[,;]", " ", t)).replace("-", "−")
+    return TEX.sub(maths, text)
+
+
+def bare_maths(data, place=""):
+    """(where, the words around it) for maths that is not TeX."""
+    if isinstance(data, str):
+        found = BARE.search(TEX.sub(lambda m: " " * len(m[0]), data))
+        if found:
+            yield place, data[max(0, found.start() - 25):found.end() + 25]
+    elif isinstance(data, dict):
+        for k, v in data.items():
+            if k not in ("url", "authors"):
+                yield from bare_maths(v, f"{place}/{k}")
+    elif isinstance(data, list):
+        for i, v in enumerate(data):
+            # An array inside the steps of a proof is a block of equations, already TeX.
+            if not (isinstance(v, list) and place.endswith("/steps")):
+                yield from bare_maths(v, f"{place}/{v['id'] if isinstance(v, dict) and 'id' in v else i}")
+
+
+def check_maths(**files):
+    faults = [f"{name}{where}: {text!r}" for name, data in files.items() for where, text in bare_maths(data)]
+    assert not faults, "maths outside \\( \\):\n" + "\n".join(faults)
+
 
 
 # ---------------------------------------------------------------- addresses
@@ -113,7 +162,7 @@ def listing(d, parent, prefix, *, on_map=False):
             rows.append(f'<li><a href="{url}" data-node="{node_id}" title="{esc(status)}">{mark(n["status"])}'
                         f'<span>{esc(n["title"])}</span></a>{nested}</li>')
         else:
-            rows.append(f'<li><a href="{url}">{page_text(d, node_id, n["title"])}</a> '
+            rows.append(f'<li><a href="{url}">{esc(n["title"])}</a> '
                         f'<small>{esc(status)}</small>{nested}</li>')
     return f'<ul>{"".join(rows)}</ul>' if rows else ""
 
@@ -147,7 +196,7 @@ HEAD = """<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="{base}assets/logo.css">
-{styles}</head><body>
+{styles}{mathjax}</head><body>
 <a class="skip" href="#main">Skip to content</a>
 """
 
@@ -157,7 +206,7 @@ THEME_BUTTON = '<button id="theme" type="button" aria-label="Toggle colour theme
 def page_head(title, desc, base, extra=""):
     """Head and top bar of a page under problems/."""
     styles = f'<link rel="stylesheet" href="{base}assets/page.css">{extra}'
-    return (HEAD.format(title=esc(title), desc=esc(desc), base=base, styles=styles) +
+    return (HEAD.format(title=esc(plain(title)), desc=esc(plain(desc)), base=base, styles=styles, mathjax=MATHJAX.format(base=base)) +
             f'<header class="bar">{LOGO}<a class="brand" href="{base}index.html">{NAME}</a>{THEME_BUTTON}</header>\n')
 
 
@@ -187,7 +236,7 @@ def index_page(d, derived):
         for k, (name, desc) in d["statuses"].items())
     used = {k: sum(1 for n in results if k in n.get("sources", [])) for k in d["papers"]}
     sources = '<option value="">All sources</option>' + "".join(
-        f'<option value="{k}">{p["year"]} · {esc(p["title"])}</option>' for k, p in papers if used[k])
+        f'<option value="{k}">{p["year"]} · {esc(plain(p["title"]))}</option>' for k, p in papers if used[k])
     timeline = "".join(
         f'<li><div class="yr">{p["year"]}</div><div><div class="t">{esc(p["title"])}</div><div class="a">{esc(p["authors"])}</div>'
         '<div class="acts">'
@@ -199,7 +248,7 @@ def index_page(d, derived):
     views = view_options(d)
     checked = date.fromisoformat(d["checked"])
     head = HEAD.format(title=f"{NAME} — frontier map", desc=esc(d["subtitle"]), base="",
-                       styles='<link rel="stylesheet" href="assets/map.css"><script defer src="assets/map.js"></script>')
+                       styles='<link rel="stylesheet" href="assets/map.css"><script defer src="assets/map.js"></script>', mathjax=MATHJAX.format(base=""))
     return f"""{head}<header class="mast wrap">
 <nav class="home">{LOGO}{THEME_BUTTON}</nav>
 <div class="eyebrow">Frontier map · No-go theorems</div>
@@ -286,23 +335,6 @@ def connections(d, node_id):
             if link["to"] == node_id:
                 rows.append((d["relations"][link["rel"]][1], other["id"]))
     return rows
-
-
-def page_text(d, node_id, text):
-    """Typeset shared atlas text without putting TeX into map labels or search."""
-    notation = d.get("notation", {}).get(node_id)
-    if notation:
-        symbols = sorted(notation, key=len, reverse=True)
-        pattern = r"(?<!\w)(?:" + "|".join(map(re.escape, symbols)) + r")(?!\w)"
-        text = re.sub(pattern, lambda m: r"\(" + notation[m[0]] + r"\)", text)
-    return esc(text)
-
-
-def with_mathjax(page, base):
-    if r"\(" not in page and r"\[" not in page:
-        return page
-    script = f'<script defer src="{base}assets/mathjax/tex-svg.js"></script>'
-    return page.replace("</head>", script + "</head>", 1)
 
 
 def equation(lines):
@@ -393,23 +425,23 @@ def topic_guide(d, n, path):
         title=esc(n["title"]), results="\n".join(results), references=references)
     head = page_head(f'{n["title"]} — {NAME}', n["statement"], "../../",
                      '<link rel="stylesheet" href="../../assets/guide.css"><script defer src="../../assets/guide.js"></script>')
-    return with_mathjax(f'{head}<main id="main" tabindex="-1" class="guide">{guide}</main>\n'
-                        f'{THEME_JS}\n</body></html>\n', "../../")
+    return (f'{head}<main id="main" tabindex="-1" class="guide">{guide}</main>\n'
+            f'{THEME_JS}\n</body></html>\n')
 
 
 def page_shell(d, *, title, desc, base, body):
-    head = page_head(f'{title} — {NAME}', desc, base)
-    return with_mathjax(f"""{head}<main id="main" tabindex="-1" class="page">
+    head = page_head(f'{title} — {NAME}', plain(desc)[:160], base)
+    return f"""{head}<main id="main" tabindex="-1" class="page">
 {body}
 <p class="note">Compiled {esc(d["checked"])}.</p></main>
 {THEME_JS}
 </body></html>
-""", base)
+"""
 
 
 def source_list(d, n):
     items = "".join(
-        f'<li><a href="{esc(p["url"])}">{page_text(d, n["id"], p["title"])}</a>. '
+        f'<li><a href="{esc(p["url"])}">{esc(p["title"])}</a>. '
         f'{esc(p["authors"])}, {p["year"]}.</li>' for p in (d["papers"][s] for s in n.get("sources", [])))
     return f"<h2>Sources</h2><ul>{items}</ul>" if items else ""
 
@@ -419,24 +451,24 @@ def result_page(d, n, derivation=""):
     by_id = {m["id"]: m for m in d["nodes"]}
     branch = branch_of(d, n["id"])
     name, meaning = d["statuses"][n["status"]]
-    unknown = f'<h2>Still unknown</h2><p class="unknown">{page_text(d, n["id"], n["unknown"])}</p>' if n.get("unknown") else ""
+    unknown = f'<h2>Still unknown</h2><p class="unknown">{esc(n["unknown"])}</p>' if n.get("unknown") else ""
     conns = "".join(
-        f'<li>{esc(word)}: <a href="../{page_path(d, to)}">{page_text(d, to, by_id[to]["title"])}</a></li>'
+        f'<li>{esc(word)}: <a href="../{page_path(d, to)}">{esc(by_id[to]["title"])}</a></li>'
         for word, to in connections(d, n["id"]))
     if n.get("trajectory"):
         milestones = sorted((d["papers"][s] for s in n.get("sources", [])), key=lambda p: p["year"])
         timeline = "".join(
-            f'<li><time>{paper["year"]}</time> — <a href="{esc(paper["url"])}">{page_text(d, n["id"], paper["title"])}</a>. '
+            f'<li><time>{paper["year"]}</time> — <a href="{esc(paper["url"])}">{esc(paper["title"])}</a>. '
             f'{esc(paper["authors"].rstrip("."))}.</li>' for paper in milestones)
-        sources = (f'<h2>Research trajectory</h2><p>{page_text(d, n["id"], n["trajectory"])}</p>'
+        sources = (f'<h2>Research trajectory</h2><p>{esc(n["trajectory"])}</p>'
                    f'<p class="note">Milestones represented in this map’s references, in chronological order; not a complete literature survey.</p>'
                    f'<ol class="trajectory">{timeline}</ol>')
     else:
         sources = source_list(d, n)
-    return page_shell(d, title=n["title"], desc=n["statement"][:160], base="../../", body=f"""\
+    return page_shell(d, title=n["title"], desc=n["statement"], base="../../", body=f"""\
 <p class="kicker"><a href="../../index.html#{n["id"]}">Show on the map</a> · <a href="../index.html">All results</a> · <a href="index.html">{esc(branch["label"])}</a> · {esc(name)}</p>
-<h1>{page_text(d, n["id"], n["title"])}</h1><p class="note">{esc(meaning)}</p>
-<p>{page_text(d, n["id"], n["statement"])}</p>{unknown}
+<h1>{esc(n["title"])}</h1><p class="note">{esc(meaning)}</p>
+<p>{esc(n["statement"])}</p>{unknown}
 {derivation}<h2>Connections</h2><ul>{conns}</ul>
 {sources}""")
 
@@ -446,10 +478,10 @@ def branch_page(d, n):
     intro_path = ROOT / "data" / "introductions" / f'{n["id"]}.html'
     if intro_path.is_file():
         return topic_guide(d, n, intro_path)
-    return page_shell(d, title=n["title"], desc=n["statement"][:160], base="../../", body=f"""\
+    return page_shell(d, title=n["title"], desc=n["statement"], base="../../", body=f"""\
 <p class="kicker"><a href="../../index.html#{n["id"]}">Show on the map</a> · <a href="../index.html">All results</a> · Branch</p>
-<h1>{page_text(d, n["id"], n["title"])}</h1>
-<p>{page_text(d, n["id"], n["statement"])}</p>
+<h1>{esc(n["title"])}</h1>
+<p>{esc(n["statement"])}</p>
 <h2>Results</h2>{listing(d, n["id"], "../")}
 {source_list(d, n)}""")
 
@@ -462,14 +494,14 @@ def problems_index(d):
                       desc="Individual pages for the results and open questions about quantum impossibilities.", body=f"""\
 <p class="kicker"><a href="../index.html#{root["id"]}">Show on the map</a> · All results</p>
 <h1>No-go theorems and related results</h1>
-<p>{page_text(d, root["id"], root["statement"])}</p>
+<p>{esc(root["statement"])}</p>
 <p>Browse {count} individual pages from the map, grouped by branch. Each page states the result, its status, known limitations or open parts, connections, and sources. Some entries are questions, conjectures, or refuted claims rather than established no-go theorems; their status is shown on the page.</p>
 {directory(d, on_map=False)}
 {source_list(d, root)}""")
 
 
 def redirect_page(title, url):
-    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>{esc(plain(title))}</title>'
             f'<link rel="canonical" href="{url}"><meta http-equiv="refresh" content="1; url={url}">'
             f'<script>location.replace("{url}" + location.hash)</script></head>'
             f'<body><p>This page moved to <a href="{url}">{url}</a>.</p></body></html>\n')
@@ -496,6 +528,7 @@ def main():
     validate(DATA)
     graph = json.loads((ROOT / "data" / "derivations.json").read_text(encoding="utf-8"))
     proofs = json.loads((ROOT / "data" / "proofs.json").read_text(encoding="utf-8"))
+    check_maths(atlas=DATA, derivations=graph, proofs=proofs)
     sections = proof_sections(DATA, graph, proofs)
     (ROOT / "index.html").write_text(index_page(DATA, sections), encoding="utf-8")
 

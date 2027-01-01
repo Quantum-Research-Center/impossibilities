@@ -17,6 +17,57 @@ const markSvg = s => document.querySelector(`#legend [data-status="${s}"] svg`).
 const NS = 'http://www.w3.org/2000/svg';
 const make = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
 
+// ---- maths: strings in the data hold TeX in \( \)
+const SIGNS = {alpha: 'α', beta: 'β', eta: 'η', lambda: 'λ', pi: 'π', psi: 'ψ', Pi: 'Π', Sigma: 'Σ', Omega: 'Ω', forall: '∀', exists: '∃', to: '→',
+  infty: '∞', pm: '±', cong: '≅', le: '≤', ge: '≥', approx: '≈', triangleright: '▷', ast: '*', rangle: '⟩'};
+const script = (mark, t) => [...t].map(c => (mark === '^' ? '⁰¹²³⁴⁵⁶⁷⁸⁹⁻' : '₀₁₂₃₄₅₆₇₈₉₋')['0123456789-'.indexOf(c)]).join('');
+// Text form, for search, labels and downloads; build.py has the same function.
+const plain = s => String(s ?? '').replace(/\\\((.*?)\\\)/g, (_, t) => t.replaceAll('\\mathbb{N}', 'ℕ').replaceAll('\\mathbb{Z}', 'ℤ').replaceAll('\\not\\subset', '⊄')
+  .replace(/\\(?:mathrm|mathsf)\{(\w+)\}/g, '$1').replace(/\\sqrt\{(\w+)\}/g, '√$1')
+  .replace(/\\t?frac\{(.*?)\}\{(.*?)\}/g, (_, a, b) => a.includes('+') ? `(${a})/${b}` : `${a}/${b}`)
+  .replace(/\\([A-Za-z]+) ?/g, (_, n) => SIGNS[n] ?? n).replace(/([_^])\{?(-|\d+)\}?/g, (_, mark, n) => script(mark, n))
+  .replace(/\\[,;]/g, ' ').replace(/[\\{}_^]/g, '').replace(/-/g, '−'));
+// Typesets an element whose content changed after MathJax's first pass.
+function tex(el) {
+  const M = window.MathJax;
+  if (!M?.typesetPromise || !el.textContent.includes('\\(')) return;
+  M.startup.promise = M.startup.promise.then(() => M.typesetPromise([el])).catch(e => console.error(e));
+}
+// SVG text cannot hold MathJax's output. A label with maths shows in its place a group of the words as text and the formulas as shapes.
+const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, {once: true})), formulas = {};
+async function setLabel(el, s) {
+  const turn = el.turn = (el.turn || 0) + 1;
+  el.textContent = plain(s); el.style.visibility = ''; el.group?.remove(); el.group = null;
+  if (!s.includes('\\(')) return;
+  await loaded;
+  if (!window.MathJax?.tex2svgPromise) return;
+  await MathJax.startup.promise;
+  const parts = [];
+  for (const t of s.split(/(\\\(.*?\\\))/).filter(Boolean)) parts.push(t.startsWith('\\(')
+    ? (formulas[t] ??= (await MathJax.tex2svgPromise(t.slice(2, -2), {display: false})).querySelector('svg')).cloneNode(true) : t);
+  if (turn !== el.turn) return;
+  const look = getComputedStyle(el), px = parseFloat(look.fontSize), num = k => +(el.getAttribute(k) || 0), g = make('g', {}, el.parentNode);
+  let w = 0;
+  for (const p of parts) {
+    if (typeof p === 'string') {
+      const t = make('text', {x: w, y: 0, 'text-anchor': 'start', class: el.getAttribute('class') || '', style: `white-space:pre;font-size:${px}px`}, g);
+      t.textContent = p; w += t.getComputedTextLength(); continue;
+    }
+    const m = make('g', {class: 'maths', transform: `translate(${w} 0) scale(${px / 1000})`}, g);
+    m.append(...p.childNodes);
+    m.querySelectorAll('[fill="currentColor"]').forEach(x => ['fill', 'stroke', 'stroke-width'].forEach(k => x.removeAttribute(k)));
+    if (look.stroke !== 'none') {                               // the halo lies behind the whole formula, not behind each sign
+      const halo = m.cloneNode(true); halo.removeAttribute('class');
+      halo.style.cssText = `fill:${look.stroke};stroke:${look.stroke};stroke-width:${parseFloat(look.strokeWidth) * 1000 / px};stroke-linejoin:round`;
+      g.insertBefore(halo, m);
+    }
+    w += p.viewBox.baseVal.width * px / 1000;
+  }
+  const back = {middle: w / 2, end: w}[el.getAttribute('text-anchor')] || 0;
+  g.setAttribute('transform', `${el.getAttribute('transform') || ''} translate(${num('x') - back} ${num('y') + (el.hasAttribute('dy') ? .34 * px : 0)})`);
+  g.style.pointerEvents = look.pointerEvents; el.group = g; el.style.visibility = 'hidden';
+}
+
 // ---- per-browser state: trail, progress, notes
 const key = `nogo-atlas-${data.id}`, depth = {skimmed: 1, studied: 2, mastered: 3};
 const blank = () => ({trail: [], progress: {}, notes: {}});
@@ -92,11 +143,12 @@ for (const n of results) {
 const halo = make('circle', {class: 'halo', r: 0}, svg), nameTag = make('text', {class: 'name'}, svg);
 let current = null, view = [...FULL];
 function showName(id = current) {                                // the short name of the dot under the pointer, or of the selected one
-  if (!pos[id]) { nameTag.textContent = ''; return; }
+  if (!pos[id]) { setLabel(nameTag, ''); return; }
   const p = pos[id], left = p.x > view[0] + view[2] * .55, k = view[2] / FULL[2];
-  nameTag.textContent = byId[id].label; nameTag.style.fontSize = `${16 * small * k}px`;
+  nameTag.style.fontSize = `${16 * small * k}px`;
   nameTag.setAttribute('text-anchor', left ? 'end' : 'start');
   nameTag.setAttribute('x', p.x + (left ? -1 : 1) * (size(byId[id]) + 8)); nameTag.setAttribute('y', p.y + 5 * k);
+  setLabel(nameTag, byId[id].label);
 }
 
 // ---- the status map: branches around the centre, one named mark per node
@@ -117,9 +169,9 @@ const linkLayer = make('g', {}, smap), smark = make('path', {class: 'rel'}, smap
   }
   for (const n of results) {
     const a = sang[n.id], left = a > Math.PI, deg = a * 180 / Math.PI - 90;
-    const g = snodes[n.id] = make('a', {href: n.page, 'data-node': n.id, class: `leaf ${n.status} ${frontier.has(n.status) ? 'frontier' : ''}`, transform: `translate(${xy(at(a, SR))})`, 'aria-label': `${n.title} (${statuses[n.status][0]})`}, nodeLayer);
+    const g = snodes[n.id] = make('a', {href: n.page, 'data-node': n.id, class: `leaf ${n.status} ${frontier.has(n.status) ? 'frontier' : ''}`, transform: `translate(${xy(at(a, SR))})`, 'aria-label': `${plain(n.title)} (${statuses[n.status][0]})`}, nodeLayer);
     g.innerHTML = document.querySelector(`#legend [data-status="${n.status}"] svg`).innerHTML;
-    make('text', {dy: '.34em', x: left ? -12 : 12, 'text-anchor': left ? 'end' : 'start', transform: `rotate(${(left ? deg + 180 : deg).toFixed(2)})`}, g).textContent = n.label;
+    setLabel(make('text', {dy: '.34em', x: left ? -12 : 12, 'text-anchor': left ? 'end' : 'start', transform: `rotate(${(left ? deg + 180 : deg).toFixed(2)})`}, g), n.label);
     pips[n.id] = make('g', {class: 'pips', transform: `rotate(${deg.toFixed(2)})`}, g);
   }
   for (const [b, mid] of [...hubs, [root, null]]) {
@@ -163,7 +215,7 @@ function openBranch(b) {
   const list = b === root
     ? `<h3>Branches</h3><ul>${branches.map(c => `<li><a href="${esc(c.page)}" data-node="${c.id}"><span class="yr">${inBranch[c.id].length}</span><span>${esc(c.title)}</span></a></li>`).join('')}</ul>`
     : rows('Results', mine.map(n => n.id));
-  panel.innerHTML = body + list + sourceList(b);
+  panel.innerHTML = body + list + sourceList(b); tex(panel);
   fillSheet(body + list);
 }
 
@@ -191,6 +243,7 @@ function openResult(n) {
    <select id="progress"><option value="">Unexplored</option><option value="skimmed">Skimmed</option><option value="studied">Studied the proof</option><option value="mastered">Could teach it</option></select>
    <label for="notes">My notes, saved in this browser</label>
    <textarea id="notes" placeholder="Key idea of the proof? Which assumption does the work? What to read next?"></textarea>`;
+  tex(panel);
   const prog = $('progress'), notes = $('notes');
   prog.value = store.progress[id] || ''; notes.value = store.notes[id] || '';
   prog.onchange = () => { if (prog.value) store.progress[id] = prog.value; else delete store.progress[id]; save(); drawPips(id); applyFilter(true); filterStatus(); };
@@ -200,7 +253,7 @@ function openResult(n) {
 
 function fillSheet(body) {
   sheet.innerHTML = `<button type="button" class="close" aria-label="Close">×</button>${body}`;
-  sheet.scrollTop = 0;
+  sheet.scrollTop = 0; tex(sheet);
   sheet.querySelector('.close').onclick = () => { sheet.hidden = true; snodes[current]?.focus({preventScroll: true}); };
 }
 function open(id, quiet) {                                       // quiet: the node shown on arrival is not added to the trail
@@ -232,6 +285,7 @@ function renderTrail() {
   const ids = [...new Set(store.trail.filter(id => byId[id]).reverse())].slice(0, 10).reverse();
   $('trail').hidden = !ids.length;
   $('trail').innerHTML = `<span>My trail:</span>${ids.map(id => `<a href="${esc(byId[id].page)}" data-node="${id}">${esc(byId[id].label)}</a>`).join('')}<button type="button" id="clear">clear</button>`;
+  tex($('trail'));
   $('clear').onclick = () => { store.trail = []; save(); renderTrail(); };
 }
 
@@ -249,7 +303,7 @@ function applyFilter(keepTrace) {                                // choosing a f
   $('shown').textContent = on ? `${results.length - faded.size} of ${results.length} shown` : '';
 }
 const terms = input => input.value.toLowerCase().split(/\s+/).filter(Boolean);
-const text = n => `${n.title} ${n.label} ${n.statement} ${n.unknown || ''} ${n.sources.map(s => `${papers[s].authors} ${papers[s].title}`).join(' ')}`.toLowerCase();
+const text = n => plain(`${n.title} ${n.label} ${n.statement} ${n.unknown || ''} ${n.sources.map(s => `${papers[s].authors} ${papers[s].title}`).join(' ')}`).toLowerCase();
 const hiddenStatus = new Set();
 function filterStatus() {
   const words = terms($('sq'));
@@ -264,12 +318,12 @@ for (const b of document.querySelectorAll('#legend button')) b.onclick = () => {
   b.setAttribute('aria-pressed', on); filterStatus();
 };
 $('q').addEventListener('input', () => {
-  const words = terms($('q')), named = n => words.every(w => `${n.title} ${n.label}`.toLowerCase().includes(w));
+  const words = terms($('q')), named = n => words.every(w => plain(`${n.title} ${n.label}`).toLowerCase().includes(w));
   const found = results.filter(n => { const t = text(n); return words.every(w => t.includes(w)); }).sort((a, b) => named(b) - named(a));
   $('hits').innerHTML = found.length
     ? found.slice(0, 8).map(n => `<li><a href="${esc(n.page)}" data-node="${n.id}">${esc(n.title)} (${yearOf(n)})</a></li>`).join('') + (found.length > 8 ? `<li class="hint">${found.length - 8} more. Add a word to narrow the search.</li>` : '')
     : '<li class="hint">Nothing on the map matches.</li>';
-  $('hits').hidden = !words.length;
+  $('hits').hidden = !words.length; tex($('hits'));
 });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('hits').querySelector('a')?.click(); });
 for (const b of document.querySelectorAll('#timeline button')) b.onclick = () => { $('view').value = 'all'; $('source').value = b.dataset.paper; applyFilter(); document.querySelector('.rmap').scrollIntoView({behavior: 'smooth'}); };
@@ -326,11 +380,11 @@ const download = (name, type, content) => {
 $('backup').onclick = () => download(`${data.id}-notes.json`, 'application/json', JSON.stringify(store, null, 2));
 $('log').onclick = () => {
   const lines = [`# ${data.title}: research log`, '', '## Trail', ''];
-  store.trail.forEach((id, i) => { if (byId[id]) lines.push(`${i + 1}. ${byId[id].title}`); });
+  store.trail.forEach((id, i) => { if (byId[id]) lines.push(`${i + 1}. ${plain(byId[id].title)}`); });
   lines.push('', '## Notes', '');
   for (const id of Object.keys(store.notes)) {
     const n = byId[id]; if (!n) continue;
-    lines.push(`### ${n.title}`, '', `Field: ${n.status ? statuses[n.status][0] : 'Branch'}. Me: ${store.progress[id] || 'unexplored'}.`, '', store.notes[id], '');
+    lines.push(`### ${plain(n.title)}`, '', `Field: ${n.status ? statuses[n.status][0] : 'Branch'}. Me: ${store.progress[id] || 'unexplored'}.`, '', store.notes[id], '');
   }
   download(`${data.id}-research-log.md`, 'text/markdown', lines.join('\n'));
 };
