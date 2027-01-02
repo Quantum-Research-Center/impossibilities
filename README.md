@@ -4,7 +4,7 @@ An interactive frontier map of **impossibility results** in quantum computing, q
 generalised probabilistic theories (GPTs). For each result it shows what is proved, what is only partly settled,
 what is conjectured or open, and which statements have been refuted.
 
-Live site: https://quantum-research-center.github.io/impossibilities/
+Live site: https://quantumresearch.center/impossibilities/
 
 Or open `index.html` locally in a browser. No build tools or dependencies are needed to view it.
 
